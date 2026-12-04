@@ -328,12 +328,16 @@ describe("DNAView — the counts ledger and blind spots (mockup pass)", () => {
     expect(screen.queryByText(/avg intensity/)).toBeNull();
   });
 
-  it("names what the reader said they read for, beside the headline's basis", async () => {
+  it("frames the contradiction as its own reading, with what the reader said", async () => {
+    // Fix brief #30: "you read for comfort" beside "Soft Masochist" read as the
+    // page disagreeing with itself. The contradiction now says what it is.
     await renderView({ profile: counted, username: "alice", stats });
-    const foot = document.querySelector(".insight--headline .insight-basis");
-    expect(foot.textContent).toMatch(/from 47 books · you told me: comfort/);
-    // Non-headline insights keep their basis but not the stated-for clause.
-    const others = [...document.querySelectorAll(".insight:not(.insight--headline) .insight-basis")];
+    const section = screen.getByRole("heading", { name: "Your contradiction" }).closest("section");
+    expect(section.textContent).toMatch(/Both are true/);
+    expect(section.querySelector(".insight-basis").textContent).toMatch(/from 47 books · you told me: comfort/);
+    expect(screen.getByText(/you said you read for/)).toBeInTheDocument();
+    // Everywhere else keeps its basis without the stated-for clause.
+    const others = [...document.querySelectorAll(".insight-basis")].filter((o) => !section.contains(o));
     expect(others.length).toBeGreaterThan(0);
     others.forEach((o) => {
       expect(o.textContent).toMatch(/from \d+ books?/);
@@ -409,8 +413,9 @@ describe("DNAView — the aliveness layer [DNA Aliveness spec]", () => {
 
   it("lists seasons and eras, dated, instead of then / now", async () => {
     await renderView({ profile: alive, username: "alice" });
-    expect(screen.getByText("Your seasons")).toBeInTheDocument();
-    expect(screen.getByText("Eras")).toBeInTheDocument();
+    // Each list says which timescale it speaks for (fix brief #30).
+    expect(screen.getByText("Seasons · lately, six books at a time")).toBeInTheDocument();
+    expect(screen.getByText("Eras · the long run")).toBeInTheDocument();
     expect(screen.getByText("since Aug 2026")).toBeInTheDocument();
     expect(screen.getByText("Mar 2025–Jun 2026")).toBeInTheDocument();
     expect(screen.queryByText("then")).not.toBeInTheDocument();

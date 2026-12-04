@@ -12,7 +12,7 @@ vi.mock("../services/api", () => ({
 }));
 
 import EntryModal, {
-  DNF_OPTIONS, STATUS_OPTIONS, DNF_STATUSES, PROGRESS_STATUSES, VERDICT_OPTIONS, VERDICT_REASON_OPTIONS,
+  DNF_OPTIONS, INTENSITY_LABELS, STATUS_OPTIONS, DNF_STATUSES, PROGRESS_STATUSES, VERDICT_OPTIONS, VERDICT_REASON_OPTIONS,
 } from "./EntryModal";
 
 describe("EntryModal full entry fields [F2.1 / B2.4]", () => {
@@ -126,8 +126,9 @@ describe("EntryModal new vocabulary + per-emotion intensity [Part A/B/C]", () =>
     await userEvent.click(screen.getByRole("button", { name: /it broke me/i }));
     expect(screen.getByRole("button", { name: "I cried and felt lighter" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "it broke my heart" })).toBeInTheDocument();
-    // Every family ends in an honest way out.
-    expect(screen.getByRole("button", { name: "something else…" })).toBeInTheDocument();
+    // The honest ways out sit on their own row, outside every family (#28).
+    expect(screen.getByRole("button", { name: "something else…" }).closest(".em-fam-chips")).toBeNull();
+    expect(screen.getByRole("button", { name: "it was fine" })).toBeInTheDocument();
   });
 
   it("saves the reader's own words from \"something else…\"", async () => {
@@ -140,6 +141,46 @@ describe("EntryModal new vocabulary + per-emotion intensity [Part A/B/C]", () =>
     await userEvent.type(box, "  quietly proud of her  ");
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
     expect(onSave.mock.calls[0][0].other_feeling).toBe("quietly proud of her");
+    // Kept beside the words as research, never as a tag (#28).
+    expect(onSave.mock.calls[0][0].other_feeling_family).toBe("it held me");
+    expect(onSave.mock.calls[0][0].emotions).toEqual(base().emotions.map((e) => ({ emotion_id: e.emotion_id, strength: e.strength })));
+  });
+
+  it("keeps no family when the words are typed with no family open", async () => {
+    const onSave = vi.fn();
+    render(<EntryModal entry={base()} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "something else…" }));
+    await userEvent.type(screen.getByLabelText("something else, in your own words"), "unsettled");
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(onSave.mock.calls[0][0].other_feeling_family).toBeNull();
+  });
+
+  // Fix brief #27: "it was fine" is an answer that records no feeling.
+  it("records \"it was fine\" as no feeling, no intensity", async () => {
+    const onSave = vi.fn();
+    render(<EntryModal entry={base()} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "it was fine" }));
+    expect(screen.getByText(/stays out of your DNA/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    const body = onSave.mock.calls[0][0];
+    expect([body.felt_fine, body.emotions, body.intensity]).toEqual([true, [], null]);
+  });
+
+  it("drops \"it was fine\" the moment a feeling is tagged", async () => {
+    const onSave = vi.fn();
+    render(<EntryModal entry={{ ...base(), emotions: [], felt_fine: true }} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "it was fine" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: /it broke me/i }));
+    await userEvent.click(screen.getByRole("button", { name: "it broke my heart" }));
+    expect(screen.getByRole("button", { name: "it was fine" })).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(onSave.mock.calls[0][0].felt_fine).toBe(false);
+  });
+
+  // Fix brief #32: a 4 is "a little", not "lingered".
+  it("words the intensity bands", () => {
+    expect([3, 4, 7, 8, 9].map((n) => INTENSITY_LABELS[n]))
+      .toEqual(["a little", "a little", "couldn't shake it", "couldn't shake it", "wrecked"]);
   });
 
   it("saves two emotions at independent strengths", async () => {

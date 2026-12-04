@@ -44,7 +44,7 @@ describe("EchoComposer [F3.2 / B3.2]", () => {
     // Something at the very end of the vocabulary, which the old collapse would
     // have hidden.
     const late = EMO_LIST[EMO_LIST.length - 1];
-    const name = (late[1].name || late[0]).toLowerCase();
+    const name = late[1].label || late[0];       // phrases, as authored (#31)
     await userEvent.click(screen.getByRole("button", { name }));
     expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
   });

@@ -98,9 +98,15 @@
   color: var(--ink);
   margin: 0;
 }
-.dna-headline .insight {
+.dna-headline .insight,
+.dna-contradiction .insight {
   padding-left: 22px;
   border-left: 2px solid var(--oxblood);
+}
+.dna-contradiction-frame {
+  margin: 0 0 12px;
+  font-style: italic;
+  opacity: 0.8;
 }
 .insight--headline .insight-text {
   font-size: 30px;

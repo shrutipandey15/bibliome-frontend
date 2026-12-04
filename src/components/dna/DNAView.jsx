@@ -175,7 +175,12 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
   }
 
   const insights = profile.insights || [];        // already ranked by surprise (backend)
-  const [headline, ...rest] = insights;
+  // A contradiction (what you say you read for against what your shelf shows)
+  // is the reading working as intended, not the page disagreeing with itself —
+  // so it gets its own frame instead of sitting unexplained beside the
+  // archetype (fix brief #30).
+  const contradiction = insights.find((i) => i.category === "contradiction") || null;
+  const [headline, ...rest] = insights.filter((i) => i !== contradiction);
   const readFor = profile.reads_for || [];
   const arch = profile.archetype;
   // From the profile itself, computed by the same definition as every other
@@ -207,7 +212,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
           story, the re-share. */}
       {turned && (
         <button type="button" className="dnacard-season-turned" onClick={() => setSharing("season")}>
-          Your season turned — new card ready
+          Lately (your last 6 books), your season turned — new card ready
         </button>
       )}
       {/* The receipt. The name is a headline for a number the reader can go and
@@ -249,7 +254,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
 
       {readFor.length > 0 ? (
         <p className="dna-readfor-line">
-          you read for {readFor.map(emoLabel).join(" and ")}
+          you said you read for {readFor.map(emoLabel).join(" and ")}
           {onEditReadFor && <button className="dna-readfor-edit" onClick={onEditReadFor}>edit</button>}
         </p>
       ) : onEditReadFor && (
@@ -271,7 +276,18 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
           {headline && (
             <section className="dna-headline" aria-labelledby="dna-reading-title" aria-live="polite">
               <h2 id="dna-reading-title" className="dna-section-label">What your reading says</h2>
-              <Insight insight={headline} headline statedFor={readFor.map(emoLabel)} />
+              <Insight insight={headline} headline statedFor={contradiction ? [] : readFor.map(emoLabel)} />
+            </section>
+          )}
+
+          {contradiction && (
+            <section className="dna-contradiction" aria-labelledby="dna-contra-title">
+              <h2 id="dna-contra-title" className="dna-section-label">Your contradiction</h2>
+              <p className="dna-contradiction-frame">
+                What you say you read for and what your shelf keeps choosing pull different
+                ways. Both are true; this is the reading between them.
+              </p>
+              <Insight insight={contradiction} statedFor={readFor.map(emoLabel)} />
             </section>
           )}
 
@@ -292,7 +308,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
         </div>
 
         <aside className="dna-aside" aria-labelledby="dna-arch-title">
-          <h2 id="dna-arch-title" className="dna-section-label">The shorthand</h2>
+          <h2 id="dna-arch-title" className="dna-section-label">The shorthand · the long run</h2>
           {/* No archetype is a real answer, not a loading state — past the gate,
               a reader's tally can still name nobody, and saying so beats the
               label the engine used to hand out by list order. */}

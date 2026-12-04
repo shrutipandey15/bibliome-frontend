@@ -94,7 +94,7 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
               if (!em) return null;
               return <span key={e.emotion_id} className="bc-dot" style={{ background: em.color }} />;
             })}
-            <span className="bc-int">{entry.intensity == null ? "untagged" : `${entry.intensity}/10`}</span>
+            <span className="bc-int">{entry.intensity != null ? `${entry.intensity}/10` : entry.felt_fine ? "it was fine" : "untagged"}</span>
           </div>
         </div>
       )}

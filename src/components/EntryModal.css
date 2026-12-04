@@ -763,5 +763,6 @@
 
 /* "something else…" — the way out at the end of every family [v3] */
 .em-chip-other { border-style: dashed; font-style: italic; }
-.em-emo-other .em-emo-row-label { font-style: italic; opacity: 0.8; }
+.em-feel-out { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.em-fine-note { margin: 8px 0 0; font-size: 0.85em; font-style: italic; opacity: 0.75; }
 .em-other-feeling { margin-top: 8px; width: 100%; }

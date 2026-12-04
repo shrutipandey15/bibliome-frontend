@@ -13,7 +13,8 @@ export default function Insight({ insight, headline = false, statedFor = [] }) {
   // The headline also names what the reader SAID they read for, because the
   // strongest insight class is the contradiction between that and the shelf —
   // showing both halves is what makes the claim checkable rather than clever.
-  const stated = headline && statedFor.length > 0 ? statedFor.join(", ") : null;
+  // Only passed where it's the point: the headline, or the contradiction.
+  const stated = statedFor.length > 0 ? statedFor.join(", ") : null;
   return (
     <div className={`insight ${headline ? "insight--headline" : ""}`}>
       <p className="insight-text">{insight.text}</p>

@@ -77,7 +77,7 @@ export default function CheckinPanel({ entry, onClose }) {
               onClick={() => setEmotion(id)}
             >
               <span className="ci-emo-swatch" />
-              {e.label.toLowerCase()}
+              {e.label}
             </button>
           ))}
         </div>
@@ -108,7 +108,7 @@ export default function CheckinPanel({ entry, onClose }) {
                 <li key={c.id} className="ci-item">
                   <span className="ci-item-dot" style={{ background: emo.color }} />
                   <div className="ci-item-body">
-                    <div className="ci-item-emo" style={{ color: inkOf(emo.color) }}>{emo.label?.toLowerCase()}</div>
+                    <div className="ci-item-emo" style={{ color: inkOf(emo.color) }}>{emo.label}</div>
                     {c.note && <div className="ci-item-note">“{c.note}”</div>}
                   </div>
                   <span className="ci-item-time">{timeAgo(c.created_at)}</span>

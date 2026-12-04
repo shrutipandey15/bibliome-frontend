@@ -139,7 +139,7 @@ export default function EvolutionView({ profiles, drift = 0, snapshotCount = nul
         </div>
       ) : (
         <p className="evo-drift-summary">
-          {toTop ? <>nothing's changed. still choosing {emoLabel(toTop)}. still choosing violence.</> : "Not enough movement to read yet."}
+          {toTop ? <>Your top feeling hasn't moved, all time or lately: still {emoLabel(toTop)}. still choosing violence.</> : "Not enough movement to read yet."}
         </p>
       )}
 
@@ -148,8 +148,8 @@ export default function EvolutionView({ profiles, drift = 0, snapshotCount = nul
           aliveness layer falls back to the then / now columns below. */}
       {(seasons?.length || eras?.length) ? (
         <div className="evo-lists">
-          <SpanList title="Your seasons" items={seasons} suffix="season" />
-          <SpanList title="Eras" items={eras} suffix="" />
+          <SpanList title="Seasons · lately, six books at a time" items={seasons} suffix="season" />
+          <SpanList title="Eras · the long run" items={eras} suffix="" />
         </div>
       ) : (
       /* The gap IS the insight: enduring vs. lately, contrasted. Both columns are

@@ -7,9 +7,11 @@ import { searchBooks } from "../services/api";
 import useIsNarrow from "../hooks/useIsNarrow";
 import "./EntryModal.css";
 
-const INTENSITY_LABELS = [
-  "", "barely", "barely", "lingered", "lingered",
-  "felt it", "felt it", "obsessed", "obsessed", "wrecked", "wrecked",
+// Exported so a test can pin the bands (fix brief #32): 4/10 used to read
+// "lingered", stronger than the "okay-ish" a 4 usually means.
+export const INTENSITY_LABELS = [
+  "", "barely", "barely", "a little", "a little",
+  "felt it", "felt it", "couldn't shake it", "couldn't shake it", "wrecked", "wrecked",
 ];
 
 // Strength an emotion gets the moment you tap it. Keep tagging fast: default,
@@ -169,6 +171,11 @@ export default function EntryModal({
   const [verdictReason, setVerdictReason] = useState(entry?.verdict_reason || null);
   const [otherFeeling, setOtherFeeling] = useState(entry?.other_feeling || "");
   const [otherOpen, setOtherOpen] = useState(Boolean(entry?.other_feeling));
+  // The family open when the words were typed: kept beside them, never counted
+  // — it says near which feelings the list is missing one (#28).
+  const [otherFamily, setOtherFamily] = useState(entry?.other_feeling_family || null);
+  // "It was fine": an honest answer that records no feeling (#27).
+  const [fine, setFine] = useState(Boolean(entry?.felt_fine));
   const asksVerdict = VERDICT_STATUSES.includes(status);
   const asksVerdictReason = asksVerdict && NEGATIVE_VERDICTS.includes(verdict);
 
@@ -289,10 +296,17 @@ export default function EntryModal({
     else if (e.key === "Escape") { e.stopPropagation(); setShowResults(false); }
   };
   const isSelected = (id) => emotions.some((e) => e.id === id);
-  const toggleEmo = (id) => setEmotions((prev) =>
-    prev.some((e) => e.id === id)
-      ? prev.filter((e) => e.id !== id)
-      : [...prev, { id, strength: DEFAULT_STRENGTH }]);
+  const toggleEmo = (id) => {
+    setFine(false);
+    setEmotions((prev) =>
+      prev.some((e) => e.id === id)
+        ? prev.filter((e) => e.id !== id)
+        : [...prev, { id, strength: DEFAULT_STRENGTH }]);
+  };
+  const toggleFine = () => {
+    if (!fine) setEmotions([]);
+    setFine(!fine);
+  };
   const setStrength = (id, strength) => setEmotions((prev) =>
     prev.map((e) => (e.id === id ? { ...e, strength } : e)));
 
@@ -308,7 +322,7 @@ export default function EntryModal({
   // Unsaved changes: anything the reader could lose differs from how the form
   // opened. Reported up so the dialog can ask before closing (fix brief #11).
   const draft = JSON.stringify([title, author, coverUrl, isbn, emotions, quote, status, progress,
-    startedAt, finishedAt, notes, verdict, dnfReason, verdictReason, otherFeeling]);
+    startedAt, finishedAt, notes, verdict, dnfReason, verdictReason, otherFeeling, fine]);
   const opened = useRef(draft);
   const dirty = draft !== opened.current;
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
@@ -339,6 +353,8 @@ export default function EntryModal({
       verdict: asksVerdict ? (verdict || null) : null,
       verdict_reason: asksVerdictReason ? (verdictReason || null) : null,
       other_feeling: otherFeeling.trim().slice(0, MAX_OTHER_FEELING) || null,
+      other_feeling_family: otherFeeling.trim() ? otherFamily : null,
+      felt_fine: fine && emotions.length === 0,
       // A DNF reason means something on both ways of stopping. The backend's
       // own tally counts `paused` as put-down (dna_signals._DNF_STATUSES), so
       // asking only on `abandoned` left half the pile unexplained.
@@ -392,7 +408,7 @@ export default function EntryModal({
           <div>
             <div className="em-left-title">{title || "Untitled volume"}</div>
             <div className="em-left-int-wrap">
-              <div className="em-left-int-label">{topStrength != null ? "STRONGEST FELT" : "UNTAGGED"}</div>
+              <div className="em-left-int-label">{topStrength != null ? "STRONGEST FELT" : fine ? "IT WAS FINE" : "UNTAGGED"}</div>
               <div className="em-left-int-row">
                 <span className="em-left-int-num">{topStrength ?? "—"}</span>
                 {topStrength != null && <span className="em-left-int-of">/ 10</span>}
@@ -402,7 +418,7 @@ export default function EntryModal({
                   ? `${INTENSITY_LABELS[topStrength] || ""}.`
                   : emotions.length
                     ? `${emotions.length} feeling${emotions.length === 1 ? "" : "s"} tagged`
-                    : "feelings: tbd"}
+                    : fine ? "no feeling recorded." : "feelings: tbd"}
               </div>
             </div>
           </div>
@@ -668,16 +684,6 @@ export default function EntryModal({
                   </div>
                 );
               })}
-              <div className={`em-emo-row em-emo-other ${otherOpen ? "active" : ""}`}>
-                <button
-                  type="button"
-                  className="em-emo-row-tap"
-                  aria-pressed={otherOpen}
-                  onClick={() => setOtherOpen((o) => !o)}
-                >
-                  <span className="em-emo-row-label">something else…</span>
-                </button>
-              </div>
             </div>
           ) : (
             <div className="em-emo-chips em-fam-chips">
@@ -697,18 +703,29 @@ export default function EntryModal({
                   </button>
                 );
               })}
-              {/* Every family ends in an honest way out. What people type here is
-                  how we find the feelings the list is still missing. */}
-              <button
-                type="button"
-                className={`chip em-chip-other ${otherOpen ? "active" : ""}`}
-                aria-pressed={otherOpen}
-                onClick={() => setOtherOpen((o) => !o)}
-              >
-                something else…
-              </button>
             </div>
           ))}
+          {/* The two honest ways out, on a row of their own after every family
+              (#27, #28). Inside a family, typed words read as filed under it. */}
+          <div className="em-feel-out">
+            <button
+              type="button"
+              className={`chip em-chip-other ${fine ? "active" : ""}`}
+              aria-pressed={fine}
+              onClick={toggleFine}
+            >
+              it was fine
+            </button>
+            <button
+              type="button"
+              className={`chip em-chip-other ${otherOpen ? "active" : ""}`}
+              aria-pressed={otherOpen}
+              onClick={() => setOtherOpen((o) => !o)}
+            >
+              something else…
+            </button>
+          </div>
+          {fine && <p className="em-fine-note">No feeling recorded: it stays out of your DNA.</p>}
           {otherOpen && (
             <input
               className="em-input em-other-feeling"
@@ -717,7 +734,10 @@ export default function EntryModal({
               placeholder="in your own words — what did it make you feel?"
               aria-label="something else, in your own words"
               value={otherFeeling}
-              onChange={(e) => setOtherFeeling(e.target.value)}
+              onChange={(e) => {
+                setOtherFeeling(e.target.value);
+                if (openFamily) setOtherFamily(openFamily);
+              }}
             />
           )}
         </div>

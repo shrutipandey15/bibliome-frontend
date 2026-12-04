@@ -90,7 +90,7 @@ export default function FinishFlow({ entry, onFinish, onClose }) {
                 onClick={() => pick(id)}
               >
                 <span className="ff-emo-swatch" />
-                {e.label.toLowerCase()}
+                {e.label}
               </button>
             ))}
           </div>

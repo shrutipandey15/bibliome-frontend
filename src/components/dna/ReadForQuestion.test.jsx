@@ -15,16 +15,17 @@ describe("ReadForQuestion [F7.7]", () => {
 
   it("caps the selection at two feelings", async () => {
     render(<ReadForQuestion onSave={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: /^comfort$/i }));
-    await userEvent.click(screen.getByRole("button", { name: /^heartbreak$/i }));
+    // Phrases, as in Add Book (fix brief #31).
+    await userEvent.click(screen.getByRole("button", { name: /^like a hug on a rainy day$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^it broke my heart$/i }));
     // A third option is now disabled — pick 1–2.
-    expect(screen.getByRole("button", { name: /^awe$/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^so vast it made me go quiet$/i })).toBeDisabled();
   });
 
   it("saves the picked emotion slugs", async () => {
     const onSave = vi.fn().mockResolvedValue();
     render(<ReadForQuestion onSave={onSave} />);
-    await userEvent.click(screen.getByRole("button", { name: /^comfort$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^like a hug on a rainy day$/i }));
     await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
     expect(onSave).toHaveBeenCalledWith(["comfort"]);
   });

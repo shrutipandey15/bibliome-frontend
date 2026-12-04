@@ -134,13 +134,12 @@ export default function EchoComposer({ onPosted, onClose }) {
                       key={id}
                       type="button"
                       aria-pressed={on}
-                      title={e.label}
                       className={`ec-emo-chip ${on ? "active" : ""} ${primary === id ? "primary" : ""}`}
                       style={{ "--emo-c": e.color }}
                       onClick={() => toggleEmotion(id)}
                     >
                       <span className="ec-emo-swatch" />
-                      {(e.name || id).toLowerCase()}
+                      {e.label || id}
                     </button>
                   );
                 })}
