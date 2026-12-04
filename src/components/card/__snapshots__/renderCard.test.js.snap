@@ -216,7 +216,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "grief_romantic",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -237,7 +237,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "control_intellectual",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -259,7 +259,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "soft_masochist",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -281,7 +281,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "comfort_architect",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -303,7 +303,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "midnight_arsonist",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -324,7 +324,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "quiet_witness",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -345,7 +345,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "obsessive_romantic",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -367,7 +367,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "emotional_archaeologist",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -389,7 +389,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "world_diver",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -410,7 +410,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "adrenaline_seeker",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -431,7 +431,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "sunshine_romantic",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -453,7 +453,7 @@ exports[`renderCard > matches its square snapshot for every archetype 1`] = `
   {
     "id": "discerning_reader",
     "text": [
-      "80,102 500 24px | MY READING DNA34 BOOKS · 2026",
+      "80,102 500 24px | MY READING DNA40 BOOKS · 2026",
       "778,964 500 24px | what's yours?",
       "795,1000 500 24px | bibliome.app",
       "80,1000 500 48px | 14",
@@ -481,7 +481,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "grief_romantic",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,943 italic 400 52px | I'm a",
@@ -502,7 +502,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "control_intellectual",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,951 italic 400 52px | I'm a",
@@ -524,7 +524,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "soft_masochist",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,884 italic 400 52px | I'm a",
@@ -546,7 +546,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "comfort_architect",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,884 italic 400 52px | I'm a",
@@ -568,7 +568,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "midnight_arsonist",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,943 italic 400 52px | I'm a",
@@ -589,7 +589,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "quiet_witness",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,943 italic 400 52px | I'm a",
@@ -610,7 +610,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "obsessive_romantic",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,943 italic 400 52px | I'm an",
@@ -631,7 +631,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "emotional_archaeologist",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,934 italic 400 52px | I'm an",
@@ -653,7 +653,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "world_diver",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,1095 italic 400 52px | I'm a",
@@ -673,7 +673,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "adrenaline_seeker",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,884 italic 400 52px | I'm an",
@@ -695,7 +695,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "sunshine_romantic",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,884 italic 400 52px | I'm a",
@@ -717,7 +717,7 @@ exports[`renderCard > matches its story snapshot for every archetype 1`] = `
   {
     "id": "discerning_reader",
     "text": [
-      "96,276 500 26px | MY READING DNA34 BOOKS · 2026",
+      "96,276 500 26px | MY READING DNA40 BOOKS · 2026",
       "96,1640 500 26px | what's yours?",
       "728,1640 500 30px | bibliome.app",
       "96,884 italic 400 52px | I'm a",

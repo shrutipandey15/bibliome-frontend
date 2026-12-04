@@ -1120,9 +1120,10 @@ export async function recordDigestClick(period, section) {
 }
 
 // Today's book fact for the shelf card; null when none arrived in the last day.
-export async function getTodayFact() {
+// `day`: the reader's local date (YYYY-MM-DD), so "today" is theirs (#9).
+export async function getTodayFact(day) {
   try {
-    const res = await apiFetch("/facts/today");
+    const res = await apiFetch(day ? `/facts/today?day=${encodeURIComponent(day)}` : "/facts/today");
     return res.ok ? res.json() : null;
   } catch {
     return null;

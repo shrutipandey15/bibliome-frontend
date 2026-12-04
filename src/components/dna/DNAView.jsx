@@ -10,6 +10,7 @@ import EvolutionView from "./EvolutionView";
 import Moments from "./Moments";
 import ShiftCard from "./ShiftCard";
 import { MIN_BOOKS } from "./constants";
+import { formatAvg } from "../../services/shelfFigures";
 import useIsNarrow from "../../hooks/useIsNarrow";
 import "./DNAView.css";
 
@@ -177,9 +178,10 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
   const [headline, ...rest] = insights;
   const readFor = profile.reads_for || [];
   const arch = profile.archetype;
-  // From the stats ledger, which the DNA tab already loads for the patterns
-  // section. Absent until it lands — the running head just omits it.
-  const avgIntensity = stats?.avg_intensity ?? null;
+  // From the profile itself, computed by the same definition as every other
+  // average (shelf_figures). It used to ride the separately-cached stats call,
+  // which only loads with Patterns and could sit stale behind it.
+  const avgIntensity = profile?.avg_intensity ?? stats?.avg_intensity ?? null;
 
   // The card is the backend's own card payload (dna_card), merged onto this
   // profile by the /dna/profile route: the same bloom, numbers and lines the
@@ -241,7 +243,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
         <span>Your DNA</span>
         <span>
           {count} {count === 1 ? "volume" : "volumes"}
-          {avgIntensity != null && ` · avg intensity ${avgIntensity}`}
+          {avgIntensity != null && ` · avg intensity ${formatAvg(avgIntensity)}`}
         </span>
       </header>
 

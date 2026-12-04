@@ -37,7 +37,9 @@ const MILESTONES = [
     kind: "first_finish",
     label: "Completed a full emotional arc",
     opens: "your first finish through all three beats — beginning, middle, end",
-    req: "finish a book and say how it left you",
+    // Names the actual path: "how did it land?" is a different question and
+    // never counted toward this (fix brief #7).
+    req: "trace a book's arc — beginning, middle, end — when you shelve it, or from its entry",
     need: 1, unit: "finish",
   },
   {

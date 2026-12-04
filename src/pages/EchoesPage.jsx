@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { chipStyle } from "../services/contrast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, Plus } from "lucide-react";
 import { EMOTIONS, getEmotionFamilies } from "../services/emotions";
@@ -329,7 +330,7 @@ export default function EchoesPage() {
                     <button
                       key={id}
                       className={`chip ${emotion === id ? "active" : ""}`}
-                      style={{ "--chip-c": e.color }}
+                      style={chipStyle(e.color)}
                       onClick={() => { setEmotion(emotion === id ? null : id); setFeelSheet(false); }}
                     >
                       <span className="swatch" />

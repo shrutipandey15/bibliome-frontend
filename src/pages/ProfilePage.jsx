@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useJournal } from "../contexts/JournalContext";
 import { EMOTIONS } from "../services/emotions";
 import { getMyProfile, updateMyProfile, getInsight } from "../services/api";
@@ -250,7 +250,10 @@ export default function ProfilePage() {
   const [showAllOpen, setShowAllOpen] = useState(false);
   // Which section a phone is showing. Null until the reader picks one; falls
   // back to the first available tab at render.
-  const [mobileTab, setMobileTab] = useState(null);
+  // `?tab=lists` (and the rest) deep-links a tab: the shelf's "collections"
+  // link lands here (fix brief #20).
+  const [searchParams] = useSearchParams();
+  const [mobileTab, setMobileTab] = useState(searchParams.get("tab"));
   // The share sheet, open or not. It fetches the owner's own card itself.
   const [sharing, setSharing] = useState(false);
 
@@ -261,6 +264,13 @@ export default function ProfilePage() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  // On a wide screen every section is on the page at once, so the deep link
+  // scrolls to collections instead of picking a tab (#20).
+  const wantsLists = searchParams.get("tab") === "lists";
+  useEffect(() => {
+    if (wantsLists && !loading) document.getElementById("collections")?.scrollIntoView({ block: "start" });
+  }, [wantsLists, loading]);
 
   // The shelf's own observation. Null-able by contract — the backend says nothing
   // rather than inventing a sentence, and so does this panel.
@@ -305,8 +315,10 @@ export default function ProfilePage() {
   // decade of reading must not sit under "since 2026". Falls back to the join
   // date for a payload cached before the field existed.
   const sinceRaw = profile.shelf_since || profile.member_since;
-  const since = sinceRaw ? new Date(sinceRaw) : null;
-  const sinceRoman = since && !Number.isNaN(since.getTime()) ? romanYear(since.getFullYear()) : null;
+  // The year straight off the ISO string. `new Date("2026-01-01")` is UTC
+  // midnight, and its local getFullYear() west of UTC is 2025 (fix brief #23).
+  const sinceYear = /^(\d{4})-/.exec(sinceRaw || "")?.[1];
+  const sinceRoman = sinceYear ? romanYear(Number(sinceYear)) : null;
 
   // Day one. Every section below is computed from entries, so they all correctly
   // render nothing — which is exactly why the page needs to say so itself.
@@ -354,7 +366,7 @@ export default function ProfilePage() {
 
   const collectionsEl = (
     <>
-      <section className="pf-section">
+      <section className="pf-section" id="collections">
         <SectionHead>collections</SectionHead>
         <CollectionsEditor
           collections={profile.collections || []}

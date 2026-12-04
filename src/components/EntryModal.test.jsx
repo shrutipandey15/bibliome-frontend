@@ -3,7 +3,13 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // Book search is network — stub it so the modal renders offline.
-vi.mock("../services/api", () => ({ searchBooks: vi.fn().mockResolvedValue([]) }));
+vi.mock("../services/api", () => ({
+  searchBooks: vi.fn().mockResolvedValue([]),
+  // The collections row has its own tests (CollectionsPicker.test.jsx); here it
+  // stays loading, so it renders nothing and needs no router.
+  getMyProfile: vi.fn(() => new Promise(() => {})),
+  addCollectionItem: vi.fn(), removeCollectionItem: vi.fn(),
+}));
 
 import EntryModal, {
   DNF_OPTIONS, STATUS_OPTIONS, DNF_STATUSES, PROGRESS_STATUSES, VERDICT_OPTIONS, VERDICT_REASON_OPTIONS,
@@ -38,6 +44,24 @@ describe("EntryModal full entry fields [F2.1 / B2.4]", () => {
       finished_at: "2026-01-10",
       notes: "read it in one sitting",
     });
+  });
+
+  it("sends no intensity for a book with no feeling tagged — not a 5 (fix brief #1)", async () => {
+    const onSave = vi.fn();
+    render(<EntryModal entry={{ id: "u", title: "Untagged", status: "finished", emotions: [] }}
+      onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(onSave.mock.calls[0][0].intensity).toBe(null);
+  });
+
+  it("sends the strongest feeling's strength as the intensity", async () => {
+    const onSave = vi.fn();
+    const entry = { id: "t", title: "Tagged", status: "finished", emotions: [
+      { emotion_id: "grief", strength: 9 }, { emotion_id: "joy", strength: 4 },
+    ] };
+    render(<EntryModal entry={entry} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(onSave.mock.calls[0][0].intensity).toBe(9);
   });
 
   it("does NOT expose a public-echo box that publishes to a global feed [P0-NEW-1]", () => {
@@ -335,5 +359,75 @@ describe("reading status vocabulary", () => {
     expect(PROGRESS_STATUSES).toEqual(["reading", "paused"]);
     expect(PROGRESS_STATUSES).not.toContain("finished");
     expect(PROGRESS_STATUSES).not.toContain("abandoned");
+  });
+});
+
+// Fix brief #7: the three-beat arc (FinishFlow) was only reachable from the edit
+// form of a book NOT yet finished — so a book added through Add Book as finished,
+// the common case, could never get one, and the arc goals sat at zero.
+describe("reaching the three-beat arc", () => {
+  it("offers to trace the arc of a finished book that has none", async () => {
+    const onFinish = vi.fn();
+    const entry = { id: "f", title: "Done", status: "finished", emotions: [] };
+    render(<EntryModal entry={entry} onSave={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} onFinish={onFinish} />);
+    await userEvent.click(screen.getByRole("button", { name: /trace its arc/i }));
+    expect(onFinish).toHaveBeenCalledWith(entry);
+  });
+
+  it("doesn't offer it again once the book has an arc", () => {
+    const entry = { id: "f", title: "Done", status: "finished", emotions: [], arc_start_emotion_id: "grief" };
+    render(<EntryModal entry={entry} onSave={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} onFinish={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /trace its arc/i })).toBeNull();
+  });
+
+  it("lets Add Book shelve a finished book straight into its arc", async () => {
+    const onSave = vi.fn();
+    render(<EntryModal entry={null} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} onFinish={vi.fn()} />);
+    await userEvent.type(screen.getByPlaceholderText(/search for a book/i), "Circe");
+    await userEvent.click(screen.getByRole("button", { name: /shelve it & trace its arc/i }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][2]).toEqual({ traceArc: true });
+  });
+});
+
+// Fix brief #11: Escape meant for the search dropdown closed the whole form.
+describe("Escape and unsaved drafts", () => {
+  it("Escape closes the search dropdown, not the form", async () => {
+    const { searchBooks } = await import("../services/api");
+    searchBooks.mockResolvedValueOnce([{ title: "The Guest List", author: "Lucy Foley" }]);
+    const Modal = (await import("./Modal")).default;
+    const onClose = vi.fn();
+    render(<Modal onClose={onClose} ariaLabel="Add"><EntryModal entry={null} onSave={vi.fn()} onDelete={vi.fn()} onClose={onClose} /></Modal>);
+    const input = screen.getByPlaceholderText(/search for a book/i);
+    await userEvent.type(input, "The Guest");
+    await screen.findByText("Lucy Foley", {}, { timeout: 2000 });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText("Lucy Foley")).toBeNull();
+    expect(input).toHaveValue("The Guest");
+  });
+
+  it("reports whether the draft has unsaved changes", async () => {
+    const onDirtyChange = vi.fn();
+    render(<EntryModal entry={null} onSave={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} onDirtyChange={onDirtyChange} />);
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+    await userEvent.type(screen.getByPlaceholderText(/search for a book/i), "Ci");
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it("asks before discarding a draft with changes, and only then", async () => {
+    const { confirmDiscard } = await import("./EntryModal");
+    const close = vi.fn();
+    const confirm = vi.spyOn(window, "confirm");
+    confirmDiscard(false, close);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(1);
+    confirm.mockReturnValueOnce(false);
+    confirmDiscard(true, close);
+    expect(close).toHaveBeenCalledTimes(1);
+    confirm.mockReturnValueOnce(true);
+    confirmDiscard(true, close);
+    expect(close).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
   });
 });

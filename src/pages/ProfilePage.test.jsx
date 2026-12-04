@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
+vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn(), useSearchParams: () => [new URLSearchParams()] }));
 vi.mock("../contexts/JournalContext", () => ({ useJournal: () => ({ entries: [] }) }));
 vi.mock("../components/DNACard", () => ({ default: () => <div data-testid="dnacard" /> }));
 vi.mock("../services/api", () => ({
@@ -171,5 +171,21 @@ describe("ProfilePage self-view [F2.8]", () => {
     getMyProfile.mockResolvedValue({ ...profile, signature: { personality: { name: "X" } } });
     render(<ProfilePage />);
     await waitFor(() => expect(screen.getByTestId("dnacard")).toBeInTheDocument());
+  });
+});
+
+describe("reading since (fix brief #23)", () => {
+  it("takes the year from the date itself, not from local midnight of a UTC parse", async () => {
+    // new Date("2026-01-01") is UTC midnight: west of UTC, getFullYear() said 2025.
+    const tz = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      getInsight.mockResolvedValue(null);
+      getMyProfile.mockResolvedValue({ ...profile, shelf_since: "2026-01-01" });
+      render(<ProfilePage />);
+      await waitFor(() => expect(screen.getByText(/reading since MMXXVI\b/)).toBeInTheDocument());
+    } finally {
+      process.env.TZ = tz;
+    }
   });
 });

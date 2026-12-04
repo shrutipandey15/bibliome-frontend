@@ -36,9 +36,11 @@ describe("DNACard — the in-app card", () => {
     expect(screen.getByText("Loss isn't my enemy. Numbness is.")).toBeInTheDocument();
   });
 
-  it("counts tagged books in the header, not the shelf", () => {
+  it("counts books read in the header — the same number as the shelf (fix brief #2)", () => {
+    // Printing tagged_count here was why the card said 28 beside a shelf of 29:
+    // one book read with no feeling tagged.
     render(<DNACard card={card} />);
-    expect(screen.getByText("34 BOOKS · 2026")).toBeInTheDocument();
+    expect(screen.getByText("40 BOOKS · 2026")).toBeInTheDocument();
   });
 
   it("prints the same three numbers the bloom's solid petals stand for", () => {

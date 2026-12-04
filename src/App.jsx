@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
+import { chipStyle, inkOf } from "./services/contrast";
 import { Settings, MoreHorizontal, Sun, Moon, User, Sparkles, Plus, ChevronDown, LayoutGrid, Rows3 } from "lucide-react";
 import { Routes, Route, Link, useNavigate, Navigate, Outlet, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
@@ -13,14 +14,14 @@ import { startRealtime, stopRealtime } from "./services/realtime";
 import ThemeToggle from "./components/ThemeToggle";
 import TabBar from "./components/TabBar";
 import { PrivateJournalProvider } from "./contexts/PrivateJournalContext";
-import { getEmotionVocab, setReadFor, getDNAProfile, getNotificationPrefs, updateNotificationPrefs } from "./services/api";
+import { addCollectionItem, getEmotionVocab, setReadFor, getDNAProfile, getNotificationPrefs, updateNotificationPrefs } from "./services/api";
 import EchoCard from "./components/dna/EchoCard";
 import { shouldEcho } from "./components/dna/echo";
 import AuthPage from "./pages/AuthPage";
 import BookCard from "./components/BookCard";
 import EmptyShelf from "./components/EmptyShelf";
 import ShelfError from "./components/ShelfError";
-import EntryModal from "./components/EntryModal";
+import EntryModal, { confirmDiscard } from "./components/EntryModal";
 import TbrQuickAdd from "./components/TbrQuickAdd";
 import Modal from "./components/Modal";
 import FinishFlow from "./components/FinishFlow";
@@ -36,6 +37,7 @@ import { FactBookmark, FactSlip, useTodayFact } from "./components/facts/FactBoo
 import SharedCardPage from "./pages/SharedCardPage";
 import ReadForQuestion from "./components/dna/ReadForQuestion";
 import { MIN_BOOKS, openedBooks } from "./components/dna/constants";
+import { formatAvg, readingFigures } from "./services/shelfFigures";
 import { Patterns } from "./components/Panels";
 import Register from "./components/profile/Register";
 import { buildRegister } from "./components/profile/registerData";
@@ -78,9 +80,11 @@ function buildDashboardStats(allEntries) {
   // (dna_insights.build_dna: opened_only + canonicalize), so the shelf and the
   // DNA tab can't print different numbers for the same thing.
   const entries = openedBooks(allEntries);
-  const total = entries.length;
-  const intensities = entries.map((e) => e.intensity).filter((v) => typeof v === "number");
-  const avg = intensities.length ? (intensities.reduce((a, b) => a + b, 0) / intensities.length).toFixed(1) : "—";
+  // The two headline figures come from the one shared definition
+  // (services/shelfFigures.js, mirroring the backend) — untagged books carry no
+  // intensity and are not averaged in as a 5 (fix brief #1/#2).
+  const { booksRead: total, avgIntensity } = readingFigures(allEntries);
+  const avg = formatAvg(avgIntensity);
   // emotion frequency
   const freq = {};
   entries.forEach((e) => {
@@ -119,7 +123,10 @@ function avatarInitial(user) {
   return letter ? letter.toUpperCase() : "·";
 }
 
-function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onRevealDNA, canGenerate, generating, navigate, entriesCount, fabHidden }) {
+// `ribbonOnly`: on routes other than the Dashboard, which draw their own phone
+// tab bar — the header's tabs then stay the desktop ribbon, so a phone never
+// gets two bottom bars.
+export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onRevealDNA, canGenerate, generating, navigate, entriesCount, fabHidden, ribbonOnly = false }) {
   const initial = avatarInitial(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -201,7 +208,8 @@ function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onRevealDNA, ca
       <TabBar
         active={tab}
         shelfCount={entriesCount}
-        fab={
+        ribbonOnly={ribbonOnly}
+        fab={ribbonOnly ? null : 
           /* Mobile's add-book affordance, replacing the header `+` below 640 —
              not joining it. Two buttons for one action would split the
              reader's attention; this one just moves it into the thumb zone,
@@ -292,12 +300,12 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
             it gets to BE a figure — its own colour, a rule, a real size —
             instead of hiding in a sentence. */}
         {top ? (
-          <div className="rr-hero-figure" style={{ "--emo-c": top.color }}>
+          <div className="rr-hero-figure" style={{ "--emo-c": inkOf(top.color) }}>
             <div className="rr-hero-figure-n">
               {topCount}<span className="rr-hero-figure-of">/{total}</span>
             </div>
             <p className="rr-hero-figure-cap">
-              pulled <span style={{ color: top.color, fontWeight: 600 }}>{top.name}</span> —
+              pulled <span style={{ color: inkOf(top.color), fontWeight: 600 }}>{top.name}</span> —
               the feeling your shelf reaches for most.
             </p>
           </div>
@@ -347,7 +355,7 @@ function ReadingRoomStatStrip({ stats }) {
     { l: "volumes",        v: String(stats.total) },
     { l: "registers felt", v: String(stats.registers ?? 0), suf: `/${EMO_LIST.length}` },
     { l: "avg intensity",  v: stats.avg, suf: "/10" },
-    { l: "top emotion",    v: top.name, color: top.color },
+    { l: "top emotion",    v: top.name, color: inkOf(top.color) },
   ];
   return (
     <div className="rr-statstrip">
@@ -363,7 +371,7 @@ function ReadingRoomStatStrip({ stats }) {
   );
 }
 
-function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, onView, search, onSearch }) {
+export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, onView, search, onSearch }) {
   const presentEmotions = EMO_LIST.filter(([id]) => entries.some((e) => e.emotions?.some((em) => em.emotion_id === id)));
   const [sheetOpen, setSheetOpen] = useState(false);
   const activeEmotion = filter ? EMOTIONS[filter] : null;
@@ -377,7 +385,7 @@ function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, o
     <button
       key={id ?? "all"}
       className={`chip ${(id === null ? !filter : filter === id) ? "active" : ""}`}
-      style={{ "--chip-c": color }}
+      style={chipStyle(color)}
       onClick={() => {
         onFilter(id === null ? null : (filter === id ? null : id));
         if (closeSheet) setSheetOpen(false);
@@ -402,14 +410,19 @@ function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, o
           onChange={(e) => onSearch(e.target.value)}
         />
       </div>
+      {/* The way into collections from the shelf — they were reachable only
+          from /me (fix brief #20). */}
+      <Link className="rr-collections-link" to="/me?tab=lists">collections →</Link>
       <div className="label rr-filter-label">filter by feeling</div>
       {/* `display: contents` on wide screens, so these stay direct flex children
-          of .rr-filterbar and the desktop bar is EXACTLY as it was — same nine
-          chips, same wrap. Hidden outright below 640, where the trigger and the
-          sheet below take over. */}
+          of .rr-filterbar and wrap with it. Every feeling on the shelf gets a
+          chip: this was capped at the first nine in vocabulary order (up to
+          "joy"), so desire, longing, awe… couldn't be filtered at all once nine
+          earlier feelings were present (fix brief #10). Hidden outright below
+          640, where the trigger and the sheet below take over. */}
       <div className="rr-chiprow">
         {chip(null, "all", "var(--ink)")}
-        {presentEmotions.slice(0, 9).map(([id, e]) => chip(id, e.name, e.color))}
+        {presentEmotions.map(([id, e]) => chip(id, e.name, e.color))}
       </div>
 
       {/* Mobile only. A horizontal scroll row was the wrong shape for this: it
@@ -433,7 +446,7 @@ function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, o
         <span className="rr-filter-trigger-value">
           {activeEmotion ? (
             <>
-              <span className="swatch" style={{ "--chip-c": activeEmotion.color }} />
+              <span className="swatch" style={chipStyle(activeEmotion.color)} />
               {activeEmotion.name}
             </>
           ) : "all"}
@@ -659,6 +672,17 @@ function Dashboard() {
   const [checkinTarget, setCheckinTarget] = useState(null);
   const [showImport, setShowImport] = useState(false);
   const [showTbr, setShowTbr] = useState(false);
+  // `?add=book` / `?add=tbr`: the header's buttons on other pages land here,
+  // where the forms live (#21). Consumed once, so Back doesn't reopen them.
+  useEffect(() => {
+    const add = searchParams.get("add");
+    if (!add) return;
+    if (add === "book") setModal("new");
+    if (add === "tbr") setShowTbr(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("add");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   // First-run welcome: shown once (localStorage-gated), only to a brand-new user
   // with an empty shelf. [F2.10]
   const [showWelcome, setShowWelcome] = useState(() => {
@@ -787,7 +811,18 @@ function Dashboard() {
     return false;
   };
 
-  const handleSaveEntry = async (data, existingId) => {
+  // Whether the open entry form holds unsaved changes. A ref: it only matters
+  // at the moment of closing, so it needn't re-render anything.
+  const entryDirty = useRef(false);
+  const setEntryDirty = useCallback((d) => { entryDirty.current = d; }, []);
+  // Every way out of the form — Escape, the backdrop, "cancel" — asks before
+  // throwing a draft away (fix brief #11).
+  const closeEntryModal = () => confirmDiscard(entryDirty.current, () => {
+    entryDirty.current = false;
+    setModal(null);
+  });
+
+  const handleSaveEntry = async (data, existingId, { traceArc = false, collections = [] } = {}) => {
     const editing = existingId && !String(existingId).startsWith("temp-");
     const prev = editing ? entries.find((e) => e.id === existingId) : null;
     let saved;
@@ -795,6 +830,14 @@ function Dashboard() {
       saved = editing ? await editEntry(existingId, data) : await addEntry(data);
       setModal(null);
     } catch (err) { showToast("Failed to save book"); return; }
+    // Collections picked in Add Book, filed now the book has an id (#20).
+    if (saved?.id && collections.length) {
+      Promise.all(collections.map((c) => addCollectionItem(c, saved.id)))
+        .catch(() => showToast("Shelved — but couldn't add it to a collection"));
+    }
+    // "shelve it & trace its arc": straight on into the three-beat flow, whose
+    // own save shows the echo — so not here as well (fix brief #7).
+    if (traceArc && saved?.id) { setFinishTarget(saved); return; }
     if (shouldEcho(prev, data)) showEchoFor(saved?.id ?? existingId);
   };
   // The whole library is already in memory, so "have I shelved this?" is a local
@@ -852,7 +895,7 @@ function Dashboard() {
         canGenerate={canGenerate}
         generating={generating}
         navigate={navigate}
-        entriesCount={entries.length}
+        entriesCount={openedCount}
         fabHidden={fabHidden}
       />
 
@@ -984,7 +1027,7 @@ function Dashboard() {
 
       {modal && (
         <Modal
-          onClose={() => setModal(null)}
+          onClose={closeEntryModal}
           ariaLabel={modal === "new" ? "Log a book" : "Edit book"}
           className="rr-modal-card"
           backdropClassName="rr-modal-backdrop"
@@ -998,7 +1041,8 @@ function Dashboard() {
             entry={modal === "new" ? null : modal}
             onSave={handleSaveEntry}
             onDelete={handleDeleteEntry}
-            onClose={() => setModal(null)}
+            onClose={closeEntryModal}
+            onDirtyChange={setEntryDirty}
             onFinish={(entry) => { setModal(null); setFinishTarget(entry); }}
             onCheckin={(entry) => { setModal(null); setCheckinTarget(entry); }}
             findDuplicate={findDuplicate}
@@ -1090,15 +1134,33 @@ function Dashboard() {
   );
 }
 
-/* The four tabs across the top of every signed-in route that isn't the
-   Dashboard (which draws its own, inside its header). Desktop only — phones get
-   the fixed bottom bar from each page. */
-function RouteRibbon() {
+/* The header on every signed-in route that isn't the Dashboard (which draws its
+   own): the same logo, Add Book / To Read, bell, settings and study as the shelf.
+   These pages used to get only the tab ribbon, so the header changed from page
+   to page (fix brief #21). Add Book and To Read open on the shelf, where those
+   forms live. The tabs stay desktop-only here — phones get the fixed bottom bar
+   from each page. */
+export function RouteRibbon() {
   const { pathname } = useLocation();
   const { entries } = useJournal();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   if (pathname === "/") return null;
   const active = pathname.startsWith("/echoes") ? "echoes" : pathname.startsWith("/journal") ? "journal" : null;
-  return <TabBar active={active} shelfCount={entries.length} ribbonOnly />;
+  return (
+    <ReadingRoomHeader
+      user={user}
+      tab={active}
+      onAddBook={() => navigate("/?add=book")}
+      onShelveBook={() => navigate("/?add=tbr")}
+      canGenerate={false}
+      navigate={navigate}
+      // Books read, the same figure the shelf header prints — not every row,
+      // which counted the To Read pile ("Shelf 43" beside "29 volumes", #2).
+      entriesCount={readingFigures(entries).booksRead}
+      ribbonOnly
+    />
+  );
 }
 
 function AuthedLayout() {
@@ -1230,6 +1292,10 @@ export default function App() {
           }
         >
           <Route index element={<Dashboard />} />
+          {/* DNA is a view of the Dashboard (`/?view=dna`, what the tab bar
+              writes), but /dna is what people type and share — it was a 404
+              beside the real /journal, /me… routes (fix brief #22). */}
+          <Route path="dna" element={<Navigate to="/?view=dna" replace />} />
           <Route path="echoes" element={<EchoesPage />} />
           <Route path="resonance" element={<ResonancePage />} />
           <Route path="journal" element={<JournalPage />} />

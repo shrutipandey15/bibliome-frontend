@@ -411,6 +411,11 @@
   border-bottom: 1px solid var(--rule-soft);
 }
 .rr-filter-label { margin-right: 4px; }
+.rr-collections-link {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; margin-right: 8px;
+}
+.rr-collections-link:hover { color: var(--ink); }
 /* No box of its own on wide screens: the chips stay direct flex children of
    .rr-filterbar, so the desktop bar wraps exactly as it always has. It becomes
    a real scroll container only at the phone tier. */
@@ -455,7 +460,7 @@
    inside a chip. */
 .rr-filter-trigger .swatch {
   width: 8px; height: 8px; border-radius: 50%;
-  background: var(--chip-c, var(--ink-quiet));
+  background: var(--chip-ink, var(--chip-c, var(--ink-quiet)));
 }
 .rr-filter-trigger svg { color: var(--ink-faint); flex: none; }
 

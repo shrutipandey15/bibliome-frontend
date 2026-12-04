@@ -421,6 +421,8 @@
 }
 .dna-moment-date, .evo-list-when { color: var(--ink-faint, var(--ink-soft)); font-family: var(--font-mono); font-size: 11px; padding-top: 3px; }
 .dna-moment-what, .evo-list-name { color: var(--ink); }
+/* Pinned, so an undated moment (no date cell) keeps its words in the text column. */
+.dna-moment-what { grid-column: 2; }
 .dna-moment-book, .evo-list-books { grid-column: 2; color: var(--ink-soft); font-style: italic; font-size: 13px; }
 .evo-list-books { font-style: normal; }
 .evo-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }

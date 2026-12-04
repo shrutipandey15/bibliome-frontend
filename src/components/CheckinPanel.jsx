@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { inkOf } from "../services/contrast";
 import { EMO_LIST, EMOTIONS } from "../services/emotions";
 import { getCheckins, createCheckin } from "../services/api";
 import "./CheckinPanel.css";
@@ -107,7 +108,7 @@ export default function CheckinPanel({ entry, onClose }) {
                 <li key={c.id} className="ci-item">
                   <span className="ci-item-dot" style={{ background: emo.color }} />
                   <div className="ci-item-body">
-                    <div className="ci-item-emo" style={{ color: emo.color }}>{emo.label?.toLowerCase()}</div>
+                    <div className="ci-item-emo" style={{ color: inkOf(emo.color) }}>{emo.label?.toLowerCase()}</div>
                     {c.note && <div className="ci-item-note">“{c.note}”</div>}
                   </div>
                   <span className="ci-item-time">{timeAgo(c.created_at)}</span>

@@ -622,6 +622,12 @@
   pointer-events: none;
   z-index: 0;
 }
+/* On a phone the column runs to the screen edge, and the glow's 6% overhang
+   made the whole letters page 3px wider than the screen — it scrolled sideways
+   (found in the 390px pass for the fix brief). Keep it inside the column there. */
+@media (max-width: 640px) {
+  .rt-main::before { left: 0; right: 0; }
+}
 .rt-pace, .rt-scroll, .rt-compose, .rt-error { position: relative; z-index: 1; }
 .rt-pace {
   font-family: var(--font-display);

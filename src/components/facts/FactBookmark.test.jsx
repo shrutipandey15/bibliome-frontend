@@ -22,11 +22,24 @@ describe("today's fact on the shelf", () => {
     expect(screen.getByRole("link", { name: /source/i })).toHaveAttribute("href", DATED.source);
   });
 
-  it("a bank fact shows today's date and its tone", () => {
-    render(<FactSlip fact={BANK} />);
-    expect(screen.getByText("11 Oct")).toBeInTheDocument();
+  it("a bank fact carries no date — it isn't an anniversary of today (fix brief #9)", () => {
+    // Printed big as "2 Dec", Murakami's April 1978 baseball game read as a
+    // 2 December anniversary.
+    const { container } = render(<FactSlip fact={BANK} />);
+    expect(screen.queryByText("11 Oct")).toBeNull();
+    expect(container.querySelector(".fslip-big")).toBeNull();
     expect(screen.getByText("unhinged but true")).toBeInTheDocument();
     expect(screen.getByText("Byron kept a bear.")).toBeInTheDocument();
+    render(<FactBookmark fact={BANK} />);
+    expect(container.ownerDocument.querySelector(".fbm-big")).toBeNull();
+  });
+
+  it("asks for the reader's own local date (fix brief #9)", async () => {
+    getTodayFact.mockResolvedValue(null);
+    renderHook(() => useTodayFact());
+    const now = new Date();
+    const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    await waitFor(() => expect(getTodayFact).toHaveBeenCalledWith(local));
   });
 
   it("trims each kind's opening the small line already says", async () => {

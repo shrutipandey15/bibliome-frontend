@@ -293,7 +293,10 @@ button, a, [role="button"] { touch-action: manipulation; }
   background: color-mix(in srgb, var(--chip-c, var(--ink-quiet)) 8%, transparent);
   font-size: 11px;
   font-weight: 500;
-  color: var(--chip-c, var(--ink-soft));
+  /* --chip-ink: the feeling colour made readable as text in this theme
+     (services/contrast.js). Falls back to the raw colour for chips that set
+     only --chip-c (fix brief #18). */
+  color: var(--chip-ink, var(--chip-c, var(--ink-soft)));
   letter-spacing: 0.01em;
   white-space: nowrap;
   transition: all .2s;
@@ -326,13 +329,13 @@ button, a, [role="button"] { touch-action: manipulation; }
   .btn { min-height: 44px; }
 }
 .chip.active {
-  background: var(--chip-c, var(--ink));
+  background: var(--chip-ink, var(--chip-c, var(--ink)));
   color: var(--bg-page);
-  border-color: var(--chip-c, var(--ink));
+  border-color: var(--chip-ink, var(--chip-c, var(--ink)));
 }
 .chip .swatch {
   width: 8px; height: 8px; border-radius: 50%;
-  background: var(--chip-c, var(--ink-quiet));
+  background: var(--chip-ink, var(--chip-c, var(--ink-quiet)));
 }
 .chip.active .swatch { background: var(--bg-page); }
 
@@ -463,6 +466,15 @@ button, a, [role="button"] { touch-action: manipulation; }
 .book-spine[data-lean="left"]  { transform: rotate(-3.5deg) translateX(-1px); }
 .book-spine[data-lean="right"] { transform: rotate(3.5deg) translateX(1px); }
 .book-spine[data-lean="hard"]  { transform: rotate(-7deg) translateY(-2px); }
+/* A lean rotates about the bottom centre, so the spine's top swings sideways by
+   height·sin(angle) — ~12px for a 200px book at 3.5° — across a 1px gap and
+   over its neighbour. The later sibling paints on top AND takes the click, so
+   tapping the leaning book opened the one beside it (fix brief #12: Twisted
+   Love opened Threshing Day). The overhang is reserved as margin on the side it
+   leans toward, as a real leaning book takes up its own room. */
+.book-spine[data-lean="left"]  { margin-left: calc(var(--spine-h) * 0.062); }
+.book-spine[data-lean="right"] { margin-right: calc(var(--spine-h) * 0.062); }
+.book-spine[data-lean="hard"]  { margin-left: calc(var(--spine-h) * 0.122); }
 
 /* ============================================================
    PHYSICAL BOOK — COVER

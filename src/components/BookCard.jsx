@@ -79,7 +79,8 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
         )}
 
         <div className="int-strip">
-          <div className="int-fill" style={{ width: `${(entry.intensity || 5) * 10}%` }} />
+          {/* No bar for an untagged book: it has no intensity, not a 5. */}
+          <div className="int-fill" style={{ width: `${(entry.intensity ?? 0) * 10}%` }} />
         </div>
       </div>
 
@@ -93,7 +94,7 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
               if (!em) return null;
               return <span key={e.emotion_id} className="bc-dot" style={{ background: em.color }} />;
             })}
-            <span className="bc-int">{entry.intensity ?? "—"}/10</span>
+            <span className="bc-int">{entry.intensity == null ? "untagged" : `${entry.intensity}/10`}</span>
           </div>
         </div>
       )}

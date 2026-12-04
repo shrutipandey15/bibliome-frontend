@@ -64,7 +64,7 @@ export default function FinishFlow({ entry, onFinish, onClose }) {
   return (
     <div className="ff">
       <div className="ff-head">
-        <div className="label">finishing</div>
+        <div className="label">{entry?.status === "finished" || entry?.status === "reread" ? "its arc" : "finishing"}</div>
         <h2 className="ff-title">{entry?.title || "This book"}</h2>
         {/* Progress dots — one per beat plus the closing step */}
         <div className="ff-dots" aria-hidden="true">

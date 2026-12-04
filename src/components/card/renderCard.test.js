@@ -62,7 +62,7 @@ describe("renderCard", () => {
     const all = words(draw("story", GRIEF));
     for (const s of ["I'm a", "Grief", "Romantic.", "Loss isn't my enemy. Numbness is.",
       "WHAT MY BOOKS DID TO ME", "14", "heartbreak", "REDFLAG", "I avoid neat happy endings",
-      "what'syours?", "bibliome.app", "MYREADINGDNA", "34BOOKS·2026"]) {
+      "what'syours?", "bibliome.app", "MYREADINGDNA", "40BOOKS·2026"]) {
       expect(all.replace(/ /g, "")).toContain(s.replace(/ /g, ""));
     }
   });

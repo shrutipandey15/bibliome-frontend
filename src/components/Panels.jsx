@@ -1,4 +1,5 @@
 import { Fragment, useState, useEffect } from "react";
+import { inkOf } from "../services/contrast";
 import { EMOTIONS, EMO_LIST } from "../services/emotions";
 import useIsNarrow from "../hooks/useIsNarrow";
 import "./Panels.css";
@@ -337,9 +338,9 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
             <div className="card editorial">
               <div className="label" style={{ marginBottom: 10 }}>most often together</div>
               <div className="hm-rail-pair">
-                <em style={{ color: EMOTIONS[bestPair[0]]?.color }}>{EMOTIONS[bestPair[0]]?.name}</em>
+                <em style={{ color: inkOf(EMOTIONS[bestPair[0]]?.color) }}>{EMOTIONS[bestPair[0]]?.name}</em>
                 {" + "}
-                <em style={{ color: EMOTIONS[bestPair[1]]?.color }}>{EMOTIONS[bestPair[1]]?.name}</em>
+                <em style={{ color: inkOf(EMOTIONS[bestPair[1]]?.color) }}>{EMOTIONS[bestPair[1]]?.name}</em>
               </div>
               <div className="hm-rail-sub">
                 on the same book {bestCount} time{bestCount === 1 ? "" : "s"}, out of {heatBookCount}
@@ -374,7 +375,17 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
             <div className="card editorial st-card-hardest">
               <div className="label" style={{ marginBottom: 12 }}>most intense read</div>
               <div className="st-hardest-title">{titleCase(hardest.title)}</div>
-              <div className="label-sm">{hardest.author} · intensity {hardest.intensity}/10</div>
+              <div className="label-sm">
+                {[hardest.author, `intensity ${hardest.intensity}/10`].filter(Boolean).join(" · ")}
+              </div>
+              {/* Ties go to the most recently read (dna_engine.most_intense), and
+                  the card says so — otherwise one of eight 10s reads as the
+                  only one. */}
+              {hardest.tied > 1 && (
+                <div className="label-sm st-hardest-tied">
+                  the most recent of {hardest.tied} books at {hardest.intensity}/10
+                </div>
+              )}
               {hardest.quote && (
                 <div className="st-hardest-echo">“{hardest.quote}”</div>
               )}

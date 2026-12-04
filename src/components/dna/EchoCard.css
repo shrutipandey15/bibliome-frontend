@@ -4,7 +4,11 @@
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 300;
+  /* Above the tab bar (100), beneath any dialog (200). The echo reports a save
+     that is already done, and at 300 it sat on top of the next form opened
+     within its six seconds — over "save changes" (fix brief #17). Error toasts
+     stay at 300: they are about the form in front of you. */
+  z-index: 150;
   width: min(440px, calc(100vw - 32px));
   display: grid;
   grid-template-columns: auto 1fr auto;

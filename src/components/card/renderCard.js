@@ -299,7 +299,7 @@ function drawStory(ctx, card, makePath) {
   const pal = card.palette;
   const a = card.archetype;
   ground(ctx, 1080, 1920, pal, 540, 650);
-  header(ctx, "MY READING DNA", `${booksLabel(card.tagged_count ?? card.book_count)} · ${card.year}`, pal,
+  header(ctx, "MY READING DNA", `${booksLabel(card.book_count)} · ${card.year}`, pal,
     { x0: STORY.margin, x1: 1080 - STORY.margin, y: STORY.top + 26, size: 26 });
   footer(ctx, pal, { x0: STORY.margin, x1: 1080 - STORY.margin, y: 1640 });
 
@@ -372,7 +372,7 @@ function drawSquare(ctx, card, makePath) {
   const a = card.archetype;
   const P = 80;
   ground(ctx, 1080, 1080, pal, 324, 432);
-  header(ctx, "MY READING DNA", `${booksLabel(card.tagged_count ?? card.book_count)} · ${card.year}`, pal,
+  header(ctx, "MY READING DNA", `${booksLabel(card.book_count)} · ${card.year}`, pal,
     { x0: P, x1: 1080 - P, y: P + 22, size: 24 });
 
   // Bottom row: the numbers on the left, the way in on the right.

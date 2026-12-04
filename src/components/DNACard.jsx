@@ -41,7 +41,7 @@ export default function DNACard({ card, children = null, headingLevel = 2 }) {
       >
         <div className="dnacard-head">
           <span>MY READING DNA</span>
-          <span>{booksLabel(c.tagged_count ?? c.book_count)}{c.year ? ` · ${c.year}` : ""}</span>
+          <span>{booksLabel(c.book_count)}{c.year ? ` · ${c.year}` : ""}</span>
         </div>
 
         <div className="dnacard-bloom">

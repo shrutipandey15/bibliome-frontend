@@ -3,7 +3,7 @@
  *
  * The card payload (`card`) comes from the backend's dna_card.card_payload_from:
  * archetype (with `article`, `share_line`, `red_flag`), `palette`, `bloom`
- * (petal path data + the top three), `tagged_count`, `year`, `leaning`,
+ * (petal path data + the top three), `book_count`, `year`, `leaning`,
  * `season` and `red_flag` (null when switched off), and, on the owner's own
  * copy only, `choices` — the reader's two switches. Everything here is pure so
  * the canvas renderer, the in-app card and the share sheet say the same thing.

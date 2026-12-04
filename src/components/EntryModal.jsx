@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { chipStyle } from "../services/contrast";
+import CollectionsPicker from "./CollectionsPicker";
 import { Loader2, BookOpen, Pencil } from "lucide-react";
 import { EMOTIONS, getEmotionFamilies } from "../services/emotions";
 import { searchBooks } from "../services/api";
@@ -123,8 +125,18 @@ function describeShelved(e) {
   return parts.join(" · ");
 }
 
+/**
+ * Close a form, asking first if it holds unsaved changes (fix brief #11). The
+ * one guard for every way out — Escape, the backdrop, "cancel" — so none of
+ * them can throw a draft away silently.
+ */
+export function confirmDiscard(dirty, close) {
+  if (dirty && !window.confirm("Discard this entry? What you've filled in won't be saved.")) return;
+  close();
+}
+
 export default function EntryModal({
-  entry, onSave, onDelete, onClose, onFinish, onCheckin,
+  entry, onSave, onDelete, onClose, onFinish, onCheckin, onDirtyChange,
   // Returns the already-shelved copy of what's being typed, or null. Defaulted
   // so every existing caller (and every test) behaves exactly as before.
   findDuplicate = () => null,
@@ -272,7 +284,9 @@ export default function EntryModal({
     if (e.key === "ArrowDown") { e.preventDefault(); setSelectedIndex((i) => Math.min(i + 1, searchResults.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setSelectedIndex((i) => Math.max(i - 1, 0)); }
     else if (e.key === "Enter" && selectedIndex >= 0) { e.preventDefault(); selectBook(searchResults[selectedIndex]); }
-    else if (e.key === "Escape") { setShowResults(false); }
+    // This Escape is the dropdown's: stop it here, or it reaches the dialog's
+    // own Escape and closes the whole form, draft and all (fix brief #11).
+    else if (e.key === "Escape") { e.stopPropagation(); setShowResults(false); }
   };
   const isSelected = (id) => emotions.some((e) => e.id === id);
   const toggleEmo = (id) => setEmotions((prev) =>
@@ -291,16 +305,29 @@ export default function EntryModal({
   const strengths = emotions.map((e) => e.strength);
   const topStrength = strengths.length ? Math.max(...strengths) : null;
 
-  const handleSave = () => {
+  // Unsaved changes: anything the reader could lose differs from how the form
+  // opened. Reported up so the dialog can ask before closing (fix brief #11).
+  const draft = JSON.stringify([title, author, coverUrl, isbn, emotions, quote, status, progress,
+    startedAt, finishedAt, notes, verdict, dnfReason, verdictReason, otherFeeling]);
+  const opened = useRef(draft);
+  const dirty = draft !== opened.current;
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+
+  // Collections chosen for a NEW book, filed once it has an id (#20).
+  const [pendingCollections, setPendingCollections] = useState([]);
+
+  // `traceArc`: go on into the three-beat arc once it's shelved (fix brief #7).
+  const handleSave = ({ traceArc = false } = {}) => {
     if (!title.trim()) return;
     onSave({
       title: title.trim(),
       author: author.trim() || null,
       cover_url: coverUrl || null,
       isbn: isbn || null,
-      // The shared slider is gone; keep the legacy scalar in sync as the strongest
-      // felt emotion so downstream that still reads `intensity` doesn't break.
-      intensity: topStrength ?? 5,
+      // The shared slider is gone; the scalar is the strongest felt emotion.
+      // With no feeling tagged there is no intensity — null, never an invented
+      // 5 that the shelf average then counted (fix brief #1).
+      intensity: topStrength,
       emotions: emotions.map((e) => ({ emotion_id: e.id, strength: e.strength })),
       quote: quote.trim() || null,
       status,
@@ -319,8 +346,16 @@ export default function EntryModal({
       // A closed book has no "how far in" — its status is the answer.
       progress: PROGRESS_STATUSES.includes(status) && progress !== ""
         ? Number(progress) : null,
-    }, entry?.id || null);
+    }, entry?.id || null, ...(traceArc || pendingCollections.length ? [{
+      ...(traceArc ? { traceArc: true } : {}),
+      ...(pendingCollections.length ? { collections: pendingCollections } : {}),
+    }] : []));
   };
+  // The three-beat arc (FinishFlow) is how a book earns the Arc goals. It used to
+  // be offered only on a book not yet finished, so the commonest book of all —
+  // one shelved already finished — could never get one (fix brief #7).
+  const closed = ["finished", "reread"];
+  const canTraceArc = !!onFinish && !entry?.arc_start_emotion_id;
   const handleDelete = () => { if (entry?.id) onDelete(entry.id); };
 
   // Already on the shelf? Recomputed as they type — including for a title typed
@@ -439,6 +474,8 @@ export default function EntryModal({
                       <div className="em-search-book-title">{book.title}</div>
                       <div className="em-search-book-author">
                         {book.author || "Unknown author"}{book.published_year && ` · ${book.published_year}`}
+                        {/* The series lives here, not in the title (fix brief #15). */}
+                        {book.series && ` · ${book.series}${book.series_index ? ` #${book.series_index}` : ""}`}
                       </div>
                     </div>
                   </div>
@@ -651,7 +688,7 @@ export default function EntryModal({
                     key={id}
                     type="button"
                     className={`chip ${active ? "active" : ""}`}
-                    style={{ "--chip-c": e.color }}
+                    style={chipStyle(e.color)}
                     aria-pressed={active}
                     onClick={() => toggleEmo(id)}
                   >
@@ -795,6 +832,13 @@ export default function EntryModal({
               rows={2}
             />
           </div>
+
+          {/* File it where it's logged — collections were reachable only from
+              /me (fix brief #20). */}
+          <div className="em-field">
+            <div className="label-sm em-field-label">collections</div>
+            <CollectionsPicker entryId={entry?.id || null} onPendingChange={setPendingCollections} />
+          </div>
         </details>
         )}
 
@@ -831,16 +875,27 @@ export default function EntryModal({
                 ◐ check in
               </button>
             )}
-            {isEdit && onFinish && entry?.status !== "finished" && (
+            {isEdit && onFinish && !closed.includes(entry?.status) && (
               <button className="btn ghost em-finish" onClick={() => onFinish(entry)}>
                 ✦ finish this book
               </button>
             )}
+            {isEdit && canTraceArc && closed.includes(entry?.status) && (
+              <button className="btn ghost em-finish" onClick={() => onFinish(entry)}>
+                ✦ trace its arc
+              </button>
+            )}
             <button className="btn ghost" onClick={onClose}>cancel</button>
+            {!isEdit && canTraceArc && closed.includes(status) && (
+              <button className="btn ghost em-finish" onClick={() => handleSave({ traceArc: true })}
+                disabled={!title.trim()}>
+                shelve it &amp; trace its arc
+              </button>
+            )}
             {/* The label carries the warning, so the click doesn't have to be
                 intercepted. "shelve it again" is an accurate description of what
                 the button is about to do — no confirm step, no disabled state. */}
-            <button className="btn brass" onClick={handleSave} disabled={!title.trim()}>
+            <button className="btn brass" onClick={() => handleSave()} disabled={!title.trim()}>
               {isEdit ? "save changes" : duplicate ? "shelve it again" : "shelve it"}
             </button>
           </div>

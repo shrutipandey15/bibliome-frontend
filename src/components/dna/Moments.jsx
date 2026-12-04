@@ -17,7 +17,8 @@ export default function Moments({ moments }) {
       <ul className="dna-moments-list">
         {moments.map((m) => (
           <li key={`${m.kind}-${m.emotion}-${m.entry_id}`} className="dna-moment">
-            <span className="dna-moment-date">{dayLabel(m.date)}</span>
+            {/* No read date, no date — never the day it was logged (#8). */}
+            {m.date && <span className="dna-moment-date">{dayLabel(m.date)}</span>}
             <span className="dna-moment-what">{momentLine(m)}</span>
             {m.title && <span className="dna-moment-book">{m.title}</span>}
           </li>

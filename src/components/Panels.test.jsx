@@ -37,3 +37,20 @@ describe("Patterns / emotion ledger [F5.2 / F5.3]", () => {
     expect(screen.getByText(/not enough yet/i)).toBeInTheDocument();
   });
 });
+
+describe("most intense read — ties (fix brief #24)", () => {
+  it("says the pick is one of several when books tie at the top", () => {
+    const stats = { ...baseStats, emotion_counts: { grief: 6 },
+      highest_intensity_book: { title: "Iron Flame", author: "Rebecca Yarros", intensity: 10, tied: 8 } };
+    render(<Patterns stats={stats} heatmap={null} />);
+    expect(screen.getByText(/most recent of 8 books at 10\/10/i)).toBeInTheDocument();
+  });
+
+  it("stays a plain single pick when nothing ties", () => {
+    const stats = { ...baseStats, emotion_counts: { grief: 6 },
+      highest_intensity_book: { title: "Piranesi", author: "Susanna Clarke", intensity: 10, tied: 1 } };
+    render(<Patterns stats={stats} heatmap={null} />);
+    expect(screen.getByText("Susanna Clarke · intensity 10/10")).toBeInTheDocument();
+    expect(screen.queryByText(/most recent of/i)).toBeNull();
+  });
+});
