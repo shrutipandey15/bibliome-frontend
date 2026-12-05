@@ -50,7 +50,7 @@
   padding-left: 15px;
   font-family: var(--font-mono);
   font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-ghost);
+  color: var(--ink-faint);
 }
 /* "yours" — a ruled mark in the margin, not a status badge. */
 .eco-mine {
@@ -111,7 +111,7 @@
   font-style: italic;
   font-size: 14px;
   letter-spacing: 0;
-  color: var(--ink-ghost);
+  color: var(--ink-faint);
 }
 
 /* ── Action row — always visible. [F6.1] ── */
@@ -158,7 +158,7 @@
   border: 0; border-radius: 50%;
   background: none; cursor: pointer;
   font-size: 15px; line-height: 1;
-  color: var(--ink-ghost);
+  color: var(--ink-faint);
 }
 .eco-menu-btn:hover { color: var(--ink); background: var(--bg-sunken); }
 .eco-menu-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
@@ -230,7 +230,7 @@
   max-width: 58ch;
 }
 .eco-reply { line-height: 1.55; }
-.eco-reply.pending { opacity: 0.6; }
+.eco-reply.pending { color: var(--ink-faint); }
 .eco-reply-handle {
   font-family: var(--font-mono);
   font-size: 11px; letter-spacing: 0.12em;

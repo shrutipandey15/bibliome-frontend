@@ -538,18 +538,18 @@ function AnswerForm({ s, mine, track }) {
     <form className="dg-q-form" onSubmit={submit}>
       <label className="dg-q-field">
         <span className="label-sm">a book</span>
-        <select className="set-input" value={entryId} onChange={(e) => setEntryId(e.target.value)}>
+        <select className="dg-q-input" value={entryId} onChange={(e) => setEntryId(e.target.value)}>
           <option value="">{shelf.length ? "Pick from your shelf…" : "Type one below"}</option>
           {shelf.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
         </select>
       </label>
       {!entryId && (
-        <input className="set-input" placeholder="…or type a title" maxLength={300}
+        <input className="dg-q-input" placeholder="…or type a title" maxLength={300}
           value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Book title" />
       )}
       <label className="dg-q-field">
         <span className="label-sm">a few words, if you like <span className="dg-q-count">{note.length}/280</span></span>
-        <textarea className="set-input" rows={3} maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
+        <textarea className="dg-q-input" rows={3} maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       <label className="dg-q-share">
         <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />

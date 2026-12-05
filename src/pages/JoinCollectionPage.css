@@ -23,7 +23,7 @@
   text-align: center;
   color: var(--ink);
 }
-.join-card--quiet { opacity: 0.7; padding: 28px; }
+.join-card--quiet { padding: 28px; color: var(--ink-faint); }
 
 .join-glyph { font-size: 26px; opacity: 0.5; margin-bottom: 12px; }
 
@@ -69,7 +69,6 @@
   font-size: 0.8rem;
   line-height: 1.6;
   color: var(--ink-faint);
-  opacity: 0.8;
 }
 
 @media (max-width: 520px) {

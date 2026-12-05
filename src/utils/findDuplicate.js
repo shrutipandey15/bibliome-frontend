@@ -14,13 +14,23 @@
  * returns "no, you may not".
  */
 
-// Diacritics folded, punctuation dropped, whitespace collapsed. Apostrophes are
-// removed rather than spaced so "Handmaid's" stays one token.
-export function normalizeText(value) {
+// Latin letters NFKD leaves whole: without these "Søren" folds to "s ren".
+const UNDECOMPOSED = { ø: "o", æ: "ae", œ: "oe", ß: "ss", ł: "l", đ: "d", þ: "th", ı: "i" };
+
+// Lower case with Latin accents dropped, so "garcia" finds "García" and
+// "Murakámi" finds "Murakami". Other scripts are left as they are.
+export function foldText(value) {
   return String(value || "")
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[øæœßłđþı]/g, (c) => UNDECOMPOSED[c]);
+}
+
+// Diacritics folded, punctuation dropped, whitespace collapsed. Apostrophes are
+// removed rather than spaced so "Handmaid's" stays one token.
+export function normalizeText(value) {
+  return foldText(value)
     .replace(/['’`]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();

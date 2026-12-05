@@ -24,6 +24,7 @@ const stats = {
   total_users: 3, total_entries: 9, total_echoes: 4, total_dna_generated: 1,
   users_last_7d: 1, entries_last_7d: 2, db_size_mb: 12.5,
   expired_refresh_tokens: 0, catalog_books: 40, open_reports: 2,
+  median_books_per_reader: 3,
 };
 
 const heldEcho = {
@@ -150,5 +151,13 @@ describe("the test notification", () => {
   it("reports being rate limited", async () => {
     await clickTest({ ok: false, status: 429 });
     expect(await screen.findByText(/too many tests/i)).toBeInTheDocument();
+  });
+});
+
+describe("dashboard figures (fix brief 2, #43)", () => {
+  it("puts the median reader beside the total, which one importer can dominate", async () => {
+    render(<AdminPage />);
+    const card = (await screen.findByText("Median Books / Reader")).closest(".admin-stat-card");
+    expect(within(card).getByText("3")).toBeInTheDocument();
   });
 });

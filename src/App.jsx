@@ -37,7 +37,7 @@ import { FactBookmark, FactSlip, useTodayFact } from "./components/facts/FactBoo
 import SharedCardPage from "./pages/SharedCardPage";
 import ReadForQuestion from "./components/dna/ReadForQuestion";
 import { MIN_BOOKS, openedBooks } from "./components/dna/constants";
-import { formatAvg, readingFigures } from "./services/shelfFigures";
+import { formatAvg, readingFigures, shownIntensity } from "./services/shelfFigures";
 import { Patterns } from "./components/Panels";
 import Register from "./components/profile/Register";
 import { buildRegister } from "./components/profile/registerData";
@@ -46,7 +46,7 @@ import Shelf from "./components/Shelf";
 import { ShelfDecoration } from "./components/Shelf";
 import { EMO_LIST, EMOTIONS, getPrimaryEmotion, hydrateEmotions, isLiveEmotion } from "./services/emotions";
 import { clearCache } from "./services/offline";
-import { findDuplicateEntry } from "./utils/findDuplicate";
+import { findDuplicateEntry, foldText } from "./utils/findDuplicate";
 import { takeReturn } from "./services/pendingInvite";
 import SignedOutRoot from "./components/SignedOutRoot";
 import { autoSubscribeIfGranted } from "./services/push";
@@ -399,7 +399,9 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
 
   return (
     <div className="rr-filterbar">
-      <div className="rr-search">
+      {/* A label, so a tap anywhere on the pill (its edge, the glyph) focuses the
+          field, which alone was 42px (390px pass, fix brief 2). */}
+      <label className="rr-search">
         <span className="rr-search-glyph" aria-hidden="true">⌕</span>
         <input
           className="rr-search-input"
@@ -409,7 +411,7 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
           value={search}
           onChange={(e) => onSearch(e.target.value)}
         />
-      </div>
+      </label>
       {/* The way into collections from the shelf — they were reachable only
           from /me (fix brief #20). */}
       <Link className="rr-collections-link" to="/me?tab=lists">collections →</Link>
@@ -540,19 +542,41 @@ const STACK_COPY = {
     // Reachable with a shelf of nothing but to-read books: different from an
     // empty shelf, and it shouldn't read as one.
     empty: "Nothing read yet. Open To Read and fill one in.",
+    noMatch: "Nothing on the shelf matches",
+    other: "TBR",
   },
   pile: {
     title: "To Read",
     unit: "waiting",
     empty: "Nothing waiting. Add one with “+ TO READ”.",
+    noMatch: "Nothing in To Read matches",
+    other: "The Stacks",
   },
 };
 
-function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick, totalCount, pileTotal }) {
+// Filed the way a shelf files them: "The Bell Jar" under B (#40).
+const sortTitle = (title) => foldText(title).replace(/^(the|a|an)\s+/, "");
+
+export function filterShelf(entries, { query = "", emotion = null, sort = "date" } = {}) {
+  let result = entries;
+  // Accents and case folded on both sides (fix brief 2, #34/#35).
+  const q = foldText(query.trim());
+  if (q) {
+    result = result.filter((e) => foldText(e.title).includes(q) || foldText(e.author).includes(q));
+  }
+  if (emotion) result = result.filter((e) => e.emotions?.some((em) => em.emotion_id === emotion));
+  if (sort === "intensity") result = [...result].sort((a, b) => (shownIntensity(b) ?? 0) - (shownIntensity(a) ?? 0));
+  else if (sort === "title") result = [...result].sort((a, b) => sortTitle(a.title).localeCompare(sortTitle(b.title), undefined, { numeric: true }));
+  return result;
+}
+
+// `filtering`: the search text or feeling the shelf is narrowed by, or null.
+export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick, totalCount, pileTotal, filtering = null }) {
   const [tab, setTab] = useState("read");
   const [shown, setShown] = useState(STACK_STEP);
 
   const entries = tab === "pile" ? pileEntries : readEntries;
+  const otherEntries = tab === "pile" ? readEntries : pileEntries;
   const copy = STACK_COPY[tab];
 
   // `entries` here is the filtered/sorted memo, so its identity changes exactly
@@ -603,7 +627,20 @@ function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick, totalC
         </p>
       )}
       {visible.length === 0 ? (
-        <p className="rr-stacks-note">{copy.empty}</p>
+        // Narrowed to nothing is not an empty shelf: say what found nothing, and
+        // where the matches are if they're in the other stack.
+        filtering ? (
+          <p className="rr-stacks-note">
+            {copy.noMatch} “{filtering}”.
+            {otherEntries.length > 0 && (
+              <> <button className="btn ghost" onClick={() => setTab(tab === "pile" ? "read" : "pile")}>
+                {otherEntries.length} in {copy.other} →
+              </button></>
+            )}
+          </p>
+        ) : (
+          <p className="rr-stacks-note">{copy.empty}</p>
+        )
       ) : view === "spine" ? (
         <Shelf entries={visible} bookend onBookClick={onBookClick} />
       ) : (
@@ -765,20 +802,10 @@ function Dashboard() {
   // In-library search/filter [F2.7 / B2.9]. The whole library is already in
   // memory (getAllEntries), so title/author search + emotion filter run instantly
   // client-side — no round-trip per keystroke.
-  const filteredEntries = useMemo(() => {
-    let result = entries;
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      result = result.filter((e) =>
-        (e.title || "").toLowerCase().includes(q) ||
-        (e.author || "").toLowerCase().includes(q),
-      );
-    }
-    if (filterEmotion) result = result.filter((e) => e.emotions?.some((em) => em.emotion_id === filterEmotion));
-    if (sortBy === "intensity") result = [...result].sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
-    else if (sortBy === "title") result = [...result].sort((a, b) => (a.title || "").localeCompare(b.title || ""));
-    return result;
-  }, [entries, filterEmotion, searchQuery, sortBy]);
+  const filteredEntries = useMemo(
+    () => filterShelf(entries, { query: searchQuery, emotion: filterEmotion, sort: sortBy }),
+    [entries, filterEmotion, searchQuery, sortBy],
+  );
 
   // The shelf is two stacks: books that carry a reading, and the pile that does
   // not. Same filter/sort applies to both, so searching finds a book wherever
@@ -947,6 +974,7 @@ function Dashboard() {
                   onBookClick={(b) => setModal(b)}
                   totalCount={openedCount}
                   pileTotal={pileTotal}
+                  filtering={searchQuery.trim() || (filterEmotion && EMOTIONS[filterEmotion]?.name) || null}
                 />
                 <div className="rr-footer">
                   <span>Bibliome · personal edition · printed for one</span>

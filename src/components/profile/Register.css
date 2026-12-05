@@ -172,7 +172,7 @@
   border-bottom: 1px solid var(--rule-soft);
 }
 .reg-row:last-child { border-bottom: none; }
-.reg-row--ahead { opacity: 0.6; }
+.reg-row--ahead { color: var(--ink-faint); }
 
 .reg-glyph { font-size: 13px; line-height: 1.55; color: var(--brass); }
 .reg-row--ahead .reg-glyph { color: var(--ink-faint); }

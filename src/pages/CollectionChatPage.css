@@ -89,3 +89,8 @@
   .ccp-head { padding: 14px 0 10px; }
   .ccp-title { font-size: 21px; }
 }
+
+/* 390px pass, fix brief 2: "← your study" was 15px tall. */
+@media (pointer: coarse) {
+  .ccp-back { display: inline-flex; align-items: center; min-height: 44px; }
+}

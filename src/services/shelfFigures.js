@@ -21,6 +21,13 @@ export function meanToTenth(values) {
   return Math.floor((20 * sum + n) / (2 * n)) / 10;
 }
 
+// The intensity a view may show for one book: only a book read, and only when it
+// has one. An unread book can still carry tags (shelved with feelings, or moved
+// back to To Read) and nobody has read it (fix brief 2, #36).
+export function shownIntensity(entry) {
+  return openedBooks([entry]).length && typeof entry.intensity === "number" ? entry.intensity : null;
+}
+
 export function readingFigures(entries) {
   const opened = openedBooks(entries);
   const rated = opened.map((e) => e.intensity).filter((v) => typeof v === "number");

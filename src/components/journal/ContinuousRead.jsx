@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePrivateJournal } from "../../contexts/PrivateJournalContext";
 import { EMOTIONS } from "../../services/emotions";
+import { inkOf } from "../../services/contrast";
 import { countWords, formatLongDate } from "./BlankPage";
 import Modal from "../Modal";
 
@@ -165,7 +166,7 @@ export default function ContinuousRead({ onTagDay }) {
                         <span
                           key={e.emotion_id}
                           className="jr-tag"
-                          style={{ "--tag": meta.color || "var(--ink-faint)" }}
+                          style={{ "--tag": meta.color || "var(--ink-faint)", "--tag-ink": inkOf(meta.color) }}
                         >
                           <span className="jr-tag-dot" aria-hidden="true" />
                           {meta.label || e.emotion_id}

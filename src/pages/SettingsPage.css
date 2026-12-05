@@ -369,7 +369,6 @@
      it is still the thing aimed at. */
   .set-vis-opt input { width: 20px; height: 20px; }
 
-  .set-page .pwf-toggle { min-width: 44px; min-height: 44px; right: 2px; }
   .set-page .readfor-chip { min-height: 44px; padding: 10px 16px; }
 }
 

@@ -147,3 +147,10 @@
 @media (prefers-reduced-motion: reduce) {
   .fbm, .fbm:hover, .fbm:focus-within { transition: none; }
 }
+
+/* 390px pass, fix brief 2: "source ↗" was 15px tall. It sits alone under the fact, so an overlay
+   grows the target without moving its underline off the text. */
+@media (pointer: coarse) {
+  .fbm-source { position: relative; }
+  .fbm-source::after { content: ""; position: absolute; inset: -16px -8px; }
+}

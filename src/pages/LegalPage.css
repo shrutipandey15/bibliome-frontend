@@ -102,3 +102,12 @@
    element would sit beneath it. Appended at the end of the file so the rule sits
    after this file's own media queries; resolves to 0 without a cutout. */
 .legal-page { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* 390px pass, fix brief 2: the brand and the two nav links were 17-22px tall. The nav links take
+   an overlay so the active underline stays under the word; 18px apart, so
+   -9px each side doesn't overlap. */
+@media (pointer: coarse) {
+  .legal-brand { display: inline-flex; align-items: center; min-height: 44px; }
+  .legal-nav a { position: relative; }
+  .legal-nav a::after { content: ""; position: absolute; inset: -15px -9px; }
+}

@@ -237,7 +237,7 @@
   font-size: 16.5px;
   break-inside: avoid;
 }
-.dna-portrait-mark { font-size: 10.5px; color: var(--ink-ghost); }
+.dna-portrait-mark { font-size: 10.5px; color: var(--ink-faint); }
 .dna-portrait-name { font-family: var(--font-display); color: var(--ink); white-space: nowrap; }
 .dna-portrait-leader {
   border-bottom: 1px dotted var(--rule);
@@ -252,7 +252,7 @@
 .dna-portrait-row + .dna-portrait-row .dna-portrait-count { color: var(--ink-faint); }
 /* Never reached for: recessive and italic, but never hidden — and the dots stay,
    so the blank reads as an empty slot rather than an absent row. */
-.dna-portrait-row--blank { color: var(--ink-ghost); }
+.dna-portrait-row--blank { color: var(--ink-faint); }
 .dna-portrait-row--blank .dna-portrait-name { color: inherit; font-style: italic; }
 .dna-portrait-row--blank .dna-portrait-count { color: inherit; }
 .dna-portrait-row--blank .dna-portrait-leader { border-bottom-color: var(--rule-soft); }
@@ -327,6 +327,9 @@
 
 /* ── Read-for question ── */
 .readfor { display: flex; flex-direction: column; gap: 16px; max-width: 460px; }
+/* As a sheet it pads itself, like the other sheets; embedded in Settings the
+   page does (390px pass, fix brief 2). */
+.readfor:not(.readfor--embedded) { padding: 28px 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .readfor-title { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--ink); margin: 0; }
 .readfor-why { font-family: var(--font-display); font-size: 15px; line-height: 1.5; color: var(--ink-quiet); margin: 0; }
 .readfor-options { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -425,7 +428,7 @@
   border-bottom: 1px solid var(--rule);
   font-size: 14px;
 }
-.dna-moment-date, .evo-list-when { color: var(--ink-faint, var(--ink-soft)); font-family: var(--font-mono); font-size: 11px; padding-top: 3px; }
+.dna-moment-date, .evo-list-when { color: var(--ink-faint); font-family: var(--font-mono); font-size: 11px; padding-top: 3px; }
 .dna-moment-what, .evo-list-name { color: var(--ink); }
 /* Pinned, so an undated moment (no date cell) keeps its words in the text column. */
 .dna-moment-what { grid-column: 2; }
@@ -435,3 +438,10 @@
 @media (max-width: 640px) { .evo-lists { grid-template-columns: 1fr; } }
 .evo-list-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
 .evo-list-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--evo-c, var(--brass)); }
+
+/* 390px pass, fix brief 2: "tell us what you read for" was 16px tall; an overlay keeps its rule
+   under the text. */
+@media (pointer: coarse) {
+  .dna-readfor-edit { position: relative; }
+  .dna-readfor-edit::after { content: ""; position: absolute; inset: -15px -4px; }
+}

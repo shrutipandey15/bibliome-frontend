@@ -90,3 +90,9 @@
      short, and the leftover strip reads as a column nobody filled in. */
   .nc { min-width: 0; width: 100%; max-width: none; }
 }
+
+/* 390px pass, fix brief 2: "mark all read" was 15px tall. Height only: the heading is its
+   only neighbour, at the other end of the row. */
+@media (pointer: coarse) {
+  .nc-markall { min-height: 44px; }
+}

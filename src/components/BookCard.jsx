@@ -2,6 +2,7 @@ import { useState } from "react";
 import { EMOTIONS, getPrimaryEmotion } from "../services/emotions";
 import "./BookCard.css";
 import { titleCase } from "../utils/titleCase";
+import { shownIntensity } from "../services/shelfFigures";
 
 /* `width` is a CAP, not a fixed size. It used to be applied literally, so a
    150px card sat inside whatever track the grid gave it — fine at desktop
@@ -22,6 +23,8 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
   const [imgFailed, setImgFailed] = useState(!entry.cover_url);
 
   const primary = getPrimaryEmotion(entry);
+  const intensity = shownIntensity(entry);
+  const unread = entry.status === "want_to_read";
   const emos = (entry.emotions || []).slice(0, 3);
 
   const handleImgLoad = (e) => {
@@ -79,8 +82,8 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
         )}
 
         <div className="int-strip">
-          {/* No bar for an untagged book: it has no intensity, not a 5. */}
-          <div className="int-fill" style={{ width: `${(entry.intensity ?? 0) * 10}%` }} />
+          {/* No bar for an untagged or unread book: it has no intensity, not a 5. */}
+          <div className="int-fill" style={{ width: `${(intensity ?? 0) * 10}%` }} />
         </div>
       </div>
 
@@ -94,7 +97,9 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
               if (!em) return null;
               return <span key={e.emotion_id} className="bc-dot" style={{ background: em.color }} />;
             })}
-            <span className="bc-int">{entry.intensity != null ? `${entry.intensity}/10` : entry.felt_fine ? "it was fine" : "untagged"}</span>
+            {unread ? null : (
+              <span className="bc-int">{intensity != null ? `${intensity}/10` : entry.felt_fine ? "it was fine" : "untagged"}</span>
+            )}
           </div>
         </div>
       )}

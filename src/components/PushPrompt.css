@@ -31,3 +31,8 @@
   cursor: pointer;
 }
 .push-prompt-no:hover { color: var(--ink); }
+
+/* 390px pass, fix brief 2: "not now" was 17px tall. Height only: its neighbour is 12px away. */
+@media (pointer: coarse) {
+  .push-prompt-no { min-height: 44px; }
+}

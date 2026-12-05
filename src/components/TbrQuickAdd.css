@@ -41,8 +41,7 @@
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
-  color: inherit;
-  opacity: 0.6;
+  color: var(--ink-faint);
   padding: 0 4px;
 }
 .tbr-quick-close:hover { opacity: 1; }
@@ -50,7 +49,7 @@
 .tbr-quick-hint {
   margin: 14px 2px 4px;
   font-size: 0.86rem;
-  opacity: 0.65;
+  color: var(--ink-faint);
 }
 
 .tbr-quick-results {
@@ -100,10 +99,10 @@
 }
 .tbr-quick-author {
   font-size: 0.84rem;
-  opacity: 0.7;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--ink-faint);
 }
 
 .tbr-quick-state {
@@ -111,12 +110,18 @@
   font-size: 0.8rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  opacity: 0.75;
+  color: var(--ink-faint);
 }
 .tbr-quick-row.is-added .tbr-quick-state,
-.tbr-quick-row.is-already .tbr-quick-state { opacity: 0.55; }
+.tbr-quick-row.is-already .tbr-quick-state { color: var(--ink-faint); }
 .tbr-quick-row.is-error .tbr-quick-state { color: var(--danger, #b3261e); opacity: 1; }
 
 @media (max-width: 600px) {
   .tbr-quick { width: 100%; padding: 14px; }
+}
+
+/* 390px pass, fix brief 2: the search field was 39px, the × 20x22. */
+@media (pointer: coarse) {
+  .tbr-quick-input { min-height: 44px; }
+  .tbr-quick-close { min-width: 44px; min-height: 44px; }
 }

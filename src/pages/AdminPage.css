@@ -486,4 +486,10 @@
   color: var(--oxblood);
 }
 .admin-mod-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.admin-row-gone { opacity: 0.55; }
+.admin-row-gone { color: var(--ink-faint); }
+
+/* 390px pass, fix brief 2: the back button was 36px, the tabs 29, the action buttons 39. */
+@media (pointer: coarse) {
+  .admin-back { width: 44px; height: 44px; }
+  .admin-tab, .admin-action-btn { min-height: 44px; }
+}

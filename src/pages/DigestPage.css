@@ -307,7 +307,24 @@ section[id], header[id] { scroll-margin-top: 16px; }
 .dg-q-field { display: grid; gap: 6px; }
 .dg-q-count { float: right; font-variant-numeric: tabular-nums; }
 .dg-q-share { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-soft); line-height: 1.45; }
-.dg-q-share input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--brass); }
+.dg-q-share input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--brass); }
+/* The form's own fields. It used Settings' `.set-input`, whose stylesheet loads
+   only with the Settings page, so opened from a notification these were bare
+   14px browser controls (fix brief 2). 16px also keeps iOS from zooming in on
+   focus; the padding makes a 44px row. */
+.dg-q-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--bg-vellum);
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--ink);
+}
+.dg-q-input:focus { border-color: var(--brass); outline: none; }
+textarea.dg-q-input { resize: vertical; }
 .dg-q-error { color: var(--oxblood, #8a2d1d); margin: 0; font-size: 14px; }
 .dg-q-saved p { margin: 0 0 10px; font-family: var(--font-display); font-size: 18px; }
 .dg-q-form .btn { justify-self: start; min-height: 44px; }
@@ -326,6 +343,9 @@ section[id], header[id] { scroll-margin-top: 16px; }
 .dg-action-label { display: block; margin-top: 2px; font-family: var(--font-display); font-size: 19px; color: var(--ink); text-decoration: none; }
 .dg-action-label:hover { text-decoration: underline; text-decoration-color: var(--brass); }
 .dg-action-arrow { color: var(--brass); }
+/* The whole card is the target, not just its 19px label line (390px pass, fix brief 2). */
+.dg-action { position: relative; }
+a.dg-action-label::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .dg-foot { text-align: center; }
 .dg-signoff { font-size: 30px; color: var(--ink-quiet); margin: 8px 0 4px; }
 .dg-settings { font-size: 12.5px; color: var(--ink-faint); }
@@ -354,4 +374,9 @@ section[id], header[id] { scroll-margin-top: 16px; }
   .dg > :nth-child(3) { animation-delay: .12s; }
   .dg > :nth-child(4) { animation-delay: .18s; }
   @keyframes dg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* 390px pass, fix brief 2: "change when this arrives" was 16px tall, alone in the footer. */
+@media (pointer: coarse) {
+  .dg-settings { display: inline-flex; align-items: center; min-height: 44px; }
 }

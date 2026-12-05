@@ -83,6 +83,18 @@ describe("buildRegister", () => {
     expect(r.ahead[0]).toMatchObject({ have: 3, need: 5 });
   });
 
+  it("a feeling on a To Read book isn't a register felt (fix brief 2)", () => {
+    const nine = ["grief", "thrill", "desire", "swoon", "shock", "longing", "awe", "catharsis", "comfort"];
+    const entries = [
+      ...nine.map((emo, i) => ({ status: "finished", created_at: day(i), emotions: [{ emotion_id: emo }] })),
+      { status: "want_to_read", created_at: day(9), emotions: [{ emotion_id: "joy" }] },
+    ];
+    const m = buildRegister(entries, dnaEnough).bands.find((b) => b.key === "milestone");
+    const deep = [...m.earned, ...m.ahead].find((r) => r.kind === "deep_range");
+    expect(deep.achieved).toBe(false);
+    expect(deep.have).toBe(9);
+  });
+
   it("earns first_finish only when an arc or finish-thought is present", () => {
     const withArc = shelf(2).map((e, i) =>
       i === 0 ? { ...e, arc_start_emotion_id: "grief" } : e,

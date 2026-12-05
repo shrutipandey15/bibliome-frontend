@@ -1,4 +1,5 @@
 import { EMOTIONS } from "../../services/emotions";
+import { inkOf } from "../../services/contrast";
 import { shortName, spanLabel } from "./aliveCopy";
 
 /**
@@ -54,7 +55,7 @@ function Composition({ vec }) {
     <ul className="evo-comp-list">
       {parts.map((p) => (
         <li key={p.slug} className="evo-comp-row">
-          <span className="evo-comp-name" style={{ color: emoColor(p.slug) }}>{emoLabel(p.slug)}</span>
+          <span className="evo-comp-name" style={{ color: inkOf(emoColor(p.slug)) }}>{emoLabel(p.slug)}</span>
           <span className="evo-comp-leader" aria-hidden="true" />
           <span className="evo-comp-pct">{p.pct}%</span>
         </li>
@@ -126,9 +127,9 @@ export default function EvolutionView({ profiles, drift = 0, snapshotCount = nul
       {moved ? (
         <div className="evo-drift">
           <div className="evo-drift-arrow">
-            <span className="evo-drift-from" style={{ color: emoColor(fromTop) }}>{emoLabel(fromTop)}</span>
+            <span className="evo-drift-from" style={{ color: inkOf(emoColor(fromTop)) }}>{emoLabel(fromTop)}</span>
             <span className="evo-drift-mark" aria-hidden="true">→</span>
-            <span className="evo-drift-to" style={{ color: emoColor(toTop) }}>{emoLabel(toTop)}</span>
+            <span className="evo-drift-to" style={{ color: inkOf(emoColor(toTop)) }}>{emoLabel(toTop)}</span>
           </div>
           <p className="evo-drift-summary">
             Enduringly, you read toward {emoLabel(fromTop)}. Lately, {emoLabel(toTop)}

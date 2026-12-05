@@ -21,7 +21,7 @@
   text-transform: none;
   letter-spacing: 0;
   font-style: italic;
-  opacity: 0.8;
+  color: var(--ink-faint);
 }
 
 /* Capped and internally scrolled, same treatment as `.col-books` in the drawer
@@ -35,7 +35,7 @@
   padding: 4px 0;
   font-size: 0.9rem;
 }
-.col-share-handle em { font-style: italic; opacity: 0.6; }
+.col-share-handle em { font-style: italic; color: var(--ink-faint); }
 .col-share-role {
   font-size: 0.68rem;
   letter-spacing: 0.1em;
@@ -43,7 +43,7 @@
   border: 1px solid var(--rule);
   border-radius: 999px;
   padding: 1px 8px;
-  opacity: 0.7;
+  color: var(--ink-faint);
 }
 
 .col-share-invite { margin-top: 6px; }
@@ -79,7 +79,6 @@
 .col-share-hint {
   font-size: 0.76rem;
   color: var(--ink-faint);
-  opacity: 0.8;
 }
 
 .col-share-plain {

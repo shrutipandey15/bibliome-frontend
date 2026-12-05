@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { EMOTIONS } from "../../services/emotions";
+import { inkOf } from "../../services/contrast";
 import { reactToEcho, postReply } from "../../services/api";
 import "./EchoCard.css";
 import { titleCase } from "../../utils/titleCase";
@@ -157,7 +158,7 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
       <div className="eco-margin">
         <span className="eco-date">{fmtDate(echo.created_at)}</span>
         {emo && (
-          <span className="eco-emo" style={{ color }}>
+          <span className="eco-emo" style={{ color: inkOf(color) }}>
             <span className="eco-emo-swatch" aria-hidden="true" />
             {(emo.name || emo.label).toLowerCase()}
           </span>

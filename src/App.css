@@ -420,7 +420,7 @@
    .rr-filterbar, so the desktop bar wraps exactly as it always has. It becomes
    a real scroll container only at the phone tier. */
 .rr-chiprow { display: contents; }
-.chip-count { font-family: var(--font-mono); font-size: 9px; opacity: 0.65; }
+.chip-count { font-family: var(--font-mono); font-size: 9px; }
 
 /* ---------- Filter trigger + sheet (mobile) ----------
    Everything here is fully styled but `display: none`, and only the 640 tier
@@ -464,7 +464,12 @@
 }
 .rr-filter-trigger svg { color: var(--ink-faint); flex: none; }
 
-.rr-filter-sheet { min-width: min(360px, 100%); }
+/* The card is only paper, so the sheet pads itself; its chips ran into the
+   screen edge on a phone (390px pass, fix brief 2). */
+.rr-filter-sheet {
+  min-width: min(360px, 100%);
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+}
 /* Wraps rather than scrolls, so the full vocabulary stays visible at once and
    the sheet simply grows taller — which is the direction a phone has room in. */
 .rr-filter-sheet-grid {
@@ -580,16 +585,16 @@
   font: inherit;
   letter-spacing: inherit;
   /* Dimmed rather than hidden: the other shelf stays legible so the reader can
-     see it is there and read its count without clicking. */
+     see it is there and read its count without clicking. Faint ink, not
+     opacity: faded to 0.55 it was 2:1 (fix brief 2, #38/#44). */
   color: var(--ink-faint);
-  opacity: 0.55;
-  transition: color 120ms ease, opacity 120ms ease;
+  transition: color 120ms ease;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
 }
-.rr-stacks-title-opt:hover { opacity: 0.85; color: var(--ink); }
-.rr-stacks-title-opt.active { color: var(--ink); opacity: 1; }
+.rr-stacks-title-opt:hover { color: var(--ink); }
+.rr-stacks-title-opt.active { color: var(--ink); }
 .rr-stacks-title-opt:focus-visible {
   outline: 1px solid var(--ink-faint);
   outline-offset: 4px;
@@ -604,7 +609,6 @@
 .rr-stacks-title-n {
   font-size: 15px;
   font-style: italic;
-  opacity: 0.75;
 }
 
 /* Under the books, reporting on what is on screen. */
@@ -614,7 +618,7 @@
   font-style: italic;
   color: var(--ink-faint);
 }
-.rr-stacks-count-of { opacity: 0.7; font-style: normal; font-size: 15px; }
+.rr-stacks-count-of { font-style: normal; font-size: 15px; }
 
 .rr-stacks-note {
   margin: -12px 0 22px;
@@ -1163,7 +1167,7 @@
   color: var(--ink);
   width: 160px;
 }
-.rr-search-input::placeholder { color: var(--ink-faint, var(--ink-quiet)); font-style: italic; }
+.rr-search-input::placeholder { color: var(--ink-faint); font-style: italic; }
 /* See .rr-sort-select above — iOS focus zoom. */
 @media (pointer: coarse) {
   .rr-search-input { font-size: 16px; }
@@ -1223,6 +1227,13 @@
     min-height: 44px;
     padding: 5px 16px;
   }
+  /* 390px pass, fix brief 2: the shelf search field was 16px tall inside its pill (only the field
+     takes the tap), the sort 17px, the DNA tabs 32px. The pill's 1px borders
+     make 42 + 2 = 44. */
+  .rr-search { padding-block: 0; }
+  .rr-search-input { min-height: 42px; }
+  .rr-sort-select { min-height: 44px; }
+  .dna-tabnav-btn { min-height: 44px; }
 }
 /* 320px phones: the toggle's padding is the last ~20px "alphabetical" needs.
    After the coarse-pointer block, which would otherwise win on source order. */
@@ -1238,4 +1249,9 @@
    pair to the 640 tier, not a fifth breakpoint. */
 @media (pointer: coarse) and (min-width: 641px) {
   .rr-tab, .rr-tab.active { padding: 12px 0 16px; }
+}
+
+/* The 404's way home (390px pass, fix brief 2). */
+@media (pointer: coarse) {
+  .loading-screen a { display: inline-flex; align-items: center; min-height: 44px; }
 }

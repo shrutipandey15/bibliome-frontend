@@ -7,6 +7,10 @@
    as a content area rather than as two piles with an empty second column — the
    failure mode of every earlier version of this page. */
 .pf-page { max-width: 1080px; margin: 0 auto; padding: 28px 40px 80px; }
+/* The public profile's "← home" and its eyebrow had no rule at all: on a phone
+   (.pf-page has no top padding there) the 44px button touched the top bar and
+   the eyebrow overlapped its lower edge (390px pass, fix brief 2). */
+.pf-header { display: grid; justify-items: start; gap: 10px; padding-top: 14px; }
 
 .pf-topbar { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 
@@ -401,6 +405,8 @@
     align-items: center;
     min-height: 44px;
   }
+  /* "+ add" was 38px wide (390px pass, fix brief 2). */
+  .pf-bio-edit { min-width: 44px; justify-content: center; }
   /* "all 69 →" is the exception: it sits inside `.pf-head`, which is a
      baseline-aligned row sitting on its own rule. Growing the box would push
      the rule 30px down and leave the eyebrow floating above it, so this one

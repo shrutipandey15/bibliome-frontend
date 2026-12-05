@@ -463,6 +463,16 @@
   .em-fam-door { min-height: 44px; padding: 9px 16px; }
   .em-tap { min-height: 44px; }
   .em-date .em-input { min-height: 44px; }
+  /* 390px pass, fix brief 2: the title and author fields were 39px, "remove from shelf" 14px,
+     and the × 12x22. The × keeps its centre where it was (top 22 + 11,
+     right 24 + 6) and grows its box around it. */
+  .em-input { min-height: 44px; }
+  .em-remove { min-height: 44px; }
+  .em-close {
+    top: 11px; right: 8px;
+    min-width: 44px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
 }
 
 /* The optional-tail fold is a PHONE affordance: above 640 the fields are always
@@ -764,5 +774,5 @@
 /* "something else…" — the way out at the end of every family [v3] */
 .em-chip-other { border-style: dashed; font-style: italic; }
 .em-feel-out { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.em-fine-note { margin: 8px 0 0; font-size: 0.85em; font-style: italic; opacity: 0.75; }
+.em-fine-note { margin: 8px 0 0; font-size: 0.85em; font-style: italic; color: var(--ink-faint); }
 .em-other-feeling { margin-top: 8px; width: 100%; }

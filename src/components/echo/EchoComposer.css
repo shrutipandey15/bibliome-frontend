@@ -74,7 +74,7 @@
   border-top: 1px solid var(--rule-soft);
   font-family: var(--font-mono);
   font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--ink-ghost);
+  color: var(--ink-faint);
 }
 
 /* ── the anchor pane ── */
@@ -91,7 +91,7 @@
   font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--ink-faint);
 }
-.ec-opt { color: var(--ink-ghost); letter-spacing: 0.14em; margin-left: 6px; }
+.ec-opt { color: var(--ink-faint); letter-spacing: 0.14em; margin-left: 6px; }
 .ec-input {
   margin-top: 7px;
   padding: 11px 13px;
@@ -120,7 +120,7 @@
 .ec-pick-hint {
   font-family: var(--font-mono);
   font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--ink-ghost);
+  color: var(--ink-faint);
 }
 .ec-pick-hint.full { color: var(--brass); }
 

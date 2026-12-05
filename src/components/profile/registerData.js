@@ -1,4 +1,5 @@
 import { EMO_LIST, isLiveEmotion } from "../../services/emotions";
+import { openedBooks } from "../dna/constants";
 
 /**
  * Builds the Register structure the <Register> component renders, from data the
@@ -73,6 +74,9 @@ function milestoneRows(entries) {
   const last = sorted.length ? new Date(sorted[sorted.length - 1].created_at) : null;
 
   const tagged = new Set();
+  // A feeling on a To Read book wasn't felt reading it (the shelf strip and /me
+  // count opened books only, fix brief 2).
+  const read = new Set(openedBooks(sorted));
   let finishes = 0;
   const at = {};
   const stamp = (k, when) => { if (!(k in at)) at[k] = when; };
@@ -80,7 +84,7 @@ function milestoneRows(entries) {
   for (const e of sorted) {
     const when = e.created_at;
     stamp("first_book", when);
-    (e.emotions || []).forEach((em) => {
+    (read.has(e) ? e.emotions || [] : []).forEach((em) => {
       if (isLiveEmotion(em.emotion_id)) tagged.add(em.emotion_id);
     });
     if (e.arc_start_emotion_id || e.finish_thought) {

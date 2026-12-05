@@ -68,6 +68,11 @@
   pointer-events: none;
   z-index: 0;
 }
+/* Same as `.rt-main::before`: on a phone the overhang made the room 8px wider
+   than the screen (390px pass, fix brief 2). */
+@media (max-width: 640px) {
+  .cc-room::before { left: 0; right: 0; }
+}
 .cc-filter, .cc-messages, .cc-compose, .cc-room-foot, .cc-here-strip, .cc-typing { position: relative; z-index: 1; }
 
 .cc-quiet {
@@ -252,7 +257,7 @@
   color: var(--ink-faint);
 }
 .cc-msg.is-mine .cc-msg-who { color: var(--res-accent); }
-.cc-msg-when { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-ghost); margin-left: auto; }
+.cc-msg-when { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-faint); margin-left: auto; }
 
 .cc-msg-book {
   display: inline-block;
@@ -349,7 +354,7 @@
   cursor: pointer;
 }
 .cc-msg:hover .cc-msg-del,
-.cc-msg-del:focus-visible { opacity: 0.75; }
+.cc-msg-del:focus-visible { opacity: 1; }
 .cc-msg-del:hover { opacity: 1; }
 
 /* ── Reactions + reply, one row under every message ── */
@@ -677,7 +682,6 @@
   margin-left: auto;
   font-size: 0.72rem;
   color: var(--ink-faint);
-  opacity: 0.7;
 }
 .cc-send { flex: none; min-height: 40px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -771,11 +775,13 @@
      next to it — and grows only its hit area, which is what the 44px minimum is
      actually about. `.cc-tools` is already the positioned ancestor. */
   .cc-tool-toggle { position: relative; }
-  .cc-tool-toggle::after { content: ""; position: absolute; inset: -7px; }
+  /* -8, not -7: the overlay is measured from the padding box, inside the 1px
+     border, so -7 made 42px (390px pass, fix brief 2). */
+  .cc-tool-toggle::after { content: ""; position: absolute; inset: -8px; }
 
   .cc-msg-del { min-width: 44px; min-height: 44px; }
   .cc-report-btn { min-height: 44px; }
-  .cc-plain { min-height: 24px; display: inline-block; }
+  .cc-plain { min-height: 44px; display: inline-flex; align-items: center; }  /* was 24 (390px pass, fix brief 2) */
   .cc-jump { min-height: 44px; }
   .cc-react, .cc-reply-btn { min-height: 44px; }
   .cc-replying-cancel { min-width: 44px; min-height: 44px; }

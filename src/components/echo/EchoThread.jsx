@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { EMOTIONS } from "../../services/emotions";
+import { inkOf } from "../../services/contrast";
 import { getEchoThread, postReply, reactToEcho } from "../../services/api";
 import "./EchoThread.css";
 import { titleCase } from "../../utils/titleCase";
@@ -95,7 +96,7 @@ export default function EchoThread({ echoId, onReport, onClose }) {
           put it after the conversation it belongs to. */}
       <article className="et-echo">
         <div className="et-emos">
-          {emo && <span className="et-emo" style={{ color }}>◉ {emo.label.toLowerCase()}</span>}
+          {emo && <span className="et-emo" style={{ color: inkOf(color) }}>◉ {emo.label.toLowerCase()}</span>}
           {sec && <span className="et-emo et-emo-sec">{sec.label.toLowerCase()}</span>}
         </div>
         <p className="et-body">{echo.body}</p>

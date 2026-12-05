@@ -53,7 +53,7 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.2em;
-  color: rgba(245, 236, 210, 0.4);
+  color: rgba(245, 236, 210, 0.6);   /* 0.4 was 3.0:1 on walnut (brief 2, #38/#44) */
   text-transform: uppercase;
 }
 
@@ -303,7 +303,6 @@
     align-items: center;
     min-height: 44px;
   }
-  .auth-rr-right .pwf-toggle { min-width: 44px; min-height: 44px; right: 2px; }
 }
 
 /* index.html sets viewport-fit=cover, so the layout viewport now runs under the

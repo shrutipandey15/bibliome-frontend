@@ -225,6 +225,7 @@ export default function AdminPage() {
           <div className="admin-grid">
             <Stat label="Users" value={stats.total_users} />
             <Stat label="Books Logged" value={stats.total_entries} />
+            <Stat label="Median Books / Reader" value={stats.median_books_per_reader} />
             <Stat label="Echoes" value={stats.total_echoes} />
             <Stat label="DNA Generated" value={stats.total_dna_generated} />
             <Stat label="Catalog Books" value={stats.catalog_books} />
@@ -411,7 +412,7 @@ export default function AdminPage() {
               <Stat label="Total Books" value={catalogStats.total_books} />
               <Stat label="With Covers" value={catalogStats.with_covers} />
               <Stat label="With ISBN" value={catalogStats.with_isbn} />
-              <Stat label="Avg Popularity" value={catalogStats.avg_popularity} />
+              <Stat label="Avg Readers / Added Book" value={catalogStats.avg_popularity} />
             </div>
           )}
 

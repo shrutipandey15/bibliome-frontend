@@ -71,8 +71,12 @@ body {
   /* Was #9b8a73, ~2.6:1 on --bg-page — fails WCAG AA (4.5:1) for the ~30 files
      of placeholder/hint/disabled text it backs. Minimal shift toward
      --ink-quiet that clears AA everywhere it's used (4.56:1 worst case)
-     while staying visibly quieter than --ink-quiet's 5.14:1. */
-  --ink-faint:  #6f6352;
+     while staying visibly quieter than --ink-quiet's 5.14:1.
+     #6f6352 was 4.08:1 on --bg-sunken, where Echo tallies and fields sit, so it
+     moved again to clear every surface (4.62:1 worst; fix brief 2, #38/#44). It
+     is now as strong as --ink-quiet here: AA on the sunken surface allows no
+     quieter text ink. */
+  --ink-faint:  #665b4b;
   --ink-ghost:  #c1b196;
 
   /* materials */
@@ -148,8 +152,10 @@ body {
   --ink-soft:   #d8c69d;
   --ink-quiet:  #9a8867;
   /* Was #6a5b42 (~2.8:1 on --bg-card) — still below WCAG AA. Lightened to
-     clear 4.5:1 against both --bg-page and --bg-card (4.54:1 worst case). */
-  --ink-faint:  #907c5a;
+     clear 4.5:1 against both --bg-page and --bg-card (4.54:1 worst case).
+     #907c5a was 4.23:1 on --bg-field (inputs) and 4.47:1 on --bg-vellum, so
+     lightened to clear every surface (4.52:1 worst; fix brief 2, #38/#44). */
+  --ink-faint:  #948161;
   /* Was #3a2f1f, which against --bg-card (#1a140c) is about 1.7:1 — below the
      point where text is text. It carries 30-odd placeholders and quiet hints,
      so "barely there" was rendering as "not there". Still the quietest ink in
@@ -200,7 +206,7 @@ button { font-family: inherit; cursor: pointer; }
 
 input, textarea, button { font-family: var(--font-body); }
 input:focus, textarea:focus { outline: none; }
-input::placeholder, textarea::placeholder { color: var(--ink-ghost); }
+input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 
 * { -webkit-tap-highlight-color: transparent; }
 button, a, [role="button"] { touch-action: manipulation; }
@@ -1028,3 +1034,8 @@ button, a, [role="button"] { touch-action: manipulation; }
 }
 .theme-toggle:hover { border-color: var(--ink-quiet); color: var(--ink); }
 .theme-toggle:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+/* After the base rule, which would otherwise win on source order: 36px was
+   under the 44px touch minimum (390px pass, fix brief 2). */
+@media (pointer: coarse) {
+  .theme-toggle { width: 44px; height: 44px; }
+}

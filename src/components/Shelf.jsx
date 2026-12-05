@@ -1,9 +1,11 @@
 import { Fragment } from "react";
 import { getPrimaryEmotion } from "../services/emotions";
 import { titleCase } from "../utils/titleCase";
+import { shownIntensity } from "../services/shelfFigures";
 
 export function SpineBook({ entry, onClick, lean = null, hideTitle = false, index = 0 }) {
-  const intensity = entry.intensity || 5;
+  // No intensity (untagged, or unread: #36) stands at the base height, not as a 5.
+  const intensity = shownIntensity(entry) ?? 0;
   const titleLen = (entry.title || "").length;
   const h = Math.min(215, 160 + intensity * 5);
   const w = Math.min(44, Math.max(16, 14 + Math.floor(titleLen / 4)));
