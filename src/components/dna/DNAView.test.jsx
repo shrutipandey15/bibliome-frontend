@@ -37,13 +37,14 @@ vi.mock("../../services/api", () => ({
   markShiftSeen: (...a) => shiftSeen(...a),
 }));
 
+import { MemoryRouter } from "react-router-dom";
 import DNAView from "./DNAView";
 import { EMO_LIST } from "../../services/emotions";
 
 // Renders through act() so any effect-driven update stays inside the test.
 async function renderView(props) {
   let utils;
-  await act(async () => { utils = render(<DNAView {...props} />); });
+  await act(async () => { utils = render(<MemoryRouter><DNAView {...props} /></MemoryRouter>); });
   return utils;
 }
 

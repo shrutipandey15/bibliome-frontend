@@ -143,6 +143,9 @@ export default function EntryModal({
   // so every existing caller (and every test) behaves exactly as before.
   findDuplicate = () => null,
   onOpenExisting,
+  // Opened from a "add it →" link on the book page: scroll to and focus that
+  // part of the form. "feelings" | "quote" | "notes".
+  focusField = null,
 }) {
   const [title, setTitle] = useState(entry?.title || "");
   const [author, setAuthor] = useState(entry?.author || "");
@@ -168,6 +171,8 @@ export default function EntryModal({
   // Disambiguating axes [Part C]: both optional, both skippable.
   const [verdict, setVerdict] = useState(entry?.verdict || null);
   const [dnfReason, setDnfReason] = useState(entry?.dnf_reason || null);
+  // Where they stopped, in their own words ("p. 140", "35%"). Optional.
+  const [stoppedAt, setStoppedAt] = useState(entry?.stopped_at || "");
   const [verdictReason, setVerdictReason] = useState(entry?.verdict_reason || null);
   const [otherFeeling, setOtherFeeling] = useState(entry?.other_feeling || "");
   const [otherOpen, setOtherOpen] = useState(Boolean(entry?.other_feeling));
@@ -225,6 +230,19 @@ export default function EntryModal({
   // Above 640 the <summary> is hidden, so a resize must never leave it shut with
   // no way to reopen it. Only forces open — a phone user's own toggle stands.
   useEffect(() => { if (!isNarrow) setMoreOpen(true); }, [isNarrow]);
+
+  // Land on the part of the form the reader asked for (book page "add it →").
+  useEffect(() => {
+    if (!focusField) return;
+    if (focusField !== "feelings") setMoreOpen(true);
+    // After the open <details> has laid out.
+    const t = setTimeout(() => {
+      const el = document.querySelector(`[data-field="${focusField}"]`);
+      el?.scrollIntoView?.({ block: "center" });
+      if (focusField !== "feelings") el?.focus?.();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [focusField]);
 
   const families = getEmotionFamilies();
   useEffect(() => {
@@ -322,7 +340,7 @@ export default function EntryModal({
   // Unsaved changes: anything the reader could lose differs from how the form
   // opened. Reported up so the dialog can ask before closing (fix brief #11).
   const draft = JSON.stringify([title, author, coverUrl, isbn, emotions, quote, status, progress,
-    startedAt, finishedAt, notes, verdict, dnfReason, verdictReason, otherFeeling, fine]);
+    startedAt, finishedAt, notes, verdict, dnfReason, stoppedAt, verdictReason, otherFeeling, fine]);
   const opened = useRef(draft);
   const dirty = draft !== opened.current;
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
@@ -359,6 +377,7 @@ export default function EntryModal({
       // own tally counts `paused` as put-down (dna_signals._DNF_STATUSES), so
       // asking only on `abandoned` left half the pile unexplained.
       dnf_reason: DNF_STATUSES.includes(status) ? (dnfReason || null) : null,
+      stopped_at: status === "abandoned" ? (stoppedAt.trim().slice(0, 40) || null) : null,
       // A closed book has no "how far in" — its status is the answer.
       progress: PROGRESS_STATUSES.includes(status) && progress !== ""
         ? Number(progress) : null,
@@ -630,7 +649,7 @@ export default function EntryModal({
         )}
 
         {onStep("emotions") && (
-        <div className="em-field">
+        <div className="em-field" data-field="feelings">
           {!wizard && <div className="label-sm em-field-label">what did it make you feel?</div>}
           {/* Six doors → the feelings inside. Recognition, not recall. [Part A] */}
           <div className="em-fam-doors">
@@ -795,6 +814,19 @@ export default function EntryModal({
             wrap
           />
         )}
+        {onStep("status") && status === "abandoned" && (
+          <label className="em-field">
+            <span className="label-sm em-field-label">where did you stop? (optional)</span>
+            <input
+              type="text"
+              className="em-input"
+              placeholder="p. 140, or 35%"
+              maxLength={40}
+              value={stoppedAt}
+              onChange={(e) => setStoppedAt(e.target.value)}
+            />
+          </label>
+        )}
 
         {/* How did it land? — in the open, not folded: for a finished book it is
             the one question worth a tap. It separates "loved it" from "it wrecked
@@ -835,6 +867,7 @@ export default function EntryModal({
             <div className="label-sm em-field-label">the line that lives in your head rent free</div>
             <textarea
               className="em-input em-textarea em-quote"
+              data-field="quote"
               placeholder="Optional — the quote you can't forget…"
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
@@ -846,6 +879,7 @@ export default function EntryModal({
             <div className="label-sm em-field-label">private notes</div>
             <textarea
               className="em-input em-textarea"
+              data-field="notes"
               placeholder="Just for you — thoughts, context, where you were…"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

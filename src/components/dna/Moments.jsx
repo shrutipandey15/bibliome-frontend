@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { momentLine, monthLabel } from "./aliveCopy";
 
 const dayLabel = (iso) => `${Number(iso.slice(8, 10))} ${monthLabel(iso, { year: true }).replace(/^(\w{3})\w*/, "$1")}`;
@@ -20,7 +21,9 @@ export default function Moments({ moments }) {
             {/* No read date, no date — never the day it was logged (#8). */}
             {m.date && <span className="dna-moment-date">{dayLabel(m.date)}</span>}
             <span className="dna-moment-what">{momentLine(m)}</span>
-            {m.title && <span className="dna-moment-book">{m.title}</span>}
+            {m.title && (m.entry_id
+              ? <Link className="dna-moment-book" to={`/book/${m.entry_id}`}>{m.title}</Link>
+              : <span className="dna-moment-book">{m.title}</span>)}
           </li>
         ))}
       </ul>

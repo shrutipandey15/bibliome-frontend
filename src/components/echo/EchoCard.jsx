@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { EMOTIONS } from "../../services/emotions";
 import { inkOf } from "../../services/contrast";
@@ -179,7 +180,10 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
         <div className="eco-foot">
           {/* Title only — the author is on the shelf entry, and the footer is a
               caption line, not a citation. */}
-          {echo.book_title && <span className="eco-book">{titleCase(echo.book_title)}</span>}
+          {echo.book_title && (echo.entry_id
+            // Only the author is sent the id: it opens their own page for the book.
+            ? <Link className="eco-book" to={`/book/${echo.entry_id}`}>{titleCase(echo.book_title)}</Link>
+            : <span className="eco-book">{titleCase(echo.book_title)}</span>)}
           {/* Handle: plain text, NOT a link — no people-browsing. [F3.7] */}
           <span className="eco-handle">@{echo.handle}</span>
         </div>

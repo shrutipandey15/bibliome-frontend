@@ -17,6 +17,7 @@ import { PrivateJournalProvider } from "./contexts/PrivateJournalContext";
 import { addCollectionItem, getEmotionVocab, setReadFor, getDNAProfile, getNotificationPrefs, updateNotificationPrefs } from "./services/api";
 import EchoCard from "./components/dna/EchoCard";
 import { shouldEcho } from "./components/dna/echo";
+import useSessionState from "./hooks/useSessionState";
 import AuthPage from "./pages/AuthPage";
 import BookCard from "./components/BookCard";
 import EmptyShelf from "./components/EmptyShelf";
@@ -56,6 +57,7 @@ const AdminPage = lazy(() => import("./pages/AdminPage"));
 const PublicProfile = lazy(() => import("./pages/PublicProfile"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const EchoesPage = lazy(() => import("./pages/EchoesPage"));
+const BookPage = lazy(() => import("./pages/BookPage"));
 const ResonancePage = lazy(() => import("./pages/ResonancePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
@@ -572,8 +574,8 @@ export function filterShelf(entries, { query = "", emotion = null, sort = "date"
 
 // `filtering`: the search text or feeling the shelf is narrowed by, or null.
 export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick, totalCount, pileTotal, filtering = null }) {
-  const [tab, setTab] = useState("read");
-  const [shown, setShown] = useState(STACK_STEP);
+  const [tab, setTab] = useSessionState("bibliome_shelf_stack", "read");
+  const [shown, setShown] = useSessionState("bibliome_shelf_shown", STACK_STEP);
 
   const entries = tab === "pile" ? pileEntries : readEntries;
   const otherEntries = tab === "pile" ? readEntries : pileEntries;
@@ -583,7 +585,13 @@ export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick,
   // when the visible set does. Without this reset a cap raised to 96 on the
   // unfiltered shelf would carry into a filter that matches 3 books — or into
   // the other tab, which is usually much shorter.
-  useEffect(() => { setShown(STACK_STEP); }, [entries]);
+  // Not on the first run: coming Back from a book restores how far down the
+  // shelf had been opened, and the scroll position with it.
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
+    setShown(STACK_STEP);
+  }, [entries]);
 
   // A reader who empties their pile shouldn't be left staring at an empty tab.
   useEffect(() => {
@@ -729,10 +737,12 @@ function Dashboard() {
     try { localStorage.setItem("bibliome_onboarded", "1"); } catch { /* ignore */ }
     setShowWelcome(false);
   };
-  const [filterEmotion, setFilterEmotion] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("date");
-  const [view, setView] = useState("cover");
+  // Kept across a visit to a book page: "‹ Shelf" returns to the shelf as it was
+  // left, filter, search, sort and view included.
+  const [filterEmotion, setFilterEmotion] = useSessionState("bibliome_shelf_filter", null);
+  const [searchQuery, setSearchQuery] = useSessionState("bibliome_shelf_search", "");
+  const [sortBy, setSortBy] = useSessionState("bibliome_shelf_sort", "date");
+  const [view, setView] = useSessionState("bibliome_shelf_view", "cover");
   const [toast, setToast] = useState(null);
   // The echo after a save: what that book did to the reader's DNA. [Aliveness F1]
   const [echo, setEcho] = useState(null);
@@ -746,13 +756,31 @@ function Dashboard() {
   useEffect(() => {
     if (!addParam && !entryParam) return;
     if (entryParam && loading) return;     // wait for the shelf to find the book
-    if (addParam) setModal("new");
-    else {
-      const found = entries.find((e) => e.id === entryParam);
-      if (found) setModal(found);
+    if (addParam) {
+      setModal("new");
+      setSearchParams((p) => { p.delete("add"); p.delete("entry"); return p; }, { replace: true });
+    } else if (entries.some((e) => e.id === entryParam)) {
+      // An old link to a book opens its page, not the form.
+      navigate(`/book/${entryParam}`, { replace: true });
+    } else {
+      setSearchParams((p) => { p.delete("entry"); return p; }, { replace: true });
     }
-    setSearchParams((p) => { p.delete("add"); p.delete("entry"); return p; }, { replace: true });
-  }, [addParam, entryParam, loading, entries, setSearchParams]);
+  }, [addParam, entryParam, loading, entries, setSearchParams, navigate]);
+
+  // Every way into a book opens its page (read mode), never the edit form. The
+  // shelf's scroll is remembered so "‹ Shelf" lands where the reader left it. A
+  // book that hasn't reached the server yet (offline, temp id) has no page.
+  const openBook = (b) => {
+    if (String(b.id).startsWith("temp-")) { setModal(b); return; }
+    try { sessionStorage.setItem("bibliome_shelf_scroll", String(window.scrollY)); } catch { /* ignore */ }
+    navigate(`/book/${b.id}`);
+  };
+  useEffect(() => {
+    if (loading) return;
+    let y = null;
+    try { y = sessionStorage.getItem("bibliome_shelf_scroll"); sessionStorage.removeItem("bibliome_shelf_scroll"); } catch { /* ignore */ }
+    if (y !== null) window.scrollTo(0, Number(y));
+  }, [loading]);
 
   const fabHidden = useFabHidden();
 
@@ -857,13 +885,18 @@ function Dashboard() {
       saved = editing ? await editEntry(existingId, data) : await addEntry(data);
       setModal(null);
     } catch (err) { showToast("Failed to save book"); return; }
+    const filed = collections.length && saved?.id
+      ? Promise.all(collections.map((c) => addCollectionItem(c, saved.id)))
+      : null;
     // Collections picked in Add Book, filed now the book has an id (#20).
-    if (saved?.id && collections.length) {
-      Promise.all(collections.map((c) => addCollectionItem(c, saved.id)))
-        .catch(() => showToast("Shelved — but couldn't add it to a collection"));
+    filed?.catch(() => showToast("Shelved — but couldn't add it to a collection"));
+    // A new book lands on its own page. "shelve it & trace its arc" opens the
+    // three-beat flow there, whose own save shows the echo — so not here as well
+    // (fix brief #7); otherwise the page shows the echo this save earned.
+    if (!editing && saved?.id && !String(saved.id).startsWith("temp-")) {
+      navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(prev, data) } });
+      return;
     }
-    // "shelve it & trace its arc": straight on into the three-beat flow, whose
-    // own save shows the echo — so not here as well (fix brief #7).
     if (traceArc && saved?.id) { setFinishTarget(saved); return; }
     if (shouldEcho(prev, data)) showEchoFor(saved?.id ?? existingId);
   };
@@ -939,7 +972,7 @@ function Dashboard() {
                   entries={entries}
                   stats={stats}
                   user={user}
-                  onBookClick={(b) => setModal(b)}
+                  onBookClick={openBook}
                   onRevealDNA={handleGenerateDNA}
                   canGenerate={canGenerate}
                   generating={generating}
@@ -971,7 +1004,7 @@ function Dashboard() {
                   readEntries={readEntries}
                   pileEntries={pileEntries}
                   view={view}
-                  onBookClick={(b) => setModal(b)}
+                  onBookClick={openBook}
                   totalCount={openedCount}
                   pileTotal={pileTotal}
                   filtering={searchQuery.trim() || (filterEmotion && EMOTIONS[filterEmotion]?.name) || null}
@@ -1074,7 +1107,7 @@ function Dashboard() {
             onFinish={(entry) => { setModal(null); setFinishTarget(entry); }}
             onCheckin={(entry) => { setModal(null); setCheckinTarget(entry); }}
             findDuplicate={findDuplicate}
-            onOpenExisting={(existing) => setModal(existing)}
+            onOpenExisting={(existing) => { setModal(null); openBook(existing); }}
           />
         </Modal>
       )}
@@ -1324,6 +1357,9 @@ export default function App() {
               writes), but /dna is what people type and share — it was a 404
               beside the real /journal, /me… routes (fix brief #22). */}
           <Route path="dna" element={<Navigate to="/?view=dna" replace />} />
+          {/* One shelf entry, read-only: what the reader recorded about the book.
+              Editing is behind its Edit button. Owner only (the API answers 404). */}
+          <Route path="book/:entryId" element={<BookPage />} />
           <Route path="echoes" element={<EchoesPage />} />
           <Route path="resonance" element={<ResonancePage />} />
           <Route path="journal" element={<JournalPage />} />

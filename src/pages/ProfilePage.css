@@ -416,3 +416,7 @@
   .pf-head-link::after { content: ""; position: absolute; inset: -14px -8px; }
   .pf-bio-input { font-size: 16px; } /* already 16 — stated so a later edit can't reintroduce iOS focus-zoom */
 }
+
+/* The open book's title opens its page. */
+button.pf-open-title--btn { background: none; border: none; padding: 0; text-align: left; font: inherit; color: inherit; min-height: 44px; cursor: pointer; }
+button.pf-open-title--btn:hover { text-decoration: underline; }

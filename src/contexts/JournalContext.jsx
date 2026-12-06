@@ -165,6 +165,16 @@ export function JournalProvider({ children }) {
     }
   };
 
+  // Save one READ of a book (the book page's edit form). Not optimistic: an edit
+  // to Read 1 must not repaint the shelf card, which shows the read that counts —
+  // so the server's answer replaces the entry, and only that.
+  const saveRead = async (id, data) => {
+    const saved = await updateEntry(id, data);
+    setEntries(prev => { const next = prev.map(e => e.id === id ? saved : e); setCachedEntries(next); return next; });
+    setStale({ heatmap: true, stats: true, profile: true });
+    return saved;
+  };
+
   // Finish Flow: record the three-beat arc, then replace the entry with the
   // server's version (arc emotions, finish_thought, status=finished). [F2.2]
   const finishBook = async (id, data) => {
@@ -218,7 +228,7 @@ export function JournalProvider({ children }) {
     <JournalContext.Provider value={{
       entries, analytics, stale,
       loading, generating, entriesError,
-      addEntry, editEntry, removeEntry, finishBook, generate,
+      addEntry, editEntry, saveRead, removeEntry, finishBook, generate,
       ensureFresh, loadEntries, shelveBook, adoptProfile, acknowledgeShift,
     }}>
       {children}

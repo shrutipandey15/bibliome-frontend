@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { JournalContext } from "../../contexts/JournalContext";
 import { getEmotionFamilies } from "../../services/emotions";
 import { postEcho } from "../../services/api";
 import CrisisInterstitial from "./CrisisInterstitial";
@@ -20,10 +21,22 @@ import "./EchoComposer.css";
  */
 const MAX_BODY = 500;
 
-export default function EchoComposer({ onPosted, onClose }) {
+// `book`: {title, author, entryId} to start anchored to one of the reader's own
+// shelf books (the book page's "Write an Echo").
+export default function EchoComposer({ onPosted, onClose, book = null }) {
   const [body, setBody] = useState("");
-  const [bookTitle, setBookTitle] = useState("");
-  const [bookAuthor, setBookAuthor] = useState("");
+  const [bookTitle, setBookTitle] = useState(book?.title || "");
+  const [bookAuthor, setBookAuthor] = useState(book?.author || "");
+  // The reader's own books are offered first in the title field; picking one
+  // links the Echo to that shelf entry (the server also links an exact match).
+  const shelf = useContext(JournalContext)?.entries ?? [];
+  const [entryId, setEntryId] = useState(book?.entryId || null);
+  const pickTitle = (value) => {
+    setBookTitle(value);
+    const own = shelf.filter((e) => e.title.toLowerCase() === value.trim().toLowerCase());
+    setEntryId(own.length === 1 ? own[0].id : null);
+    if (own.length === 1 && !bookAuthor) setBookAuthor(own[0].author || "");
+  };
   const [primary, setPrimary] = useState(null);
   const [secondary, setSecondary] = useState(null);
   // Not a choice any more — see the note by "who sees this". The field stays in
@@ -55,6 +68,7 @@ export default function EchoComposer({ onPosted, onClose }) {
         primary_emotion: primary,
         secondary_emotion: secondary,
         visibility,
+        ...(entryId ? { entry_id: entryId } : {}),
       });
       if (res.crisis) { setCrisis(res.crisis); return; }
       if (res.held_for_review) { setHeld(true); return; }
@@ -114,7 +128,11 @@ export default function EchoComposer({ onPosted, onClose }) {
       {/* ── what the sheet is about ── */}
       <div className="ec-anchor">
         <div className="ec-label">anchor to a book <span className="ec-opt">optional</span></div>
-        <input className="ec-input" placeholder="Title" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} />
+        <input className="ec-input" placeholder="Title" value={bookTitle} list="ec-shelf"
+          onChange={(e) => pickTitle(e.target.value)} />
+        <datalist id="ec-shelf">
+          {[...new Set(shelf.filter((e) => e.status !== "want_to_read").map((e) => e.title))].map((t) => <option key={t} value={t} />)}
+        </datalist>
         <input className="ec-input" placeholder="Author" value={bookAuthor} onChange={(e) => setBookAuthor(e.target.value)} />
 
         <div className="ec-feel-head">

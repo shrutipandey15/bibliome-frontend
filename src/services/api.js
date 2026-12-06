@@ -266,6 +266,12 @@ export async function addToTbr(book) {
   return res.json();
 }
 
+// The book page: one shelf entry with all its reads, the reread comparison, the
+// reader's own Echoes about it and its firsts. 404 for anything not theirs.
+export async function getEntryView(id, read = null) {
+  return apiGet(`/entries/${id}/view${read ? `?read=${read}` : ""}`);
+}
+
 export async function updateEntry(id, data) {
   const res = await apiFetch(`/entries/${id}`, {
     method: "PUT",

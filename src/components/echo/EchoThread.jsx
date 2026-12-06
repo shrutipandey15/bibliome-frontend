@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { EMOTIONS } from "../../services/emotions";
 import { inkOf } from "../../services/contrast";
@@ -101,7 +102,9 @@ export default function EchoThread({ echoId, onReport, onClose }) {
         </div>
         <p className="et-body">{echo.body}</p>
         <div className="et-foot">
-          {hasBook && <span className="et-book">{titleCase(echo.book_title)}</span>}
+          {hasBook && (echo.entry_id
+            ? <Link className="et-book" to={`/book/${echo.entry_id}`}>{titleCase(echo.book_title)}</Link>
+            : <span className="et-book">{titleCase(echo.book_title)}</span>)}
           <span className="et-handle">@{echo.handle}</span>
           <span className="et-date">{fmtDate(echo.created_at)}</span>
         </div>

@@ -110,7 +110,7 @@ function ShelfBook({ book, onClick }) {
 
 /** A book in progress. The caption is the reader's own last check-in — never a
  *  progress bar, because nothing in the model knows how far through you are. */
-function OpenBook({ book }) {
+function OpenBook({ book, onOpen }) {
   const emo = book.dominant_emotion ? EMOTIONS[book.dominant_emotion] : null;
   const checkin = book.last_checkin;
   const checkinEmo = checkin?.emotion ? EMOTIONS[checkin.emotion] : null;
@@ -123,7 +123,7 @@ function OpenBook({ book }) {
         <span className="pf-open-cover pf-open-cover--none" style={{ background: emo?.color || "var(--ink-ghost)" }} />
       )}
       <div className="pf-open-meta">
-        <div className="pf-open-title">{book.title}</div>
+        <button type="button" className="pf-open-title pf-open-title--btn" onClick={onOpen}>{book.title}</button>
         {book.author && <div className="pf-open-author">{book.author}</div>}
         {/* Only when the reader has actually said. `null` is "hasn't said", not
             0% — a bar sitting at zero would be an answer they never gave. */}
@@ -336,7 +336,7 @@ export default function ProfilePage() {
     <section className="pf-section pf-section--flush">
       <SectionHead aside={nowReading.length > 1 ? `${nowReading.length} open at once` : null}>now reading</SectionHead>
       <div className="pf-opens">
-        {openShown.map((b) => <OpenBook key={b.entry_id} book={b} />)}
+        {openShown.map((b) => <OpenBook key={b.entry_id} book={b} onOpen={() => navigate(`/book/${b.entry_id}`)} />)}
       </div>
       <MoreToggle
         open={showAllOpen}
@@ -353,7 +353,7 @@ export default function ProfilePage() {
         recently shelved
       </SectionHead>
       <div className="pf-shelf-grid">
-        {recentShown.map((b) => <ShelfBook key={b.entry_id} book={b} onClick={() => navigate("/")} />)}
+        {recentShown.map((b) => <ShelfBook key={b.entry_id} book={b} onClick={() => navigate(`/book/${b.entry_id}`)} />)}
       </div>
       <MoreToggle
         open={showAllRecent}
