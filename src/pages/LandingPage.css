@@ -4,11 +4,11 @@
 .rr-wordmark {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   line-height: 1;
   color: var(--ink);
 }
-.rr-wordmark em { color: var(--oxblood); font-style: italic; }
+.rr-wordmark em { color: var(--accent); font-style: italic; }
 
 /* ----- NAV (sticky, every width) ----- */
 /* Lives outside `.lrr-hero` — that section is `overflow: hidden`, which traps
@@ -34,7 +34,7 @@
   font-family: var(--font-display);
   font-style: italic;
   color: var(--ink-quiet);
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -43,7 +43,7 @@
   transition: color .15s ease, border-color .15s ease;
 }
 .lrr-nav-sections a:hover { color: var(--ink); }
-.lrr-nav-sections a[aria-current="true"] { color: var(--oxblood); border-bottom-color: var(--oxblood); }
+.lrr-nav-sections a[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* Anchor jumps land clear of the sticky nav rather than under it. */
 #how-it-works, #archetypes, #resonance, #manifesto, #faq { scroll-margin-top: 72px; }
@@ -61,22 +61,22 @@
 .lrr-h1 {
   font-size: clamp(2.6rem, 7.5vw, 6rem);
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--track-tight);
   font-weight: 400;
   margin-bottom: 32px;
   color: var(--ink);
   text-wrap: balance;
 }
-.lrr-h1 em { color: var(--oxblood); font-style: italic; }
+.lrr-h1 em { color: var(--accent); font-style: italic; }
 .lrr-dek {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.45;
   color: var(--ink-soft);
   max-width: 560px;
   margin-bottom: 34px;
 }
-.lrr-dek em { font-style: italic; color: var(--oxblood); }
+.lrr-dek em { font-style: italic; color: var(--accent); }
 .lrr-cta-row { display: flex; gap: 14px; align-items: center; margin-bottom: 38px; }
 .lrr-link-italic {
   font-family: var(--font-display);
@@ -124,16 +124,16 @@
 .lrr-h2 {
   font-size: clamp(1.95rem, 4.6vw, 3.5rem);
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   line-height: 1.02;
   color: var(--ink);
   text-wrap: balance;
 }
-.lrr-h2 em { color: var(--oxblood); font-style: italic; }
+.lrr-h2 em { color: var(--accent); font-style: italic; }
 .lrr-how-dek {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 18px;
+  font-size: 20px;
   color: var(--ink-quiet);
   max-width: 360px;
 }
@@ -145,20 +145,20 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-quiet);
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-caps);
   margin-bottom: 12px;
 }
 .lrr-step-t {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 500;
   margin-bottom: 14px;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   line-height: 1.1;
   color: var(--ink);
 }
 .lrr-step-d {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--ink-soft);
 }
@@ -172,7 +172,7 @@
 .lrr-arch-head .lrr-h2 { flex: 1; }
 .lrr-arch-dek {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.5;
   color: var(--ink-soft);
   max-width: 420px;
@@ -187,7 +187,7 @@
    engine blurb is pulled up as the quote; the opener drops to support. */
 .lrr-arch-card {
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-card);
   display: flex;
   flex-direction: column;
@@ -204,7 +204,7 @@
   position: absolute;
   right: 8px; top: -10px;
   font-family: var(--font-display);
-  font-size: 78px;
+  font-size: 56px;
   line-height: 1;
   opacity: 0.24;
   pointer-events: none;
@@ -212,16 +212,16 @@
 .lrr-arch-no {
   position: relative;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   opacity: 0.72;
 }
 .lrr-arch-name {
   position: relative;
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   line-height: 1.12;
   margin-top: 8px;
   text-wrap: balance;
@@ -230,7 +230,7 @@
 .lrr-arch-pull {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.45;
   color: var(--ink);
   margin: 0 0 10px;
@@ -239,7 +239,7 @@
    the fixed-value fingerprint strip they styled. */
 .lrr-arch-blurb {
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink-quiet);
   margin: 0;
@@ -263,7 +263,7 @@
 }
 .lrr-res-dek {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.6;
   color: var(--ink-soft);
   max-width: 54ch;
@@ -278,17 +278,17 @@
   border-bottom: 1px solid var(--rule);
 }
 .lrr-res-rule:last-child { border-bottom: none; }
-.lrr-res-mark { color: var(--brass); line-height: 1.4; }
+.lrr-res-mark { color: var(--brass-ink); line-height: 1.4; }
 .lrr-res-t {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 500;
   color: var(--ink);
   margin: 0;
 }
 .lrr-res-d {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--ink-quiet);
   margin: 5px 0 0;
@@ -303,7 +303,7 @@
 }
 .lrr-manifesto-dek {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--ink-soft);
   font-style: italic;
@@ -322,9 +322,9 @@
   line-height: 1;
 }
 .lrr-manifesto-t {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   margin-bottom: 6px;
   color: var(--ink);
 }
@@ -346,7 +346,7 @@
 .lrr-faq-q {
   font-size: 20px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   color: var(--ink);
   cursor: pointer;
   list-style: none;
@@ -369,20 +369,20 @@
   text-align: center;
   position: relative;
 }
-.lrr-final-orn { font-family: var(--font-display); font-size: 28px; color: var(--brass); margin-bottom: 18px; }
+.lrr-final-orn { font-family: var(--font-display); font-size: 28px; color: var(--brass-ink); margin-bottom: 18px; }
 .lrr-h2-large {
   font-size: clamp(2rem, 5.4vw, 4rem);
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   line-height: 1.04;
   margin-bottom: 18px;
   color: var(--ink);
   text-wrap: balance;
 }
-.lrr-h2-large em { color: var(--oxblood); font-style: italic; }
+.lrr-h2-large em { color: var(--accent); font-style: italic; }
 .lrr-final-dek {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   color: var(--ink-soft);
   max-width: 580px;
   margin: 0 auto 30px;
@@ -396,12 +396,12 @@
   justify-content: space-between;
   color: var(--ink-quiet);
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 .lrr-footer a { color: var(--ink-quiet); text-decoration: none; }
-.lrr-footer a:hover { color: var(--oxblood); }
+.lrr-footer a:hover { color: var(--accent); }
 .lrr-sep { margin: 0 6px; }
 
 /* ----- ACCESSIBILITY ----- */
@@ -414,9 +414,9 @@
 .landing-rr a:focus-visible,
 .landing-rr button:focus-visible,
 .landing-rr summary:focus-visible {
-  outline: 2px solid var(--oxblood);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 .lrr-faq-q:focus-visible { outline-offset: 1px; }
 
@@ -425,9 +425,9 @@
 .lrr-faq-grouphead {
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: var(--oxblood);
+  color: var(--accent);
   margin-bottom: 4px;
 }
 
@@ -469,13 +469,13 @@
   .lrr-nav-sections a {
     flex: none;
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 7px 13px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .lrr-nav-sections a[aria-current="true"] {
-    border-color: var(--oxblood);
-    background: color-mix(in srgb, var(--oxblood) 8%, transparent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
   }
 }
 
@@ -515,8 +515,8 @@
      introduce. Above it instead, where a printed eyebrow rule belongs. */
   .lrr-hero-eyebrow { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 22px; }
 
-  .lrr-h1 { letter-spacing: -0.02em; margin-bottom: 22px; }
-  .lrr-dek { font-size: 18px; margin-bottom: 26px; }
+  .lrr-h1 { letter-spacing: var(--track-tight); margin-bottom: 22px; }
+  .lrr-dek { font-size: 20px; margin-bottom: 26px; }
 
   /* One decision per row. The gold button and "see how it works ↓" shared a
      line, which made the primary action about half the width it should be and
@@ -534,14 +534,14 @@
 
   /* The caption and "fig. 1" met in the middle with no space between them and
      read as one broken word. */
-  .lrr-hero-fig { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; }
+  .lrr-hero-fig { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; }
 
   /* ── How it works ── */
   .lrr-how-grid { grid-template-columns: 1fr; }
   /* The rule turns 90°: it divides steps stacked in a column now, not columns. */
   .lrr-step { padding: 20px 0; border-left: none; border-top: 1px solid var(--rule); }
   .lrr-step:first-child { border-top: none; padding-top: 0; }
-  .lrr-step-t { font-size: 22px; }
+  .lrr-step-t { font-size: 20px; }
 
   /* ── Body copy ──
      15px is a desk size. On a phone held at arm's length it is the size that
@@ -551,23 +551,23 @@
   /* ── Archetypes ── */
   .lrr-arch-band { padding: 16px 18px 14px; }
   .lrr-arch-body { padding: 16px 18px 20px; }
-  .lrr-arch-glyph { font-size: 64px; }
-  .lrr-arch-name { font-size: 23px; }
-  .lrr-arch-pull { font-size: 17px; }
-  .lrr-arch-blurb { font-size: 14.5px; }
+  .lrr-arch-glyph { font-size: 56px; }
+  .lrr-arch-name { font-size: 20px; }
+  .lrr-arch-pull { font-size: 16px; }
+  .lrr-arch-blurb { font-size: 14px; }
   .lrr-arch-grid { gap: 16px; }
   .lrr-arch-foot { margin-top: 22px; }
 
   /* ── Resonance / manifesto ── */
-  .lrr-res-dek { font-size: 17px; }
+  .lrr-res-dek { font-size: 16px; }
   /* A 60px column to hold one glyph took a sixth of the readable width and
      left the titles marooned from their marks. */
   .lrr-manifesto-row { grid-template-columns: 30px 1fr; gap: 12px; padding: 18px 0; }
-  .lrr-manifesto-mark { font-size: 22px; }
-  .lrr-manifesto-t { font-size: 21px; }
+  .lrr-manifesto-mark { font-size: 20px; }
+  .lrr-manifesto-t { font-size: 20px; }
 
   /* ── Final ── */
-  .lrr-final-dek { font-size: 17px; margin-bottom: 26px; }
+  .lrr-final-dek { font-size: 16px; margin-bottom: 26px; }
   .lrr-final-btn { width: 100%; justify-content: center; }
   /* `.lrr-final` is centred, and the footer inherited it while being told to
      align left — the © line centred itself inside a left-aligned column. */

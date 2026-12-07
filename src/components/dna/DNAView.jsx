@@ -204,7 +204,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
   ) : card && (
     <DNACard card={card}>
       <div className="dnacard-actions">
-        <button type="button" className="dnacard-share" onClick={() => setSharing("story")}>
+        <button type="button" className="btn primary dnacard-share" onClick={() => setSharing("story")}>
           Share my card
         </button>
       </div>
@@ -255,11 +255,11 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
       {readFor.length > 0 ? (
         <p className="dna-readfor-line">
           you said you read for {readFor.map(emoLabel).join(" and ")}
-          {onEditReadFor && <button className="dna-readfor-edit" onClick={onEditReadFor}>edit</button>}
+          {onEditReadFor && <button className="dna-readfor-edit" onClick={onEditReadFor}>Edit</button>}
         </p>
       ) : onEditReadFor && (
         <p className="dna-readfor-line">
-          <button className="dna-readfor-edit" onClick={onEditReadFor}>tell us what you read for →</button>
+          <button className="dna-readfor-edit" onClick={onEditReadFor}>Tell us what you read for →</button>
         </p>
       )}
 

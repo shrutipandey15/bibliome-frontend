@@ -41,7 +41,7 @@ export default function ShelfError({ error, onRetry }) {
       ) : null}
       {onRetry && (
         <button className="btn" style={{ marginTop: 20 }} onClick={onRetry}>
-          try again
+          Try again
         </button>
       )}
     </div>

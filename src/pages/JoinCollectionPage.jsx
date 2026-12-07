@@ -141,7 +141,7 @@ export default function JoinCollectionPage() {
               disabled={state === "joining"}
               onClick={join}
             >
-              {state === "joining" ? "joining…" : "Join this collection"}
+              {state === "joining" ? "Joining…" : "Join this collection"}
             </button>
             <p className="join-quiet">
               Joining lets you add books to it and see what everyone else added.

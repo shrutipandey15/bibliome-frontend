@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 // Mock the router + auth so we can render SettingsPage in isolation.
 vi.mock("react-router-dom", () => ({
   useNavigate: () => vi.fn(),
+  Link: ({ to, children, ...p }) => <a href={to} {...p}>{children}</a>,
   // Deep links (?echo=, ?section=) are read on mount; default to none.
   useSearchParams: () => [new URLSearchParams(), vi.fn()],
 }));

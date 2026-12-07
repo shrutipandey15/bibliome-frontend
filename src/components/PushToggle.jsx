@@ -89,7 +89,7 @@ export default function PushToggle() {
         onClick={toggle}
         disabled={state === "working"}
       >
-        {state === "working" ? "…" : state === "on" ? "turn off" : "turn on"}
+        {state === "working" ? "…" : state === "on" ? "Turn off" : "Turn on"}
       </button>
       {error && <p className="set-note" role="alert">{error}</p>}
     </div>

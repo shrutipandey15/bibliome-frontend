@@ -52,7 +52,7 @@ export default function NoteComposer({
             onClick={() => onSubmit(trimmed)}
             disabled={!trimmed || over || busy}
           >
-            {busy ? "sending…" : submitLabel}
+            {busy ? "Sending…" : submitLabel}
           </button>
         </div>
       </div>

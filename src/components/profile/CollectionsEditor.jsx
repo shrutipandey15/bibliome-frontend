@@ -7,6 +7,7 @@ import {
   createCollection, deleteCollection, addCollectionItem, removeCollectionItem, reorderCollection,
   addCollectionBook, removeCollectionBook,
 } from "../../services/api";
+import Cover, { authorCase } from "../Cover";
 import "./CollectionsEditor.css";
 
 /**
@@ -59,7 +60,7 @@ function CollectionCard({ collection, onOpen }) {
       type="button"
       className="col-card"
       onClick={onOpen}
-      aria-label={`${collection.title} — ${n} ${n === 1 ? "volume" : "volumes"}, ${collection.visibility}. Open to edit.`}
+      aria-label={`${collection.title} — ${n} ${n === 1 ? "volume" : "volumes"}, ${collection.visibility}. Open.`}
     >
       <span className="col-spines" aria-hidden="true">
         {spines.length > 0 ? spines.map((b, i) => (
@@ -208,8 +209,10 @@ function BookPicker({ options, value, onChange, disabled }) {
   );
 }
 
-/** The working view. Everything that changes a collection lives in here. */
+/** A collection opens READ first (UI brief, Phase 6): its books, its room, who
+ *  is in it. "Edit" turns on everything that changes it; "Done" turns it off. */
 function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -264,10 +267,10 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
         <ul className="col-books">
           {books.map((b, i) => (
             <li key={b.entry_id || b.book_id} className="col-book">
-              <span className="col-book-dot" style={{ background: emoColor(b.dominant_emotion) }} />
+              <Cover className="col-book-cover" url={b.cover_url} title={b.title} author={b.author} color={b.dominant_emotion ? emoColor(b.dominant_emotion) : undefined} />
               <span className="col-book-title">{b.title}</span>
-              {b.author && <span className="col-book-author">{b.author}</span>}
-              <span className="col-book-actions">
+              {b.author && <span className="col-book-author">{authorCase(b.author)}</span>}
+              {editing && <span className="col-book-actions">
                 <button disabled={busy || i === 0} onClick={() => reorder(i, i - 1)} aria-label={`Move ${b.title} up`}>↑</button>
                 <button disabled={busy || i === books.length - 1} onClick={() => reorder(i, i + 1)} aria-label={`Move ${b.title} down`}>↓</button>
                 {/* Mirror of the add path: remove by book when the item has
@@ -275,23 +278,25 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
                 <button disabled={busy} onClick={() => run(() => (b.book_id
                   ? removeCollectionBook(collection.id, b.book_id)
                   : removeCollectionItem(collection.id, b.entry_id)))} aria-label={`Remove ${b.title}`}>remove</button>
-              </span>
+              </span>}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="col-empty">Nothing on this shelf yet.</p>
+        <p className="col-empty">Nothing in this collection yet.</p>
       )}
 
-      <div className="col-add">
-        <BookPicker
-          options={addable}
-          value={pick}
-          onChange={setPick}
-          disabled={busy}
-        />
-        <button className="btn brass" disabled={busy || !pick} onClick={addBook}>add</button>
-      </div>
+      {editing && (
+        <div className="col-add">
+          <BookPicker
+            options={addable}
+            value={pick}
+            onChange={setPick}
+            disabled={busy}
+          />
+          <button className="btn brass" disabled={busy || !pick} onClick={addBook}>Add</button>
+        </div>
+      )}
 
       {/* A LINK, not the conversation itself [#6]. Chats grow; this drawer is a
           fold inside a modal on the profile page, and hosting a long thread in
@@ -311,20 +316,24 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
       {/* Who's in it and the link that lets more people in [#5]. */}
       <CollectionSharing
         collection={collection}
+        readOnly={!editing}
         onLeft={() => { onChanged(); onClose(); }}
       />
 
       <div className="col-drawer-foot">
-        {confirmDelete ? (
+        {!editing ? (
+          <button className="btn" onClick={() => setEditing(true)}>Edit</button>
+        ) : confirmDelete ? (
           <>
             <span className="col-drawer-warn">Delete “{collection.title}”? The books stay on your shelf.</span>
-            <button className="btn ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>keep it</button>
-            <button className="col-del" disabled={busy} onClick={remove}>delete</button>
+            <button className="btn ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep it</button>
+            <button className="btn danger" disabled={busy} onClick={remove}>Delete</button>
           </>
         ) : (
           <>
-            <button className="col-del" onClick={() => setConfirmDelete(true)}>delete collection</button>
-            <button className="btn ghost" onClick={onClose}>done</button>
+            {/* Apart from Done, on the other end of the row, and asks first. */}
+            <button className="btn danger quiet col-del" onClick={() => setConfirmDelete(true)}>Delete collection</button>
+            <button className="btn" onClick={() => setEditing(false)}>Done</button>
           </>
         )}
       </div>
@@ -349,7 +358,7 @@ function NewCollection({ onClose, onChanged }) {
   };
 
   return (
-    <Modal title="Start a shelf" onClose={onClose} className="col-drawer">
+    <Modal title="New collection" onClose={onClose} className="col-drawer">
       <div className="cols-new">
         <input
           className="cols-new-title"
@@ -375,14 +384,14 @@ function NewCollection({ onClose, onChanged }) {
         </label>
       </div>
       <div className="col-drawer-foot">
-        <button className="btn ghost" disabled={busy} onClick={onClose}>cancel</button>
-        <button className="btn brass" disabled={busy || !title.trim()} onClick={create}>create</button>
+        <button className="btn ghost" disabled={busy} onClick={onClose}>Cancel</button>
+        <button className="btn brass" disabled={busy || !title.trim()} onClick={create}>Create</button>
       </div>
     </Modal>
   );
 }
 
-export default function CollectionsEditor({ collections, shelf, onChanged }) {
+export default function CollectionsEditor({ collections, shelf, onChanged, all = false }) {
   const [openId, setOpenId] = useState(null);
   const [creating, setCreating] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -391,7 +400,7 @@ export default function CollectionsEditor({ collections, shelf, onChanged }) {
   // copy: every edit reloads the profile, and a copy would show the drawer its
   // own stale contents. If it was deleted underneath us, the drawer closes.
   const open = collections.find((c) => c.id === openId) || null;
-  const shown = expanded ? collections : collections.slice(0, VISIBLE);
+  const shown = expanded || all ? collections : collections.slice(0, VISIBLE);
   const hidden = collections.length - shown.length;
 
   return (
@@ -409,7 +418,7 @@ export default function CollectionsEditor({ collections, shelf, onChanged }) {
         ))}
 
         <button type="button" className="cols-new-card" onClick={() => setCreating(true)}>
-          <span className="cols-new-card-label">+ start a shelf</span>
+          <span className="cols-new-card-label">+ New collection</span>
           <span className="cols-new-card-blurb">Name it badly on purpose. Nobody sees it unless you say so.</span>
         </button>
       </div>
@@ -417,7 +426,7 @@ export default function CollectionsEditor({ collections, shelf, onChanged }) {
       {/* Expanding was one-way; the same control now closes it again. */}
       {(hidden > 0 || expanded) && (
         <button type="button" className="cols-more" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
-          {expanded ? "← show fewer" : `all ${collections.length} collections →`}
+          {expanded ? "← Show fewer" : `All ${collections.length} collections →`}
         </button>
       )}
 

@@ -34,12 +34,12 @@
 .ec-write-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .ec-kicker {
   font-family: var(--font-mono);
-  font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--ink-faint);
 }
 .ec-count {
   font-family: var(--font-mono);
-  font-size: 11px; letter-spacing: 0.14em;
+  font-size: 12px; letter-spacing: var(--track-caps);
   color: var(--ink-faint);
 }
 .ec-count.near { color: var(--oxblood); }
@@ -73,7 +73,7 @@
   padding-top: 16px;
   border-top: 1px solid var(--rule-soft);
   font-family: var(--font-mono);
-  font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--ink-faint);
 }
 
@@ -88,22 +88,22 @@
 }
 .ec-label {
   font-family: var(--font-mono);
-  font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--ink-faint);
 }
-.ec-opt { color: var(--ink-faint); letter-spacing: 0.14em; margin-left: 6px; }
+.ec-opt { color: var(--ink-faint); letter-spacing: var(--track-caps); margin-left: 6px; }
 .ec-input {
   margin-top: 7px;
   padding: 11px 13px;
   background: var(--bg-field);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   font-family: var(--font-display);
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--ink);
 }
 .ec-input:first-of-type { margin-top: 10px; }
-.ec-input:focus { border-color: var(--brass); outline: none; }
+.ec-input:focus { border-color: var(--accent); outline: none; }
 .ec-input::placeholder,
 .ec-body::placeholder { font-style: italic; }
 /* iOS focus zoom — see the note in App.css on .rr-sort-select. 15.5px is only
@@ -119,10 +119,10 @@
 }
 .ec-pick-hint {
   font-family: var(--font-mono);
-  font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--ink-faint);
 }
-.ec-pick-hint.full { color: var(--brass); }
+.ec-pick-hint.full { color: var(--brass-ink); }
 
 /* All twenty-one, but grouped — the "+14 more…" reveal existed because a flat
    wall of twenty-one chips is unreadable, not because the vocabulary is too long.
@@ -130,7 +130,7 @@
 .ec-fams { margin-top: 12px; display: flex; flex-direction: column; gap: 11px; }
 .ec-fam-name {
   font-family: var(--font-display); font-style: italic;
-  font-size: 12.5px; color: var(--ink-faint);
+  font-size: 12px; color: var(--ink-faint);
   margin-bottom: 5px;
 }
 .ec-emo { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -138,7 +138,7 @@
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 11px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   font-size: 12px;
   font-weight: 500;
@@ -156,12 +156,12 @@
 /* Primary vs secondary is a real distinction — the first feeling is the one the
    feed files the echo under — so it gets a heavier ring, not just a tint. */
 .ec-emo-chip.primary { box-shadow: inset 0 0 0 1px var(--emo-c); font-weight: 600; }
-.ec-emo-chip:focus-visible { outline: 2px solid var(--emo-c); outline-offset: 2px; }
+.ec-emo-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .ec-vis-block { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule-soft); }
 .ec-vis-note {
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink-quiet);
   margin: 8px 0 0;
@@ -174,20 +174,20 @@
   flex: 1;
   padding: 10px 12px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: transparent;
   text-align: left;
   cursor: pointer;
   transition: all .16s;
 }
 .ec-vis-opt:hover { border-color: var(--ink-quiet); }
-.ec-vis-name { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.ec-vis-name { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .ec-vis-sub { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
 .ec-vis-opt.active { border-color: var(--ink); background: var(--bg-field); }
 .ec-vis-opt.active .ec-vis-name { color: var(--ink); }
-.ec-vis-opt:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.ec-vis-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.ec-error { color: var(--oxblood); font-size: 13px; margin-top: 14px; }
+.ec-error { color: var(--oxblood); font-size: 14px; margin-top: 14px; }
 .ec-footer {
   margin-top: auto;
   padding-top: 22px;
@@ -199,7 +199,7 @@
 .ec-cancel {
   border: 0; background: none; cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--ink-quiet);
 }
 .ec-cancel:hover { color: var(--ink); }
@@ -215,17 +215,17 @@
   background-image: var(--paper-grain);
   background-blend-mode: multiply;
 }
-.ec-held-glyph { font-family: var(--font-display); font-size: 34px; color: var(--brass); }
+.ec-held-glyph { font-family: var(--font-display); font-size: 40px; color: var(--brass-ink); }
 .ec-title {
   font-family: var(--font-display);
-  font-size: 29px; font-weight: 400; font-style: normal;
-  letter-spacing: -0.015em;
+  font-size: 28px; font-weight: 400; font-style: normal;
+  letter-spacing: var(--track-tight);
   color: var(--ink);
   margin: 16px 0 12px;
 }
 .ec-held-text {
   font-family: var(--font-display);
-  font-size: 16.5px; line-height: 1.7;
+  font-size: 16px; line-height: 1.7;
   color: var(--ink-quiet);
   margin: 0;
   text-wrap: pretty;
@@ -237,13 +237,13 @@
   .ec-modal-card { width: 100%; }
   .ec { grid-template-columns: 1fr; }
   .ec-write { border-right: 0; border-bottom: 1px solid var(--rule); padding: 26px 24px 20px; }
-  .ec-body { min-height: 180px; font-size: 18px; }
+  .ec-body { min-height: 180px; font-size: 20px; }
   .ec-anchor { padding: 24px 24px 22px; }
   .ec-footer { padding-top: 20px; }
 }
 @media (max-width: 640px) {
   .ec-modal-card { border-radius: 18px 18px 0 0; transform-origin: bottom center; }
-  .ec-friction { font-size: 17px; }
+  .ec-friction { font-size: 16px; }
   .ec-vis { flex-direction: column; }
   .ec-held { padding: 30px 24px 24px; }
 }

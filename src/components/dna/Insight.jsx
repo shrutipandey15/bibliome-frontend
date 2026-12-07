@@ -7,6 +7,13 @@
  * make the verdict believable. The headline insight (highest surprise) is rendered
  * larger, but it is the same shape — no special copy.
  */
+// Which books `n` counts (the backend's GATE_POPULATION): said outright, so
+// "from 27 books" can't read as a miscount beside "29 volumes" (UI brief).
+const BASIS = {
+  arc: "finished through the three-beat flow",
+  dnf_reason: "set down with a reason",
+};
+
 export default function Insight({ insight, headline = false, statedFor = [] }) {
   if (!insight) return null;
   const n = insight.n;
@@ -21,7 +28,7 @@ export default function Insight({ insight, headline = false, statedFor = [] }) {
       {n != null && (
         <div className="insight-foot">
           <span className="insight-basis">
-            from {n} {n === 1 ? "book" : "books"}
+            from {n} {n === 1 ? "book" : "books"} {BASIS[insight.category] || "with feelings logged"}
             {stated && ` · you told me: ${stated}`}
           </span>
         </div>

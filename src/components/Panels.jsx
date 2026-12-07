@@ -1,7 +1,6 @@
 import { Fragment, useState, useEffect } from "react";
 import { inkOf } from "../services/contrast";
 import { EMOTIONS, EMO_LIST } from "../services/emotions";
-import useIsNarrow from "../hooks/useIsNarrow";
 import "./Panels.css";
 import { titleCase } from "../utils/titleCase";
 
@@ -35,19 +34,27 @@ const HEATMAP_WINDOW = 24;
  * already in the opacity. The colour IS the emotion, same as everywhere else in
  * the app, and the key underneath names each column in order.
  */
+/* One mapping for cells and legend alike (UI brief): the feeling's own colour,
+ * readable in both themes (inkOf), at a strength that grows with intensity and
+ * never drops below a visible floor. Mixed into the background rather than set
+ * as `opacity`, so a cell's border and title aren't faded with it. */
+const MIN_ALPHA = 30;
+export const cellAlpha = (v) => Math.round(MIN_ALPHA + ((v - 1) / 9) * (100 - MIN_ALPHA));
+const cellFill = (color, v) => `color-mix(in srgb, ${inkOf(color) || "var(--ink-soft)"} ${cellAlpha(v)}%, transparent)`;
+
 function CompactMatrix({ books, emos, cellMap }) {
   return (
     <>
       <div
         className="hmc"
-        style={{ gridTemplateColumns: `88px repeat(${emos.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `var(--hmc-title) repeat(${emos.length}, minmax(0, 1fr))` }}
       >
         <div />
         {emos.map((eid) => (
           <div
             key={eid}
             className="hmc-head"
-            style={{ background: EMOTIONS[eid]?.color }}
+            style={{ background: inkOf(EMOTIONS[eid]?.color) }}
             title={EMOTIONS[eid]?.name}
           />
         ))}
@@ -62,10 +69,7 @@ function CompactMatrix({ books, emos, cellMap }) {
                   key={eid}
                   className="hmc-cell"
                   title={v ? `${titleCase(b.title)} · ${e?.name} ${v}/10` : undefined}
-                  style={{
-                    background: v ? e?.color : "transparent",
-                    opacity: v ? 0.18 + (v / 10) * 0.82 : 0.07,
-                  }}
+                  style={{ background: v ? cellFill(e?.color, v) : "transparent" }}
                 />
               );
             })}
@@ -77,7 +81,7 @@ function CompactMatrix({ books, emos, cellMap }) {
       <div className="hmc-key">
         {emos.map((eid) => (
           <span key={eid} className="hmc-key-item">
-            <span className="hmc-key-dot" style={{ background: EMOTIONS[eid]?.color }} />
+            <span className="hmc-key-dot" style={{ background: inkOf(EMOTIONS[eid]?.color) }} />
             {EMOTIONS[eid]?.name}
           </span>
         ))}
@@ -87,7 +91,6 @@ function CompactMatrix({ books, emos, cellMap }) {
 }
 
 export function Heatmap({ data }) {
-  const narrow = useIsNarrow();
   // Above the early return: hooks cannot run conditionally.
   const [shown, setShown] = useState(HEATMAP_WINDOW);
   useEffect(() => { setShown(HEATMAP_WINDOW); }, [data]);
@@ -123,17 +126,15 @@ export function Heatmap({ data }) {
     <div className="hm-page paper">
       <div className="hm-masthead">
         <div>
-          <h1 className="hm-h1">The <em>Heatmap</em>.</h1>
+          <h1 className="page-h1 hm-h1">The <em>Patterns</em>.</h1>
           {/* Was "Every book × every emotion you assigned to it" — no longer
               true once the matrix draws a window, and the corner caption saying
               "your last 24 of 69" directly under a promise of "every book" is
               worse than either statement alone. */}
           {/* Rows and columns swap with the layout: books run down on a phone,
               across on a wide screen (see CompactMatrix). */}
-          <p className="hm-dek">
-            {narrow
-              ? "dark rows = books that ruined your week. tall columns = your type. yes you have a type. no you can't deny it."
-              : "dark columns = books that ruined your week. long rows = your type. yes you have a type. no you can't deny it."}
+          <p className="page-dek hm-dek">
+            dark rows = books that ruined your week. tall columns = your type. yes you have a type. no you can&apos;t deny it.
           </p>
         </div>
         <div className="label hm-corner">
@@ -147,63 +148,25 @@ export function Heatmap({ data }) {
       <div className="rule-dbl" style={{ marginBottom: 26 }} />
 
       <div className="hm-matrix-wrap">
-          {narrow ? <CompactMatrix books={visibleBooks} emos={emos} cellMap={cellMap} /> : (
-          <div
-            className="hm-matrix"
-            style={{ gridTemplateColumns: `160px repeat(${visibleBooks.length}, minmax(28px, 1fr))` }}
-          >
-            <div />
-            {visibleBooks.map((b) => (
-              <div key={b.entry_id} className="hm-col-head" title={titleCase(b.title)}>{titleCase(b.title)}</div>
-            ))}
-            {emos.map((eid) => {
-              const e = EMOTIONS[eid];
-              if (!e) return null;
-              return (
-                <Fragment key={eid}>
-                  <div className="hm-row-label">
-                    <span className="hm-row-dot" style={{ background: e.color }} />
-                    <span className="hm-row-name">{e.name}</span>
-                    <span className="hm-row-count">{emoTotals[eid] || 0}</span>
-                  </div>
-                  {visibleBooks.map((b) => {
-                    const v = cellMap[`${b.entry_id}-${eid}`];
-                    return (
-                      <div
-                        key={`${b.entry_id}-${eid}`}
-                        className="hm-cell"
-                        style={{
-                          background: v ? e.color : "transparent",
-                          opacity: v ? 0.18 + (v / 10) * 0.82 : 0.06,
-                          borderColor: v ? `color-mix(in srgb, ${e.color} 30%, transparent)` : "var(--rule-soft)",
-                          color: v >= 6 ? "rgba(255,255,255,0.85)" : "var(--ink-faint)",
-                        }}
-                      >
-                        {v || ""}
-                      </div>
-                    );
-                  })}
-                </Fragment>
-              );
-            })}
-          </div>
-          )}
+          {/* Books down, feelings across at every width: titles read
+              horizontally instead of rotated and cut (UI brief). */}
+          <CompactMatrix books={visibleBooks} emos={emos} cellMap={cellMap} />
 
           {remaining > 0 && (
             <div className="hm-more">
               <button className="hm-more-btn" onClick={() => setShown((n) => n + HEATMAP_WINDOW)}>
-                show {Math.min(remaining, HEATMAP_WINDOW)} older
+                Show {Math.min(remaining, HEATMAP_WINDOW)} older
               </button>
               <span className="label-sm">{visibleBooks.length} of {books.length} books</span>
             </div>
           )}
 
           <div className="hm-legend">
-            <div className="label-sm">intensity scale</div>
+            <div className="label-sm">Intensity · stronger feelings fill deeper</div>
             <div className="hm-legend-row">
-              {[2, 4, 6, 8, 10].map((n) => (
+              {[1, 4, 7, 10].map((n) => (
                 <div className="hm-legend-item" key={n}>
-                  <div className="hm-legend-swatch" style={{ opacity: 0.18 + (n / 10) * 0.82 }} />
+                  <div className="hm-legend-swatch" style={{ background: cellFill(EMOTIONS[emos[0]]?.color, n) }} />
                   <span>{n}</span>
                 </div>
               ))}
@@ -279,8 +242,8 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
             <div>
               <div className="label" style={{ marginBottom: 14 }}>fig. 03 · the patterns</div>
               {embedded
-                ? <h2 className="st-h1">Your <em>Patterns</em>.</h2>
-                : <h1 className="st-h1">Your <em>Patterns</em>.</h1>}
+                ? <h2 className="page-h1 st-h1">Your <em>Patterns</em>.</h2>
+                : <h1 className="page-h1 st-h1">Your <em>Patterns</em>.</h1>}
             </div>
             <div className="label">your shelf · in aggregate</div>
           </div>
@@ -288,7 +251,7 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
               a reader with three books doesn't take "strongest pairing" here as
               the mirror contradicting its own "needs five before it can say
               anything true" a screen above. */}
-          <p className="st-dek">
+          <p className="page-dek st-dek">
             Straight counts off your shelf — no gate, no interpretation. The mirror
             up top stays quiet until 5 books because it's trying to describe
             <em> you</em>. This is just arithmetic, and arithmetic works from book one.
@@ -318,7 +281,7 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
             const pct = (n / totalBooks) * 100;
             return (
               <div key={id} className="st-ledger-row" style={{ borderBottom: i < ranked.length - 1 ? "1px solid var(--rule-soft)" : "none" }}>
-                <span className="st-ledger-no">№{i + 1}</span>
+                <span className="st-ledger-no">{i + 1}.</span>
                 <span className="st-ledger-dot" style={{ background: e.color }} />
                 <span className="st-ledger-name">{e.name}</span>
                 <span className="st-ledger-bar">

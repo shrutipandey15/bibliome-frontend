@@ -62,7 +62,7 @@ export default function DigestPage() {
     <div className="dg-page">
       {/* The installed app has no browser back button: this is the way out. */}
       <div className="dg-bar">
-        <Link className="btn ghost dg-back" to="/">← back to shelf</Link>
+        <Link className="btn ghost dg-back" to="/">← Back to shelf</Link>
         <ThemeToggle className="rr-theme-toggle" />
       </div>
       {state === "loading" && <p className="dg-quiet dg-center">Opening this week's issue…</p>}

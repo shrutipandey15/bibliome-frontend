@@ -127,15 +127,15 @@ export default function FinishFlow({ entry, onFinish, onClose }) {
 
       <div className="ff-footer">
         <button className="btn ghost" onClick={step === 0 ? onClose : back} disabled={saving}>
-          {step === 0 ? "cancel" : "← back"}
+          {step === 0 ? "Cancel" : "← Back"}
         </button>
         {onArcStep ? (
           <button className="btn brass" onClick={next} disabled={!arc[beat.key]}>
-            continue
+            Continue
           </button>
         ) : (
           <button className="btn brass" onClick={submit} disabled={saving}>
-            {saving ? "shelving…" : "finish the book"}
+            {saving ? "Shelving…" : "Finish the book"}
           </button>
         )}
       </div>

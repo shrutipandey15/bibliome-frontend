@@ -16,9 +16,8 @@
   --bg-page: #f3ede2;
   --rule: #d8cdb8;
   --ink: #241f19;
-  --ink-faint: #8d8474;
-  --font-display: "Spectral", "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ink-faint: #6d6659; /* AA on every surface here (was #8d8474, 3.0:1) */
+  --bg-sunken: #efe8da; /* the room's own, so the push prompt here matches it */
   background: var(--bg-page);
   color: var(--ink);
   /* vh first as the floor, dvh second for engines that have it. Declared in
@@ -44,7 +43,8 @@
   --bg-page: #18120c;
   --rule: #3a2c1c;
   --ink: #f0e3cc;
-  --ink-faint: #8f7a5c;
+  --ink-faint: #9d8767; /* AA on every surface here (was #8f7a5c, 3.9:1) */
+  --bg-sunken: #100b07;
 }
 /* Older Safari has no dvh; -webkit-fill-available is the equivalent there. */
 @supports (-webkit-touch-callout: none) {
@@ -58,9 +58,8 @@
 }
 .ccp-back {
   font-family: var(--font-mono, inherit);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink-faint);
   text-decoration: none;
 }
@@ -70,7 +69,7 @@
   font-family: var(--font-display);
   font-size: 28px;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   line-height: 1.15;
 }
 
@@ -87,7 +86,7 @@
 @media (max-width: 560px) {
   .ccp { padding: 0 14px; }
   .ccp-head { padding: 14px 0 10px; }
-  .ccp-title { font-size: 21px; }
+  .ccp-title { font-size: 20px; }
 }
 
 /* 390px pass, fix brief 2: "← your study" was 15px tall. */

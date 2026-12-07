@@ -8,7 +8,7 @@
 /* LEFT — walnut panel */
 .auth-rr-left {
   background:
-    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--oxblood) 18%, transparent), transparent 70%),
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
     linear-gradient(135deg, var(--walnut-mid), var(--walnut));
   color: #f5ecd2;
   padding: max(60px, calc(40px + env(safe-area-inset-top, 0px))) 56px 60px;
@@ -20,7 +20,7 @@
 }
 .auth-rr-brand {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 500;
   color: #f5ecd2;
 }
@@ -29,9 +29,9 @@
 
 .auth-rr-h1 {
   font-family: var(--font-display);
-  font-size: 64px;
+  font-size: 56px;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   line-height: 0.98;
   color: #f5ecd2;
   margin-bottom: 24px;
@@ -40,7 +40,7 @@
 .auth-rr-dek {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 19px;
+  font-size: 20px;
   color: rgba(245, 236, 210, 0.78);
   line-height: 1.45;
   max-width: 480px;
@@ -51,8 +51,8 @@
 
 .auth-rr-foot {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   color: rgba(245, 236, 210, 0.6);   /* 0.4 was 3.0:1 on walnut (brief 2, #38/#44) */
   text-transform: uppercase;
 }
@@ -70,12 +70,12 @@
 .auth-rr-h2 {
   font-size: 40px;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   margin-bottom: 26px;
   font-family: var(--font-display);
   color: var(--ink);
 }
-.auth-rr-h2 em { color: var(--oxblood); font-style: italic; }
+.auth-rr-h2 em { color: var(--accent); font-style: italic; }
 
 .auth-rr-field { margin-bottom: 18px; }
 .auth-rr-fl { margin-bottom: 6px; }
@@ -83,23 +83,23 @@
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 16px;
   color: var(--ink);
   transition: border-color .2s;
 }
 .auth-rr-input:focus {
   border-color: var(--brass);
-  outline: 1px solid var(--brass);
+  outline: 1px solid var(--accent);
   outline-offset: 1px;
 }
 .auth-rr-input::placeholder { color: var(--ink-faint); font-style: italic; }
 
 .auth-rr-strength { margin-top: 8px; }
 .auth-rr-strength-segs { display: flex; gap: 4px; margin-bottom: 4px; }
-.auth-rr-strength-seg { flex: 1; height: 3px; border-radius: 1px; transition: background .2s; }
+.auth-rr-strength-seg { flex: 1; height: 3px; border-radius: var(--radius-control); transition: background .2s; }
 .auth-rr-strength-label { margin-bottom: 0; }
 
 .auth-rr-error {
@@ -111,7 +111,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 14px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 .auth-rr-cooldown {
   margin-bottom: 14px;
@@ -119,11 +119,11 @@
   border: 1px solid var(--rule);
   background: var(--bg-card);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 
 /* Scoped to .auth-rr so it wins the tie against global `.btn` (which loads last
@@ -140,9 +140,9 @@
   color: var(--bg-page);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 15px;
-  letter-spacing: 0.01em;
-  border-radius: 3px;
+  font-size: 16px;
+  letter-spacing: normal;
+  border-radius: var(--radius-control);
 }
 .auth-rr .auth-rr-submit:hover:not(:disabled) {
   background: color-mix(in srgb, var(--ink) 82%, var(--brass));
@@ -163,7 +163,7 @@
   cursor: pointer;
   text-decoration: none;
 }
-.auth-rr-link-italic:hover { color: var(--oxblood); }
+.auth-rr-link-italic:hover { color: var(--accent); }
 
 .auth-rr-trust {
   margin-top: 36px;
@@ -220,7 +220,7 @@
     display: block;
     padding: calc(40px + env(safe-area-inset-top, 0px)) 22px 0;
   }
-  .auth-rr-brand { font-size: 34px; color: var(--ink); }
+  .auth-rr-brand { font-size: 40px; color: var(--ink); }
   .auth-rr-brand em { color: var(--ink); }
   .auth-rr-tagline {
     display: block;
@@ -245,16 +245,16 @@
   .auth-rr-field { margin-bottom: 18px; }
   .auth-rr-fl {
     margin-bottom: 8px;
-    font-size: 11px;
-    letter-spacing: 0.16em;
+    font-size: 12px;
+    letter-spacing: var(--track-caps);
     color: var(--ink-quiet);
   }
   .auth-rr-input {
     background: var(--bg-field);
     border-color: var(--rule-soft);
-    border-radius: 3px;
+    border-radius: var(--radius-control);
     padding: 15px 16px;
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .auth-rr-submit { margin-top: 10px; padding: 16px 18px; }
@@ -266,7 +266,7 @@
     gap: 2px;
     margin-top: 18px;
   }
-  .auth-rr-links .auth-rr-link-italic { justify-content: center; color: var(--oxblood); }
+  .auth-rr-links .auth-rr-link-italic { justify-content: center; color: var(--accent); }
   .auth-rr-switch { text-align: center; color: var(--ink-quiet); }
 
   .auth-rr-trust {
@@ -278,7 +278,7 @@
   .auth-rr-trust-dot { display: none; }
   .auth-rr-trust-text {
     font-style: normal;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.5;
     color: var(--ink-faint);
   }

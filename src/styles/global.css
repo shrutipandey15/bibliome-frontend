@@ -88,9 +88,14 @@ body {
   --shelf-shadow:  rgba(20, 8, 0, 0.35);
 
   /* accents */
+  /* --accent is the one brand colour for non-destructive emphasis; --oxblood is
+     reserved for destructive actions and errors (ui brief 1.1). */
+  --accent:      #4e6450;
+  --accent-tint: rgba(78, 100, 80, .09);
   --oxblood:    #7a2a23;
   --brass:      #8a6a2e;
-  --moss:       #4a5a32;
+  --brass-ink:  #76571f;   /* brass as TEXT: --brass is 3.9:1 on the page; this is 5.2:1 */
+  --moss:       var(--accent);
   --plum:       #6b3a5d;
   --ink-blue:   #2b3a5e;
 
@@ -115,10 +120,16 @@ body {
   --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.13  0 0 0 0 0.08  0 0 0 0 0.04  0 0 0 0.12 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
   /* type */
-  --font-display: "Newsreader Variable", "Newsreader", "Cormorant Garamond Variable", Georgia, serif;
+  --font-display: "Newsreader Variable", "Newsreader", Georgia, serif;
   --font-body:    "DM Sans Variable", "DM Sans", -apple-system, Helvetica, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, monospace;
   --font-hand:    "Caveat Variable", "Caveat", cursive;
+
+  --track-tight: -0.02em;
+  --track-caps:  0.14em;
+  --radius-control: 2px;
+  --radius-card:    8px;
+  --radius-pill:    999px;
 
   --foil:      linear-gradient(135deg, #ddb877 0%, #f7e3a8 18%, #c9962f 38%, #f3dc94 60%, #a87523 82%, #e9c97a 100%);
   --foil-cool: linear-gradient(135deg, #c5cdd9 0%, #f2f0e8 22%, #8893a8 50%, #efeae0 78%, #7b8597 100%);
@@ -169,9 +180,13 @@ body {
   --walnut-grain:  #5a3818;
   --shelf-shadow:  rgba(0, 0, 0, 0.7);
 
-  --oxblood:    #c25444;
+  --accent:      #7fae92;
+  --accent-tint: rgba(127, 174, 146, .10);
+  /* Was #c25444 (4.41:1, failed AA). */
+  --oxblood:    #d26654;
   --brass:      #d2a14a;
-  --moss:       #8aa370;
+  --brass-ink:  var(--brass);
+  --moss:       var(--accent);
   --plum:       #b07ba0;
   --ink-blue:   #7a96c4;
 
@@ -193,7 +208,7 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   margin: 0;
 }
 p { margin: 0; }
@@ -202,7 +217,7 @@ button { font-family: inherit; cursor: pointer; }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: var(--radius-control); }
 
 input, textarea, button { font-family: var(--font-body); }
 input:focus, textarea:focus { outline: none; }
@@ -225,19 +240,65 @@ button, a, [role="button"] { touch-action: manipulation; }
 
 .label {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
 }
 .label-sm {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-quiet);
 }
-.hand { font-family: var(--font-hand); }
+.hand { font-family: var(--font-display); font-style: italic; }
+
+/* ---------- TOOLTIP (ui brief 3) ----------
+   `data-tip` on an icon-only control: shown on hover AND keyboard focus, which
+   a native `title` never is. Below the control, so it never covers the tabs. */
+/* The one unread mark, everywhere something is waiting (UI brief): the bell,
+   each unread notification row, the Resonance mark. `--corner` pins it to the
+   top-right of a 36px icon button. */
+.unread-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.unread-dot--corner { position: absolute; top: 4px; right: 4px; box-shadow: 0 0 0 1.5px var(--bg-page); }
+
+/* Read by screen readers, not drawn. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  padding: 4px 8px; border-radius: var(--radius-control);
+  background: var(--ink); color: var(--bg-page);
+  font: 500 12px/1.3 var(--font-body); letter-spacing: normal; text-transform: none; font-style: normal;
+  white-space: nowrap; pointer-events: none; z-index: 50;
+}
+@media (hover: none) { [data-tip]:hover::after { content: none; } }
+
+/* ---------- PAGE HEADER (ui brief 2.2) ----------
+   One title recipe for every top-level page, plus an optional one-line dek.
+   The accent appears only through the <em>. Page files keep their own class
+   beside these for spacing. */
+.page-h1 {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: var(--track-tight);
+  line-height: 1;
+  color: var(--ink);
+}
+.page-h1 em { color: var(--accent); font-style: italic; }
+.page-dek {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-quiet);
+  max-width: 56ch;
+  text-wrap: pretty;
+}
 
 .rule { height: 1px; background: var(--rule); border: 0; }
 .rule-thin { height: 1px; background: var(--rule-soft); border: 0; }
@@ -250,60 +311,81 @@ button, a, [role="button"] { touch-action: manipulation; }
 .ornament {
   font-family: var(--font-display);
   font-style: italic;
-  color: var(--brass);
-  font-size: 18px;
+  color: var(--brass-ink);
+  font-size: 20px;
   line-height: 1;
 }
 
-/* ---------- BUTTONS ---------- */
+/* ---------- BUTTONS ----------
+   One button, four variants (ui brief 2.1). Use <Button variant=…> from
+   components/Button.jsx; the old class names stay as aliases so nothing that
+   still says `btn brass` / `btn ghost` / `btn oxblood` breaks:
+     primary   = .btn, .btn.primary, .btn.brass  — flat brass fill
+     secondary = .btn.secondary, .btn.ghost      — outline
+     quiet     = .btn.quiet                      — text only
+     danger    = .btn.danger, .btn.oxblood       — destructive; add .quiet for text-only
+   Labels are sentence case, DM Sans 14px, 36px tall (44px on touch). */
 .btn {
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 13px;
-  padding: 10px 18px;
-  border-radius: 2px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--bg-page);
-  letter-spacing: 0.01em;
-  transition: all .2s;
-  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--brass);
+  background: var(--brass);
+  /* --bg-card on --brass: 4.61:1 Vellum, 8.5:1 Lamplight. */
+  color: var(--bg-card);
+  transition: background .15s, border-color .15s, color .15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer;
 }
-.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-.btn.ghost {
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--brass) 88%, var(--ink)); }
+/* The default keyboard ring for everything (UI brief: "visible focus ring in
+   --accent"). Components that draw their own focus keep theirs: their rules are
+   more specific or load later. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn.ghost, .btn.secondary {
   background: transparent;
   color: var(--ink);
-  border: 1px solid var(--rule);
+  border-color: var(--rule);
 }
-.btn.ghost:hover { border-color: var(--ink); }
-.btn.brass {
-  background: var(--foil);
-  color: #2a1a08;
-  border: 1px solid color-mix(in srgb, var(--brass) 70%, #000);
-  font-weight: 600;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.18);
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--brass) 40%, #000), var(--shadow-sm);
+.btn.ghost:hover:not(:disabled), .btn.secondary:hover:not(:disabled) { background: transparent; border-color: var(--ink); }
+.btn.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+  padding: 0 8px;
 }
-.btn.oxblood {
+.btn.quiet:hover:not(:disabled) { background: var(--bg-sunken); color: var(--ink); }
+.btn.oxblood, .btn.danger {
   background: var(--oxblood);
-  color: #fff;
-  border-color: color-mix(in srgb, var(--oxblood) 60%, #000);
+  border-color: var(--oxblood);
+  color: var(--bg-page);
 }
+.btn.oxblood:hover:not(:disabled), .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--oxblood) 85%, #000); }
+.btn.danger.quiet { background: transparent; border-color: transparent; color: var(--oxblood); }
+.btn.danger.quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--oxblood) 8%, transparent); }
 
 /* ---------- CHIPS ---------- */
 .chip {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 10px 4px 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--rule);
   background: color-mix(in srgb, var(--chip-c, var(--ink-quiet)) 8%, transparent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   /* --chip-ink: the feeling colour made readable as text in this theme
      (services/contrast.js). Falls back to the raw colour for chips that set
      only --chip-c (fix brief #18). */
   color: var(--chip-ink, var(--chip-c, var(--ink-soft)));
-  letter-spacing: 0.01em;
+  letter-spacing: normal;
   white-space: nowrap;
   transition: all .2s;
   cursor: pointer;
@@ -325,7 +407,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   .chip {
     min-height: 44px;
     padding: 8px 14px 8px 10px;
-    font-size: 13px;
+    font-size: 14px;
     gap: 7px;
   }
   /* The same 44px floor for the shared button, which several screens were
@@ -339,6 +421,8 @@ button, a, [role="button"] { touch-action: manipulation; }
   color: var(--bg-page);
   border-color: var(--chip-ink, var(--chip-c, var(--ink)));
 }
+/* Selected = filled + a check (ui brief 2.5) — colour alone is not a state. */
+.chip.active::before { content: "✓"; font-size: 12px; line-height: 1; }
 .chip .swatch {
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--chip-ink, var(--chip-c, var(--ink-quiet)));
@@ -349,7 +433,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 .card {
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 18px;
   position: relative;
 }
@@ -367,15 +451,15 @@ button, a, [role="button"] { touch-action: manipulation; }
 
 .big-num {
   font-family: var(--font-display);
-  font-size: 64px;
+  font-size: 56px;
   font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--track-tight);
   color: var(--ink);
   font-feature-settings: "lnum";
 }
 .big-num .frac {
-  font-size: 26px;
+  font-size: 28px;
   vertical-align: super;
   color: var(--ink-quiet);
   margin-left: 4px;
@@ -465,7 +549,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   z-index: 4;
 }
 .book-spine:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   z-index: 5;
 }
@@ -532,69 +616,9 @@ button, a, [role="button"] { touch-action: manipulation; }
     -1px 0 0 rgba(0,0,0,.3),
     var(--shadow-lg);
 }
-.book-cover .cover-img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-}
-.book-cover .cover-fallback {
-  position: absolute; inset: 0;
-  background: linear-gradient(155deg,
-    color-mix(in srgb, var(--cv-color, var(--oxblood)) 90%, #000) 0%,
-    color-mix(in srgb, var(--cv-color, var(--oxblood)) 60%, #000) 100%);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px 14px;
-  color: #f5ecd2;
-}
-.book-cover .cover-fallback::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(245, 236, 210, 0.18);
-}
-.book-cover .cf-title {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.005em;
-  position: relative;
-  z-index: 1;
-}
-.book-cover .cf-author {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  opacity: 0.7;
-  position: relative;
-  z-index: 1;
-}
-.book-cover .cf-glyph {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: var(--font-display);
-  font-size: 56px;
-  font-weight: 300;
-  opacity: 0.12;
-  font-style: italic;
-}
+/* The face is the shared <Cover>, stretched to the 3D book's box. */
+.book-cover .book-cover-face { position: absolute; inset: 0; aspect-ratio: auto; border-radius: inherit; }
 
-.book-cover .emo-tabs {
-  position: absolute;
-  top: -2px; right: 14px;
-  display: flex;
-  gap: 3px;
-  z-index: 3;
-}
-.book-cover .emo-tab {
-  width: 6px;
-  border-radius: 0 0 2px 2px;
-  box-shadow: 0 1px 2px rgba(0,0,0,.3);
-}
 
 .book-cover .int-strip {
   position: absolute;
@@ -627,8 +651,8 @@ button, a, [role="button"] { touch-action: manipulation; }
 }
 .book-caption .bc-author {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
   margin-top: 3px;
@@ -646,9 +670,9 @@ button, a, [role="button"] { touch-action: manipulation; }
 .book-caption .bc-int {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-faint);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
 }
 
 /* ============================================================
@@ -820,7 +844,7 @@ button, a, [role="button"] { touch-action: manipulation; }
      sheet of text. Give it real paper, an edge and a shadow. */
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: var(--radius-control);
   box-shadow: 0 30px 80px -20px rgba(20, 8, 0, 0.7);
   animation: bd-page-turn .55s cubic-bezier(.16,1,.3,1) both;
   transform-origin: left center;
@@ -858,7 +882,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   padding: 0;
   margin-top: 8px;
   border: 1px solid var(--border-light);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   background: var(--bg-sunken);
   overflow: hidden;
   cursor: zoom-in;
@@ -868,7 +892,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   transition: box-shadow .18s ease, transform .18s ease;
 }
 .chat-image-wrap:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
-.chat-image-wrap:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.chat-image-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chat-image {
   display: block;
   width: 100%;
@@ -883,8 +907,8 @@ button, a, [role="button"] { touch-action: manipulation; }
   left: 0; right: 0; bottom: 0;
   padding: 16px 10px 6px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   line-height: 1.4;
   color: rgba(255,255,255,0.92);
@@ -902,7 +926,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   max-width: 100%;
   height: 150px;
   margin-top: 8px;
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   background:
     linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--bg-card) 70%, transparent) 50%, transparent 80%)
       var(--bg-sunken);
@@ -915,7 +939,7 @@ button, a, [role="button"] { touch-action: manipulation; }
 }
 .chat-image-failed {
   margin-top: 8px;
-  font-size: 0.82rem;
+  font-size: 14px;
   color: var(--ink-faint);
 }
 
@@ -927,14 +951,14 @@ button, a, [role="button"] { touch-action: manipulation; }
   max-width: min(94vw, 900px);
   padding: 10px;
   background: var(--bg-card);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
 }
 .chat-lightbox-img {
   display: block;
   max-width: 100%;
   max-height: 76vh;
   margin: 0 auto;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   object-fit: contain;
 }
 .chat-lightbox-bar {
@@ -949,12 +973,11 @@ button, a, [role="button"] { touch-action: manipulation; }
   gap: 6px;
   padding: 7px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink-quiet);
   cursor: pointer;
 }
@@ -971,13 +994,13 @@ button, a, [role="button"] { touch-action: manipulation; }
   margin: 8px 0;
   padding: 6px 8px 6px 6px;
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--bg-sunken) 60%, transparent);
 }
 .pending-image-thumb {
   flex: 0 0 auto;
   width: 44px; height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--bg-sunken);
 }
@@ -990,7 +1013,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   flex: 1 1 auto;
 }
 .pending-image-name {
-  font-size: 0.82rem;
+  font-size: 14px;
   color: var(--ink-soft);
   white-space: nowrap;
   overflow: hidden;
@@ -998,8 +1021,8 @@ button, a, [role="button"] { touch-action: manipulation; }
 }
 .pending-image-size {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
@@ -1026,14 +1049,14 @@ button, a, [role="button"] { touch-action: manipulation; }
 .theme-toggle {
   width: 36px; height: 36px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-card);
   color: var(--ink-soft);
   cursor: pointer;
   font-size: 16px; line-height: 1;
 }
 .theme-toggle:hover { border-color: var(--ink-quiet); color: var(--ink); }
-.theme-toggle:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* After the base rule, which would otherwise win on source order: 36px was
    under the 44px touch minimum (390px pass, fix brief 2). */
 @media (pointer: coarse) {

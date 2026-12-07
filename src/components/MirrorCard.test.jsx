@@ -21,12 +21,19 @@ describe("MirrorCard [F2.5 / B2.6]", () => {
     expect(container.querySelector(".mirror")).toBeNull();
   });
 
-  it("surfaces the insight sentence and the resurfaced memory when present", async () => {
+  it("is one line: the insight wins over the memory (ui brief 4)", async () => {
     getInsight.mockResolvedValue({ sentence: "You reach for grief when the weather turns.", week_key: "x" });
     getWeeklyMemory.mockResolvedValue({ memory: "Three months ago, Piranesi wrecked you.", week_key: "x" });
     render(<MirrorCard />);
     await waitFor(() => expect(screen.getByText(/weather turns/i)).toBeInTheDocument());
-    expect(screen.getByText(/Three months ago/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Three months ago/i)).toBeNull();
+  });
+
+  it("falls back to the memory when there is no insight", async () => {
+    getInsight.mockResolvedValue({ sentence: null, week_key: "x" });
+    getWeeklyMemory.mockResolvedValue({ memory: "Three months ago, Piranesi wrecked you.", week_key: "x" });
+    render(<MirrorCard />);
+    await waitFor(() => expect(screen.getByText(/Three months ago/i)).toBeInTheDocument());
   });
 
   it("shows just the insight if only that is available", async () => {

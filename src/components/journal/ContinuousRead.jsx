@@ -175,7 +175,7 @@ export default function ContinuousRead({ onTagDay }) {
                     })
                   ) : (
                     <button type="button" className="jr-link" onClick={() => onTagDay?.(page)}>
-                      name this day
+                      Name this day
                     </button>
                   )}
                   <span className="jr-day-words">{countWords(page.text)} words</span>

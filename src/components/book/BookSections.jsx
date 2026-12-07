@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { inkOf, chipStyle } from "../../services/contrast";
-import { isPlaceholderCover } from "../BookCard";
+import Cover from "../Cover";
 import { DNF_OPTIONS } from "../EntryModal";
 import {
   dateLine, dayLabel, diffAmount, landBadge, lineSizePx, notesParagraphs, readLabel,
@@ -19,31 +19,12 @@ export const LandPill = ({ read }) => {
   return badge ? <span className={`bk-pill ${badge.filled ? "bk-pill--filled" : ""}`}>{badge.text}</span> : null;
 };
 
-function Cover({ entry, topColor }) {
-  const [failed, setFailed] = useState(!entry.cover_url);
-  if (!failed) {
-    return (
-      <img className="bk-cover" src={entry.cover_url} alt="" width="112" height="168"
-        onLoad={(e) => { if (isPlaceholderCover(e.target)) setFailed(true); }}
-        onError={() => setFailed(true)} />
-    );
-  }
-  // The same typographic cover the shelf draws: the book's strongest feeling as
-  // the cloth, author and title set on it.
-  return (
-    <div className="bk-cover bk-cover--type" style={{ background: topColor || "var(--oxblood)" }} aria-hidden="true">
-      {entry.author && <span className="bk-cover-author">{entry.author}</span>}
-      <span className="bk-cover-title">{entry.title}</span>
-    </div>
-  );
-}
-
 export function BookHeader({ view, read }) {
   const { entry } = view;
   const reread = view.read_count > 1;
   return (
     <header className="bk-header">
-      <Cover entry={entry} topColor={read.feelings[0]?.color} />
+      <Cover className="bk-cover" url={entry.cover_url} title={entry.title} author={entry.author} color={read.feelings[0]?.color} />
       <div className="bk-headtext">
         <h1 className="bk-title" style={{ fontSize: `${titleSizePx(entry.title)}px` }}>{entry.title}</h1>
         {entry.author && <div className="bk-author">{entry.author}</div>}
@@ -238,15 +219,15 @@ export function EchoList({ echoes, reread, onWrite }) {
   );
 }
 
-export function Firsts({ firsts }) {
+export function Firsts({ firsts, selectedRead }) {
   if (!firsts.length) return null;
   return (
     <section className="bk-section" aria-labelledby="bk-firsts-h">
       <Label id="bk-firsts-h">Firsts this book gave you</Label>
       {firsts.map((f) => (
-        <div className="bk-first" key={f.slug}>
+        <div className="bk-first" key={`${f.slug}-${f.read_number}`}>
           <span className="bk-star" aria-hidden="true">✦</span>
-          <div>Your first &ldquo;{f.phrase}&rdquo;</div>
+          <div>Your first &ldquo;{f.phrase}&rdquo;{selectedRead && f.read_number !== selectedRead && <span className="bk-first-read"> · on Read {f.read_number}</span>}</div>
         </div>
       ))}
     </section>
@@ -257,8 +238,8 @@ export function Firsts({ firsts }) {
 export function BookActions({ main, editLabel, onEdit, editRef }) {
   return (
     <div className="bk-actions">
-      {main && <button type="button" className="bk-btn bk-btn--filled" onClick={main.onClick} disabled={main.busy}>{main.label}</button>}
-      <button type="button" className="bk-btn" onClick={onEdit} ref={editRef}>{editLabel}</button>
+      {main && <button type="button" className="btn primary" onClick={main.onClick} disabled={main.busy}>{main.label}</button>}
+      <button type="button" className="btn secondary" onClick={onEdit} ref={editRef}>{editLabel}</button>
     </div>
   );
 }

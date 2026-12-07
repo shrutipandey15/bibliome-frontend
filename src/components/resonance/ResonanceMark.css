@@ -1,14 +1,15 @@
 /* The ambient mark. Sized and spaced like the other header glyph buttons so it
    reads as part of the furniture rather than an alert dropped on top of it. */
 .res-mark {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
+  border: none;
+  border-radius: var(--radius-control);
   background: transparent;
   cursor: pointer;
   /* One fade-in, then still. No pulse: a thing that keeps moving in the corner
@@ -16,17 +17,14 @@
   animation: res-mark-in 1.4s ease both;
   transition: border-color .25s, background .25s;
 }
-.res-mark:hover {
-  border-color: var(--brass);
-  background: color-mix(in srgb, var(--brass) 10%, transparent);
-}
+.res-mark:hover { background: var(--bg-sunken); }
 .res-mark:focus-visible {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 /* Something is waiting: brass, at full weight. */
 .res-mark.is-new { color: #c49a6c; }
-[data-theme="light"] .res-mark.is-new { color: var(--brass); }
+[data-theme="light"] .res-mark.is-new { color: var(--brass-ink); }
 /* Nothing new — just the way back into a conversation already underway. Same
    mark, dimmed to the weight of the other header glyphs. */
 .res-mark.is-live { color: var(--ink-faint); border-color: transparent; }

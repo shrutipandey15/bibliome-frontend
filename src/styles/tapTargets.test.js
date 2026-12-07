@@ -30,7 +30,6 @@ const TARGETS = [
   ["pages/AdminPage.css", ".admin-action-btn"],
   ["pages/CollectionChatPage.css", ".ccp-back"],
   ["components/PushPrompt.css", ".push-prompt-no"],
-  ["components/profile/CollectionChat.css", ".cc-plain"],
   ["components/profile/CollectionChat.css", ".cc-tool-toggle", "overlay"],
   ["components/PasswordField.css", ".pwf-toggle"],
   ["pages/ResetPassword.css", ".rp-input"],

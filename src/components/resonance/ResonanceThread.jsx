@@ -5,11 +5,9 @@ import {
 import useRealtimeEvent from "../../hooks/useRealtimeEvent";
 import useRealtimeStatus from "../../hooks/useRealtimeStatus";
 import useScopePresence from "../../hooks/useScopePresence";
-import { REACTION_KINDS } from "../../lib/reactions";
-import { avatarColor } from "../../lib/avatar";
 import Modal from "../Modal";
-import ChatImage from "../ChatImage";
 import PendingImage from "../PendingImage";
+import ChatMessage, { OverflowMenu, withDays } from "../chat/ChatMessage";
 
 /**
  * The conversation, once both readers have said yes.
@@ -54,13 +52,6 @@ function scrollToEnd(el, opts) {
   el?.scrollIntoView?.(opts);
 }
 
-function letterDate(iso) {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric" });
-  } catch {
-    return "";
-  }
-}
 
 
 export default function ResonanceThread({ threadId, bookTitle, handle, onClose, onEnded }) {
@@ -70,7 +61,7 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
   const [sending, setSending] = useState(false);
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
-  const [safety, setSafety] = useState(false);
+  const [safety, setSafety] = useState(null); // "block" | "report"
   const [stale, setStale] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
   const [justSent, setJustSent] = useState(false);
@@ -244,7 +235,7 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
       // A brief acknowledgment, not a feature — a small seal-stamp flourish on
       // "send the letter", not gamification.
       setJustSent(true);
-      setTimeout(() => setJustSent(false), 600);
+      setTimeout(() => setJustSent(false), 2500);
       // Your own letter should be the thing you're looking at after you send it.
       requestAnimationFrame(() => scrollToEnd(endRef.current, { behavior: "smooth", block: "end" }));
     } catch (err) {
@@ -285,7 +276,7 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
       {/* Who and what this is, held permanently in the left column, so no letter
           has to carry it and the transcript can be nothing but the letters. */}
       <aside className="rt-aside">
-        <button className="rt-back" onClick={onClose}>← resonance</button>
+        <button className="rt-back" onClick={onClose}>← Resonance</button>
 
         {bookTitle && (
           <div className="rt-plate">
@@ -308,13 +299,20 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
           one letter each turn<br />
           no receipts, ever
         </div>
-
-        <button className="rt-quiet" onClick={() => setSafety(true)}>
-          close the letters
-        </button>
       </aside>
 
       <div className="rt-main">
+        {/* Report and block live in the thread's own menu; the back button is
+            the only way out (UI brief). */}
+        <div className="rt-thread-menu">
+          <OverflowMenu
+            label="Thread options"
+            items={[
+              { label: "Report…", onSelect: () => setSafety("report") },
+              { label: "Block and end…", onSelect: () => setSafety("block"), danger: true },
+            ]}
+          />
+        </div>
         {/* Read state is still private: you can see when they're here and when
             they're writing, but never whether a letter has been opened. */}
         <p className="rt-pace">
@@ -346,81 +344,24 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
               {/* The first two messages are the notes you each wrote before you
                   knew who the other was — the server seeds the thread with them,
                   so the conversation starts where you left off. */}
-              {visibleMessages.map((m) => (
-                <article key={m.id} className={`rt-msg ${m.is_mine ? "mine" : "theirs"}`}>
-                  {/* Signature at the top, like a letter. Nothing is right-aligned:
-                      a letter you have to read at the wrong margin is a bubble. */}
-                  <div className="rt-msg-head">
-                    <span
-                      className="rt-avatar"
-                      style={{ "--avatar-c": m.is_mine ? "var(--ink)" : avatarColor(m.handle || "reader") }}
-                      aria-hidden="true"
-                    >
-                      {m.is_mine ? "Y" : (m.handle?.[0] || "?").toUpperCase()}
-                    </span>
-                    <span className="rt-msg-who">{m.is_mine ? "you wrote" : `@${m.handle} wrote`}</span>
-                    <span className="rt-msg-date">{letterDate(m.created_at)}</span>
-                  </div>
-                  {m.reply_to && (
-                    <div className="rt-quote">
-                      <span className="rt-quote-who">
-                        {m.reply_to.handle ? `@${m.reply_to.handle} wrote` : "earlier"}
-                      </span>
-                      <p className="rt-quote-body">{m.reply_to.body}</p>
-                    </div>
-                  )}
-                  <div className={`rt-msg-body ${Object.keys(m.reaction_counts || {}).map((k) => `rt-msg-body--${k}`).join(" ")}`}>
-                    {m.body}
-                  </div>
-                  {m.attachment_url && <ChatImage url={m.attachment_url} alt="Attached photo" />}
-                  <div className="rt-msg-actions">
-                    {/* Collapsed to "tap to react" on a phone — a checkbox hack, no JS
-                        state needed. Reactions already in use stay visible either way;
-                        the checkbox only reveals the rest of the palette. */}
-                    <input type="checkbox" id={`rt-react-open-${m.id}`} className="rt-react-toggle" />
-                    <div className="rt-react-row">
-                      {REACTION_KINDS.map((r) => {
-                        const count = m.reaction_counts?.[r.kind] || 0;
-                        const on = (m.my_reactions || []).includes(r.kind);
-                        return (
-                          <button
-                            key={r.kind}
-                            type="button"
-                            aria-pressed={on}
-                            className={`rt-react ${on ? "on" : ""} ${count > 0 ? "has-count" : ""}`}
-                            onClick={() => toggleReaction(m, r.kind)}
-                            aria-label={`${r.label}${count ? ` (${count})` : ""}`}
-                            title={r.label}
-                          >
-                            <span className="rt-react-mark" aria-hidden="true">{r.mark}</span>
-                            {count > 0 && <span className="rt-react-count">{count}</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <label htmlFor={`rt-react-open-${m.id}`} className="rt-react-summary more">tap to react</label>
-                    <label htmlFor={`rt-react-open-${m.id}`} className="rt-react-summary less">done</label>
-                    <button
-                      type="button"
-                      className="rt-reply-btn"
-                      onClick={() => {
-                        setReplyTo({ id: m.id, handle: m.is_mine ? "yourself" : m.handle, body: m.body });
-                        // The compose box is below the fold on a long thread — without
-                        // this, "reply" silently attached a quote to a text field the
-                        // reader couldn't see, and looked like it had done nothing.
-                        requestAnimationFrame(() => {
-                          scrollToEnd(composeRef.current, { behavior: "smooth", block: "center" });
-                          composeRef.current?.focus();
-                        });
-                      }}
-                    >
-                      reply
-                    </button>
-                  </div>
-                </article>
-              ))}
-              {/* Scroll target for "open at the newest letter". */}
-              <div ref={endRef} />
+              {withDays(visibleMessages, (m) => (
+                <ChatMessage
+                  as="article"
+                  variant="letter"
+                  m={m}
+                  onReact={(kind) => toggleReaction(m, kind)}
+                  onReply={() => {
+                    setReplyTo({ id: m.id, handle: m.is_mine ? "yourself" : m.handle, body: m.body });
+                    // The compose box is below the fold on a long thread — without
+                    // this, "reply" silently attached a quote to a text field the
+                    // reader couldn't see, and looked like it had done nothing.
+                    requestAnimationFrame(() => {
+                      scrollToEnd(composeRef.current, { behavior: "smooth", block: "center" });
+                      composeRef.current?.focus();
+                    });
+                  }}
+                />
+              ), { as: "div" })}
             </>
           )}
         </div>
@@ -454,7 +395,7 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
             value={body}
             onChange={(e) => { setBody(e.target.value); notifyTyping(); }}
             placeholder="Take the time you'd take with paper."
-            rows={5}
+            rows={3}
             maxLength={MAX_MESSAGE}
             aria-label="Your message"
           />
@@ -464,7 +405,7 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
           {imageError && <div className="rt-error" role="alert">{imageError}</div>}
           <div className="rt-compose-foot">
             <span className="rt-compose-note" aria-live="polite">
-              {partnerTyping ? `@${handle} is writing…` : "sent once · no edits after"}
+              {justSent ? "Sent. No edits after." : partnerTyping ? `@${handle} is writing…` : "sent once · no edits after"}
             </span>
             <input
               ref={fileInputRef}
@@ -486,28 +427,33 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
               onClick={send}
               disabled={(!body.trim() && !pendingImage) || sending}
             >
-              {sending ? "sending…" : "send the letter"}
+              {sending ? "Sending…" : "Send the letter"}
             </button>
           </div>
         </div>
+        {/* Scroll target for "open at the newest letter": below the pinned
+            composer, so landing here shows the newest letter above it, not under it. */}
+        <div ref={endRef} />
       </div>
     </div>
 
     {safety && (
       <Modal
-        onClose={() => setSafety(false)}
-        title="End this conversation?"
+        onClose={() => setSafety(null)}
+        title={safety === "block" ? "Block and end this conversation?" : "Report this conversation?"}
         className="rt-safety-modal"
         backdropClassName="rr-modal-backdrop"
       >
         <p className="rt-safety-line">
-          Ending this is silent — they aren't told, the conversation just stops.
+          {safety === "block"
+            ? "This ends the letters for good and blocks them everywhere. It's silent — they aren't told, the conversation just stops."
+            : "A moderator will look. Reporting also ends the letters and blocks them — silently; they aren't told."}
         </p>
-        <button className="btn oxblood" onClick={() => endIt(() => blockThread(threadId))}>
-          stop this conversation
-        </button>
-        <div className="rt-safety-report">
-          <div className="rt-safety-report-label">or report a reason first</div>
+        {safety === "block" ? (
+          <button className="btn danger" onClick={() => endIt(() => blockThread(threadId))}>
+            Block and end
+          </button>
+        ) : (
           <div className="rt-safety-actions">
             {REPORT_CATEGORIES.map((c) => (
               <button
@@ -519,7 +465,7 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
               </button>
             ))}
           </div>
-        </div>
+        )}
       </Modal>
     )}
     </>

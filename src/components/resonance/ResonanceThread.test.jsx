@@ -46,6 +46,8 @@ describe("ResonanceThread — reply and reactions", () => {
     await mount();
     await screen.findByText("the ending wrecked me");
 
+    // The palette is hidden until asked for (UI brief): React, then the kind.
+    await userEvent.click(screen.getByRole("button", { name: "React" }));
     await userEvent.click(screen.getByRole("button", { name: /^noted/i }));
     expect(reactToThreadMessage).toHaveBeenCalledWith("t1", "m1", "noted", true);
     expect(await screen.findByText("2")).toBeInTheDocument();
@@ -61,11 +63,14 @@ describe("ResonanceThread — reply and reactions", () => {
     await mount();
     await screen.findByText("the ending wrecked me");
 
+    // Given reactions show, named and counted, without opening anything.
+    expect(screen.getByRole("button", { name: "resonated (1)" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "React" }));
     await userEvent.click(screen.getByRole("button", { name: /underlined this/i }));
     expect(reactToThreadMessage).toHaveBeenNthCalledWith(1, "t1", "m1", "resonated", false);
     expect(reactToThreadMessage).toHaveBeenNthCalledWith(2, "t1", "m1", "underlined", true);
-    expect(screen.getByText("the ending wrecked me")).toHaveClass("rt-msg-body--underlined");
-    expect(screen.getByText("the ending wrecked me")).not.toHaveClass("rt-msg-body--resonated");
+    expect(screen.getByText("the ending wrecked me")).toHaveClass("chat-msg-body--underlined");
+    expect(screen.getByText("the ending wrecked me")).not.toHaveClass("chat-msg-body--resonated");
   });
 
   it("rolls back a reaction if the server refuses it", async () => {
@@ -73,9 +78,10 @@ describe("ResonanceThread — reply and reactions", () => {
     await mount();
     await screen.findByText("the ending wrecked me");
 
-    const button = screen.getByRole("button", { name: /^resonated/i });
-    await userEvent.click(button);
-    await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "false"));
+    await userEvent.click(screen.getByRole("button", { name: "React" }));
+    await userEvent.click(screen.getByRole("button", { name: /^resonated/i }));
+    // Rolled back: no "resonated" shown as given.
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^resonated \(/ })).toBeNull());
   });
 
   it("lets you reply, shows the quote strip, and clears it on send", async () => {
@@ -94,7 +100,7 @@ describe("ResonanceThread — reply and reactions", () => {
 
     await waitFor(() => expect(sendThreadMessage).toHaveBeenCalledWith("t1", "same, honestly", "m1"));
     expect(screen.queryByText(/replying to @abc/i)).not.toBeInTheDocument();
-    expect(await screen.findByText("the ending wrecked me", { selector: ".rt-quote-body" })).toBeInTheDocument();
+    expect(await screen.findByText("the ending wrecked me", { selector: ".chat-quote-body" })).toBeInTheDocument();
   });
 
   it("filters the visible letters by a search query", async () => {

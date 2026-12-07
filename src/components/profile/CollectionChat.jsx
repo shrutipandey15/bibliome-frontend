@@ -16,13 +16,14 @@ import CrisisInterstitial from "../echo/CrisisInterstitial";
 import useRealtimeEvent from "../../hooks/useRealtimeEvent";
 import useRealtimeStatus from "../../hooks/useRealtimeStatus";
 import useScopePresence from "../../hooks/useScopePresence";
-import { REACTION_KINDS } from "../../lib/reactions";
-import { avatarColor } from "../../lib/avatar";
 import { splitMentions, activeMentionQuery, insertMention } from "../../lib/mentions";
 import Modal from "../Modal";
-import ChatImage from "../ChatImage";
 import PendingImage from "../PendingImage";
+import ChatMessage, { OverflowMenu, withDays } from "../chat/ChatMessage";
 import "./CollectionChat.css";
+
+// A select can't ellipsise its options: cut long titles by hand.
+const shortTitle = (t, max = 40) => (t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t);
 
 function typingLabel(handles) {
   const names = [...handles];
@@ -379,6 +380,7 @@ export default function CollectionChat({ collectionId, collection }) {
   };
 
   const remove = async (mid) => {
+    if (!window.confirm("Delete this message? It can't be undone.")) return;
     try {
       await deleteCollectionMessage(id, mid);
       messagesRef.current = messagesRef.current.filter((m) => m.id !== mid);
@@ -394,22 +396,29 @@ export default function CollectionChat({ collectionId, collection }) {
   return (
     <>
     <div className="cc-room">
-      {books.length > 0 && (
-        <div className="cc-filter">
-          <label className="cc-filter-label" htmlFor="cc-filter">Showing</label>
-          <select
-            id="cc-filter"
-            className="cc-select"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="">everything</option>
-            {books.map((b) => (
-              <option key={b.book_id} value={b.book_id}>only “{b.title}”</option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="cc-room-head">
+        {books.length > 0 && (
+          <div className="cc-filter">
+            <label className="label-sm" htmlFor="cc-filter">Showing</label>
+            <select
+              id="cc-filter"
+              className="cc-select"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">Everything</option>
+              {books.map((b) => (
+                <option key={b.book_id} value={b.book_id} title={b.title}>Only “{shortTitle(b.title)}”</option>
+              ))}
+            </select>
+          </div>
+        )}
+        {/* The room's own menu (UI brief): reporting lives here, not at the foot. */}
+        <OverflowMenu
+          label="Room options"
+          items={[{ label: "Report this conversation…", onSelect: () => setReporting(true) }]}
+        />
+      </div>
 
       {present.size > 0 && (
         <p className="cc-here-strip">
@@ -438,7 +447,7 @@ export default function CollectionChat({ collectionId, collection }) {
             <p className="cc-pinned-body">{pinned.body}</p>
           </div>
           <button type="button" className="cc-pinned-clear" onClick={() => togglePin(pinned.id)}>
-            unpin
+            Unpin
           </button>
         </div>
       )}
@@ -460,119 +469,46 @@ export default function CollectionChat({ collectionId, collection }) {
           }
           return (
           <ul className="cc-list-msgs">
-            {visible.map((m, i) => {
+            {withDays(visible, (m, i, newDay) => {
               const prev = visible[i - 1];
               // A book label always starts a fresh block — it is a change of
               // subject, and hiding it under a grouped run would lose it. A
               // search result never groups: adjacent matches weren't
-              // necessarily adjacent in the real conversation.
+              // necessarily adjacent in the real conversation. Nor does a new day.
               const grouped =
                 !q &&
+                !newDay &&
                 prev &&
                 prev.handle === m.handle &&
                 prev.is_mine === m.is_mine &&
                 new Date(m.created_at) - new Date(prev.created_at) < GROUP_WINDOW_MS &&
                 !m.book_title;
+              const isPinned = pinned?.id === m.id;
               return (
-                <li
-                  key={m.id}
-                  className={`cc-msg ${m.is_mine ? "is-mine" : ""} ${grouped ? "is-grouped" : ""}`}
-                >
-                  {!grouped && (
-                    <div className="cc-msg-meta">
-                      <span
-                        className="cc-avatar"
-                        style={{ "--avatar-c": m.is_mine ? "var(--ink)" : avatarColor(m.handle || "reader") }}
-                        aria-hidden="true"
-                      >
-                        {m.is_mine ? "Y" : (m.handle?.[0] || "?").toUpperCase()}
-                      </span>
-                      <span className="cc-msg-who">
-                        {m.is_mine ? "you" : `@${m.handle || "a reader"}`}
-                        {!m.is_mine && m.handle && present.has(m.handle) && (
-                          <span className="cc-here-dot" title="here now" aria-label="here now" />
-                        )}
-                      </span>
-                      <time
-                        className="cc-msg-when"
-                        dateTime={m.created_at}
-                        title={new Date(m.created_at).toLocaleString()}
-                      >
-                        {ago(m.created_at)}
-                      </time>
-                    </div>
+                <ChatMessage
+                  variant="room"
+                  m={m}
+                  grouped={grouped}
+                  extraMeta={!m.is_mine && m.handle && present.has(m.handle) && (
+                    <span className="cc-here-dot" title="here now" aria-label="here now" />
                   )}
-                  {m.book_title && <span className="cc-msg-book">on “{m.book_title}”</span>}
-                  {m.reply_to && (
-                    <div className="cc-quote">
-                      <span className="cc-quote-who">
-                        {m.reply_to.handle ? `@${m.reply_to.handle}` : "a reader"}
-                      </span>
-                      <p className="cc-quote-body">{m.reply_to.body}</p>
-                    </div>
-                  )}
-                  <div className="cc-msg-line">
-                    <p className={`cc-msg-body ${Object.keys(m.reaction_counts || {}).map((k) => `cc-msg-body--${k}`).join(" ")}`}>
+                  body={(
+                    <>
+                      {m.book_title && <span className="cc-msg-book">on “{m.book_title}”</span>}
                       {splitMentions(m.body, memberHandles).map((part, pi) =>
                         part.mention
                           ? <span key={pi} className="cc-mention">{part.text}</span>
                           : <span key={pi}>{part.text}</span>
                       )}
-                    </p>
-                    {m.is_mine && (
-                      <button
-                        className="cc-msg-del"
-                        onClick={() => remove(m.id)}
-                        aria-label="Delete your message"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-                  {m.attachment_url && (
-                    <div className="cc-msg-image">
-                      <ChatImage url={m.attachment_url} alt="Attached photo" />
-                    </div>
+                    </>
                   )}
-                  <div className="cc-msg-actions">
-                    <input type="checkbox" id={`cc-react-open-${m.id}`} className="cc-react-toggle" />
-                    <div className="cc-react-row">
-                      {REACTION_KINDS.map((r) => {
-                        const count = m.reaction_counts?.[r.kind] || 0;
-                        const on = (m.my_reactions || []).includes(r.kind);
-                        return (
-                          <button
-                            key={r.kind}
-                            type="button"
-                            aria-pressed={on}
-                            className={`cc-react ${on ? "on" : ""} ${count > 0 ? "has-count" : ""}`}
-                            onClick={() => toggleReaction(m, r.kind)}
-                            aria-label={`${r.label}${count ? ` (${count})` : ""}`}
-                          >
-                            <span className="cc-react-mark" aria-hidden="true">{r.mark}</span>
-                            {count > 0 && <span className="cc-react-count">{count}</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <label htmlFor={`cc-react-open-${m.id}`} className="cc-react-summary more">tap to react</label>
-                    <label htmlFor={`cc-react-open-${m.id}`} className="cc-react-summary less">done</label>
-                    <button
-                      type="button"
-                      className="cc-reply-btn"
-                      onClick={() => setReplyTo({ id: m.id, handle: m.is_mine ? "yourself" : m.handle, body: m.body })}
-                    >
-                      reply
-                    </button>
-                    <button
-                      type="button"
-                      className={`cc-pin-btn ${pinned?.id === m.id ? "on" : ""}`}
-                      onClick={() => togglePin(m.id)}
-                    >
-                      {pinned?.id === m.id ? "unpin" : "pin"}
-                    </button>
-                  </div>
-                </li>
+                  onReact={(kind) => toggleReaction(m, kind)}
+                  onReply={() => setReplyTo({ id: m.id, handle: m.is_mine ? "yourself" : m.handle, body: m.body })}
+                  menu={[
+                    { label: isPinned ? "Unpin" : "Pin", onSelect: () => togglePin(m.id) },
+                    ...(m.is_mine ? [{ label: "Delete…", danger: true, onSelect: () => remove(m.id) }] : []),
+                  ]}
+                />
               );
             })}
             <div ref={bottomRef} />
@@ -704,23 +640,21 @@ export default function CollectionChat({ collectionId, collection }) {
           </div>
           <span className="cc-hint">Enter to send</span>
           <button className={`btn brass cc-send ${justSent ? "is-sent" : ""}`} disabled={sending || (!draft.trim() && !pendingImage)}>
-            {sending ? "…" : "send"}
+            {sending ? "…" : "Send"}
           </button>
         </div>
       </form>
 
       {refusal && <p className="cc-refusal" role="alert">{refusal}</p>}
 
-      <div className="cc-room-foot">
-        {reported ? (
+      {reported && (
+        <div className="cc-room-foot">
           <span className="cc-quiet">
             Reported. A moderator will look. Nothing here changes for anyone else —
             block someone if you don’t want to see them.
           </span>
-        ) : (
-          <button className="cc-plain" onClick={() => setReporting(true)}>report this conversation</button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
 
     {reporting && (
@@ -774,16 +708,3 @@ function Empty({ sparks, onUse }) {
   );
 }
 
-/** Relative time. The exact stamp lives in the title attribute — in a live room
- *  "2m" is the useful fact; the date only matters when scrolling history. */
-function ago(iso) {
-  const secs = Math.max(0, (Date.now() - new Date(iso)) / 1000);
-  if (secs < 45) return "just now";
-  const mins = secs / 60;
-  if (mins < 60) return `${Math.round(mins)}m`;
-  const hrs = mins / 60;
-  if (hrs < 24) return `${Math.round(hrs)}h`;
-  const days = hrs / 24;
-  if (days < 7) return `${Math.round(days)}d`;
-  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}

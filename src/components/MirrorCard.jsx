@@ -29,18 +29,12 @@ export default function MirrorCard() {
   // Honest empty: if there's genuinely nothing to surface, render nothing.
   if (!loaded || (!insight && !memory)) return null;
 
+  // One line on the shelf (ui brief 4): the insight, or the resurfaced memory
+  // when there is no insight this week.
   return (
     <aside className="mirror" aria-label="The Mirror">
-      <div className="label mirror-eyebrow">· the mirror ·</div>
-      {insight && (
-        <p className="mirror-insight">{insight}</p>
-      )}
-      {memory && (
-        <div className="mirror-memory">
-          <span className="mirror-memory-glyph" aria-hidden="true">↺</span>
-          <p className="mirror-memory-text">{memory}</p>
-        </div>
-      )}
+      <span className="label mirror-eyebrow">the mirror</span>
+      <p className="mirror-insight">{insight || memory}</p>
     </aside>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { EMO_LIST } from "../../services/emotions";
 import { MAX_READ_FOR } from "./constants";
+import { chipStyle } from "../../services/contrast";
 
 /**
  * "What do you read for?" — asked once at onboarding, editable later in settings. [F7.7]
@@ -45,10 +46,10 @@ export default function ReadForQuestion({ value = [], onSave, onSkip, saving = f
             <button
               key={slug}
               type="button"
-              className={`readfor-chip ${on ? "on" : ""}`}
+              className={`chip ${on ? "active" : ""}`}
               aria-pressed={on}
               disabled={full}
-              style={{ "--chip-c": e.color }}
+              style={chipStyle(e.color)}
               onClick={() => toggle(slug)}
             >
               {e.label}
@@ -61,10 +62,10 @@ export default function ReadForQuestion({ value = [], onSave, onSkip, saving = f
 
       <div className="readfor-actions">
         {onSkip && (
-          <button type="button" className="readfor-skip" onClick={onSkip}>skip for now</button>
+          <button type="button" className="btn quiet" onClick={onSkip}>Skip for now</button>
         )}
         <button type="button" className="btn brass" onClick={save} disabled={saving || picked.length === 0}>
-          {saving ? "saving…" : "save"}
+          {saving ? "Saving…" : "Save changes"}
         </button>
       </div>
     </section>

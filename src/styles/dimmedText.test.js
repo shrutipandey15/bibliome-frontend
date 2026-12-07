@@ -24,7 +24,7 @@ const AA = 4.5;
 const NOT_TEXT = {
   "App.css .rr-fab.is-hidden": "opacity 0: hidden, not dim",
   "components/notifications/NotificationCenter.css .nc-item-go": "opacity 0 until hover/focus, which sets 1",
-  "components/profile/CollectionChat.css .cc-msg-del": "opacity 0 until hover/focus, which sets 1",
+  "components/chat/chat.css .chat-msg-actions": "opacity 0 until hover/focus/long press, which sets 1",
   "components/card/ShareSheet.css .share-format input": "visually hidden radio; the label is the control",
   "components/EntryModal.css .em-emo-row-tap .swatch": "colour swatch",
   "components/ErrorBoundary.css .eb-glyph": "decorative glyph, aria-hidden",
@@ -39,16 +39,13 @@ const NOT_TEXT = {
   "pages/DigestPage.css .dg-art-blur-glyph": "blurred cover art",
   "pages/EchoesPage.css .ep-notice-glyph": "decorative glyph, aria-hidden",
   "pages/JoinCollectionPage.css .join-glyph": "decorative glyph",
-  "pages/ProfilePage.css .pf-open-cover--none": "cover placeholder block",
-  "pages/ProfilePage.css .pf-shelf-cover--none": "cover placeholder block",
   "pages/ResonancePage.css .rm-emo-bar.theirs": "bar in a chart",
   "pages/LandingPage.css .lrr-arch-glyph": "decorative glyph behind the card",
   "pages/LandingPage.css .lrr-stickycta": "opacity 0 until the reader scrolls, then 1",
-  "App.css .rr-stacks-title-sep": "the slash between the two shelf titles, aria-hidden",
   "components/dna/DNAView.css .evo-comp-leader": "dotted leader line",
   "pages/DigestPage.css .dg-cover::after": "paper grain",
   "pages/EchoesPage.css .ep-rail-write-mark": "glyph inside a labelled button, aria-hidden",
-  "styles/global.css .book-cover .cf-glyph": "watermark glyph",
+  "components/Cover.css .cover-glyph": "watermark glyph",
   "styles/global.css .book-spine .spine-mark": "spine ornament",
   "styles/global.css .shelf-plank::before": "shelf texture",
   "styles/global.css .chat-image-hint": "over a photo, on its own dark scrim; a photo can't be computed",
@@ -73,13 +70,8 @@ const OWN_SURFACE = {
 const OPEN = new Set([
   "styles/global.css .book-spine",
   "styles/global.css .book-spine .spine-author",
-  "styles/global.css .book-cover .cf-author",
+  "components/Cover.css .cover-author",          // moved from global .cf-author (shared Cover)
   "pages/ResonancePage.css .rm-plate-author",
-  "components/EntryModal.css .em-left-eyebrow",
-  "components/EntryModal.css .em-left-author",
-  "components/EntryModal.css .em-left-int-label",
-  "components/EntryModal.css .em-left-int-of",
-  "components/EntryModal.css .em-left-int-word",
   "pages/LandingPage.css .lrr-arch-no",           // on the archetype's colour band
 ]);
 

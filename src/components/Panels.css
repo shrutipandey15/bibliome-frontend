@@ -6,95 +6,13 @@
   margin-bottom: 32px;
   gap: 40px;
 }
-.hm-h1 {
-  font-size: 60px;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 0.96;
-  color: var(--ink);
-}
-.hm-h1 em { color: var(--oxblood); font-style: italic; }
 .hm-dek {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 17px;
-  color: var(--ink-quiet);
   margin-top: 10px;
   max-width: 580px;
 }
 .hm-corner { text-align: right; }
 
 .hm-matrix-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
-.hm-matrix {
-  display: grid;
-  gap: 2px;
-  align-items: end;
-  min-width: 600px;
-}
-/* The emotion column stays put on horizontal scroll — without this, scrolling
-   right to reach later books also carries the row names off-screen, so you lose
-   which feeling each row is. The top-left corner cell sticks too.
-   `align-self: stretch` overrides the matrix's `align-items: end` so each label
-   fills its whole row: otherwise it's only ~26px tall, bottom-aligned, and the
-   cells scrolling under it poke out above its short opaque strip. */
-.hm-matrix > div:first-child,
-.hm-matrix > .hm-row-label {
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  align-self: stretch;
-  background: var(--bg-page);
-}
-/* A short fade over the matrix edge, so the first column of cells reads as
-   passing *under* the sticky labels rather than butting against them. */
-.hm-matrix > .hm-row-label {
-  align-items: center;
-  box-shadow: 10px 0 12px -6px var(--bg-page);
-}
-.hm-col-head {
-  font-family: var(--font-display);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 12px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  line-height: 1.1;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--rule);
-  height: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hm-row-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-right: 1px solid var(--rule);
-}
-.hm-row-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.hm-row-name {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 13px;
-  color: var(--ink);
-}
-.hm-row-count {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--ink-faint);
-}
-.hm-cell {
-  height: 28px;
-  border: 1px solid var(--rule-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-}
-
 /* The window control. Sits under the matrix on both platforms — the growth
    problem it solves was never mobile-only. */
 .hm-more {
@@ -106,17 +24,16 @@
 .hm-more-btn {
   padding: 9px 20px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink-quiet);
   cursor: pointer;
 }
 .hm-more-btn:hover { border-color: var(--brass); color: var(--ink); }
-.hm-more-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.hm-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) {
   .hm-more-btn { min-height: 44px; }
 }
@@ -128,19 +45,19 @@
   align-items: center;
 }
 .hm-legend-row { display: flex; align-items: center; gap: 8px; }
-.hm-legend-item { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
-.hm-legend-swatch { width: 24px; height: 12px; background: var(--oxblood); }
+.hm-legend-item { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); }
+.hm-legend-swatch { width: 24px; height: 12px; border-radius: var(--radius-control); }
 
 .hm-rail { display: flex; flex-direction: column; gap: 22px; }
 .hm-rail-name {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 500;
   line-height: 1;
 }
 .hm-rail-sub {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-quiet);
   margin-top: 4px;
 }
@@ -154,7 +71,7 @@
 }
 .hm-rail-pair {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.1;
@@ -171,7 +88,7 @@
 .hm-blind-count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-faint);
 }
 
@@ -183,23 +100,11 @@
   margin-bottom: 28px;
   gap: 40px;
 }
-.st-h1 {
-  font-size: 64px;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 0.96;
-  color: var(--ink);
-}
-.st-h1 em { color: var(--oxblood); font-style: italic; }
 .st-dek {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 16px;
-  color: var(--ink-quiet);
   max-width: 620px;
   margin: -10px 0 22px;
 }
-.st-dek em { color: var(--oxblood); }
+.st-dek em { color: var(--accent); }
 
 
 /* Was an inline `margin: 32px 0`; it needed a class so the mobile reorder could
@@ -222,22 +127,22 @@
 }
 .st-ledger-no {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-faint);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--track-caps);
 }
 .st-ledger-dot { width: 10px; height: 10px; border-radius: 50%; }
 .st-ledger-name {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--ink);
 }
 .st-ledger-bar {
   position: relative;
   height: 6px;
   background: var(--rule-soft);
-  border-radius: 1px;
+  border-radius: var(--radius-control);
   overflow: hidden;
   display: block;
 }
@@ -248,7 +153,7 @@
 }
 .st-ledger-count {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-quiet);
   text-align: right;
 }
@@ -267,13 +172,13 @@
 }
 .st-most-name {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 500;
   color: var(--ink);
 }
 .st-hardest-title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.15;
@@ -281,15 +186,15 @@
 }
 .st-hardest-echo {
   margin-top: 10px;
-  font-family: var(--font-hand);
-  font-size: 19px;
+  font-family: var(--font-display); font-style: italic;
+  font-size: 20px;
   color: var(--ink-quiet);
   line-height: 1.2;
 }
 .st-vibe-text {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.4;
   color: var(--ink-soft);
 }
@@ -298,12 +203,12 @@
 
 @media (max-width: 1080px) {
   .hm-page, .st-page { padding: 28px 28px 48px; }
-  .hm-h1, .st-h1 { font-size: 44px; }
+  .hm-h1, .st-h1 { font-size: 40px; }
   .st-bottom { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .hm-page, .st-page { padding: 22px 18px 36px; }
-  .hm-h1, .st-h1 { font-size: 32px; }
+  .hm-h1, .st-h1 { font-size: 28px; }
   /* Both mastheads are `justify-content: space-between` with a 32px display
      title on the left and a mono `.label` on the right. At 375 the title takes
      what it needs and the label gets the remainder — about 80px — so "your
@@ -333,8 +238,8 @@
      a two-column layout's rule, not a stacked one's). */
   .hm-corner {
     text-align: left;
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
+    font-size: 12px;
+    letter-spacing: var(--track-caps);
     line-height: 1.7;
     color: var(--ink-faint);
   }
@@ -377,28 +282,31 @@
   .st-most { flex-direction: column; align-items: flex-start; gap: 8px; }
   .st-most-circle { width: 40px; height: 40px; font-size: 20px; }
   .st-most-name { font-size: 20px; }
-  .st-hardest-title { font-size: 18px; }
+  .st-hardest-title { font-size: 20px; }
 }
 
 /* Honest empty ledger [F5.3] */
 .st-ledger-empty {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-quiet);
   padding: 8px 0 4px;
 }
 
 /* ============================================================
-   COMPACT HEATMAP — phones only
-   Rendered instead of .hm-matrix by CompactMatrix (see Panels.jsx for why the
-   axes swap). No media query needed: the component only mounts below 640, so
-   none of this can reach the desktop matrix.
+   HEATMAP MATRIX — books down, feelings across, at every width
+   (see CompactMatrix in Panels.jsx for why the axes swap).
    ============================================================ */
-.hmc { display: grid; gap: 1px; }
+.hmc { --hmc-title: 88px; display: grid; gap: 1px; }
+@media (min-width: 641px) {
+  .hmc { --hmc-title: 220px; gap: 2px; }
+  .hmc-title { font-size: 14px; }
+  .hmc-cell { height: 24px; }
+}
 /* A swatch strip rather than labels — 13px columns hold no text. The key below
    names them in the same order. */
-.hmc-head { height: 9px; border-radius: 1px; opacity: 0.9; }
+.hmc-head { height: 9px; border-radius: var(--radius-control); opacity: 0.9; }
 .hmc-title {
   align-self: center;
   padding-right: 8px;
@@ -418,7 +326,7 @@
 .hmc-cell {
   height: 20px;
   border: 1px solid var(--rule-soft);
-  border-radius: 1px;
+  border-radius: var(--radius-control);
 }
 .hmc-key {
   display: flex;
@@ -429,7 +337,7 @@
 .hmc-key-item {
   display: inline-flex; align-items: center; gap: 5px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-faint);
 }
 .hmc-key-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }

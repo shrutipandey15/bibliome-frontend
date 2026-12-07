@@ -7,6 +7,9 @@ import DigestPreview from "../components/DigestPreview";
 import AnswerReview from "../components/AnswerReview";
 import DigestClicks from "../components/DigestClicks";
 import "./AdminPage.css";
+import { fullDate, dateTimeTitle } from "../services/dates";
+
+const tokens = (n) => `${n} expired ${n === 1 ? "token" : "tokens"}`;
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -124,10 +127,12 @@ export default function AdminPage() {
   };
 
   const cleanupTokens = async () => {
+    const n = stats?.expired_refresh_tokens ?? 0;
+    if (!confirm(`Delete ${tokens(n)}? Signed-in sessions aren't affected.`)) return;
     const res = await apiFetch("/admin/cleanup-tokens", { method: "POST" });
     if (res.ok) {
       const data = await res.json();
-      showToast(`Cleaned up ${data.deleted} expired tokens`);
+      showToast(`Cleaned up ${tokens(data.deleted)}`);
       loadDashboard();
     }
   };
@@ -188,7 +193,7 @@ export default function AdminPage() {
   return (
     <div className="admin-page">
       <header className="admin-header">
-        <button className="admin-back" onClick={() => navigate("/")}>←</button>
+        <button className="admin-back" onClick={() => navigate("/")}>← Back to Bibliome</button>
         <h1 className="admin-title">Admin</h1>
         <div className="admin-tabs">
           {/* Moderation sits second deliberately: it is the only tab whose
@@ -235,7 +240,7 @@ export default function AdminPage() {
           </div>
           {stats.expired_refresh_tokens > 0 && (
             <button className="admin-action-btn" onClick={cleanupTokens}>
-              Cleanup {stats.expired_refresh_tokens} expired tokens
+              Clean up {tokens(stats.expired_refresh_tokens)}
             </button>
           )}
           <button className="admin-action-btn" onClick={sendTestPush}>
@@ -292,7 +297,7 @@ export default function AdminPage() {
                       <td>{item.categories.join(", ")}</td>
                       <td className="admin-mono">
                         {item.first_reported_at
-                          ? new Date(item.first_reported_at).toLocaleDateString()
+                          ? fullDate(item.first_reported_at)
                           : "—"}
                       </td>
                       <td>
@@ -357,7 +362,7 @@ export default function AdminPage() {
                     </td>
                     <td>{u.book_count}</td>
                     <td>{u.personality_type || "—"}</td>
-                    <td>{new Date(u.created_at).toLocaleDateString()}</td>
+                    <td>{fullDate(u.created_at)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -377,7 +382,7 @@ export default function AdminPage() {
               <div className="admin-detail-item"><span className="admin-detail-label">Personality</span> {selectedUser.personality_type || "Not generated"}</div>
               <div className="admin-detail-item"><span className="admin-detail-label">Books</span> {selectedUser.book_count}</div>
               <div className="admin-detail-item"><span className="admin-detail-label">DNA Dirty</span> {selectedUser.dna_dirty ? "Yes" : "No"}</div>
-              <div className="admin-detail-item"><span className="admin-detail-label">Joined</span> {new Date(selectedUser.created_at).toLocaleString()}</div>
+              <div className="admin-detail-item"><span className="admin-detail-label">Joined</span> {fullDate(selectedUser.created_at)}</div>
             </div>
 
             {selectedUser.entries.length > 0 && (
@@ -520,7 +525,7 @@ export default function AdminPage() {
                     <td><span className="admin-mono">{log.action}</span></td>
                     <td><span className="admin-mono">{log.target_type}{log.target_id ? `:${log.target_id.slice(0,8)}` : ""}</span></td>
                     <td className="admin-audit-detail">{log.detail || "—"}</td>
-                    <td className="admin-mono">{new Date(log.created_at).toLocaleString()}</td>
+                    <td className="admin-mono">{dateTimeTitle(log.created_at)}</td>
                   </tr>
                 ))}
                 {auditLogs.length === 0 && (

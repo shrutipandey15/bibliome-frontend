@@ -2,7 +2,7 @@
 .jc { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 .jc-card {
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 14px 16px;
   background: rgba(0, 0, 0, 0.12);
   display: flex;
@@ -10,24 +10,24 @@
   gap: 6px;
 }
 .jc-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.jc-title { font-size: 1rem; font-weight: 600; }
-.jc-owner { font-size: 0.78rem; color: var(--ink-faint); }
+.jc-title { font-size: 16px; font-weight: 600; }
+.jc-owner { font-size: 12px; color: var(--ink-faint); }
 .jc-desc {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink-faint);
 }
 .jc-meta {
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 .jc-open {
   margin-top: 4px;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;

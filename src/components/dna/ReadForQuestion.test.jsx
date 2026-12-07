@@ -26,7 +26,7 @@ describe("ReadForQuestion [F7.7]", () => {
     const onSave = vi.fn().mockResolvedValue();
     render(<ReadForQuestion onSave={onSave} />);
     await userEvent.click(screen.getByRole("button", { name: /^like a hug on a rainy day$/i }));
-    await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^save changes$/i }));
     expect(onSave).toHaveBeenCalledWith(["comfort"]);
   });
 });

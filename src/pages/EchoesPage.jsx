@@ -7,7 +7,6 @@ import {
   getEchoFeed, blockHandle, muteHandle, reportEcho, reportReply,
 } from "../services/api";
 import Modal from "../components/Modal";
-import ThemeToggle from "../components/ThemeToggle";
 import TabBar from "../components/TabBar";
 import EchoCard from "../components/echo/EchoCard";
 import EchoComposer from "../components/echo/EchoComposer";
@@ -139,22 +138,17 @@ export default function EchoesPage() {
       <div className="ep-main">
         <header className="ep-masthead">
           <div>
-            <div className="label">· the one public room ·</div>
-            <h1 className="ep-h1">The <em>Echoes</em>.</h1>
-            <p className="ep-dek">
+            <div className="label">the one public room</div>
+            <h1 className="page-h1 ep-h1">The <em>Echoes</em>.</h1>
+            <p className="page-dek ep-dek">
               people being normal about books (they are not being normal). no
               followers. no likes. it ends when it ends.
             </p>
-          </div>
-          <div className="ep-head-actions">
-            <button className="btn ghost" onClick={() => navigate("/")} style={{ fontSize: 12 }}>← back to shelf</button>
-            <ThemeToggle className="rr-theme-toggle" />
           </div>
         </header>
         <div className="ep-phone-head">
           <span className="label-sm ep-phone-eyebrow">echo</span>
           <div className="ep-phone-actions">
-            <ThemeToggle className="rr-theme-toggle" />
             <button type="button" className="ep-phone-write" onClick={() => setComposing(true)}>
               Write one
             </button>
@@ -199,7 +193,7 @@ export default function EchoesPage() {
               <ChevronDown size={15} aria-hidden="true" />
             </span>
           </button>
-          <div className="ep-order">chronological</div>
+          <p className="ep-order">Chronological</p>
         </div>
 
         {/* The private-counts promise, stated where the counts appear. */}
@@ -219,7 +213,7 @@ export default function EchoesPage() {
             <div className="ep-notice-kicker">couldn't reach the room</div>
             <h2>That one's on us.</h2>
             <p>Our end broke, not yours. Nothing you wrote went anywhere.</p>
-            <button className="btn" onClick={() => loadFirst(emotion, mine)}>try again</button>
+            <button className="btn" onClick={() => loadFirst(emotion, mine)}>Try again</button>
           </div>
         ) : echoes.length === 0 ? (
           <div className="ep-notice ep-notice--empty">
@@ -236,7 +230,7 @@ export default function EchoesPage() {
                 ? "Whatever the last book did to you goes here."
                 : "Someone has to go first and it may as well be you."}
             </p>
-            <button className="btn brass" onClick={() => setComposing(true)}>write an echo</button>
+            <button className="btn brass" onClick={() => setComposing(true)}>Write an echo</button>
           </div>
         ) : (
           <div className="ep-feed">
@@ -266,7 +260,7 @@ export default function EchoesPage() {
               </div>
             ) : (
               <button className="ep-more" onClick={loadMore} disabled={loadingMore}>
-                {loadingMore ? "loading…" : "load older echoes"}
+                {loadingMore ? "Loading…" : "Load older echoes"}
               </button>
             )}
           </div>
@@ -372,12 +366,25 @@ export default function EchoesPage() {
  */
 function FeelingRail({ emotion, onEmotion, onCompose }) {
   const families = getEmotionFamilies();
+  const rail = useRef(null);
+  // Sticky without a scrollbar of its own (UI brief): a rail taller than the
+  // window sticks once its LAST item is in view (a negative top), so all of it
+  // is reachable by scrolling the page; a shorter one sticks at the top.
+  useEffect(() => {
+    const el = rail.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const place = () => el.style.setProperty("--rail-top", `${Math.min(0, window.innerHeight - el.offsetHeight)}px`);
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    window.addEventListener("resize", place);
+    return () => { ro.disconnect(); window.removeEventListener("resize", place); };
+  }, []);
   return (
-    <aside className="ep-rail" aria-label="Write, and filter by feeling">
+    <aside className="ep-rail" ref={rail} aria-label="Write, and filter by feeling">
       <div className="ep-rail-inner">
         <div>
           <button className="ep-rail-write" onClick={onCompose}>
-            <span>write an echo</span>
+            <span>Write an echo</span>
             <span className="ep-rail-write-mark" aria-hidden="true">↵</span>
           </button>
           <p className="ep-rail-friction">ok say it. what did it do to you. no one's grading this.</p>

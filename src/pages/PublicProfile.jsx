@@ -63,7 +63,7 @@ export default function PublicProfile() {
           <div className="empty-glyph">?</div>
           <div className="empty-title">No such profile</div>
           <div className="empty-sub">It may be private, or it may not exist.</div>
-          <Link to="/" className="btn" style={{ marginTop: 16 }}>go home</Link>
+          <Link to="/" className="btn" style={{ marginTop: 16 }}>Go home</Link>
         </div>
       </div>
     );
@@ -81,8 +81,8 @@ export default function PublicProfile() {
   return (
     <div className="pf-page">
       <div className="pf-header">
-        <Link to="/" className="btn ghost" style={{ fontSize: 12 }}>← home</Link>
-        <div className="label">· a reader ·</div>
+        <Link to="/" className="btn ghost" style={{ fontSize: 12 }}>← Home</Link>
+        <div className="label">a reader</div>
       </div>
 
       <section className="pf-identity">

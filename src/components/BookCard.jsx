@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { EMOTIONS, getPrimaryEmotion } from "../services/emotions";
 import "./BookCard.css";
+import Cover, { authorCase } from "./Cover";
 import { titleCase } from "../utils/titleCase";
 import { shownIntensity } from "../services/shelfFigures";
 
@@ -19,21 +19,13 @@ export function isPlaceholderCover(img) {
 }
 
 export default function BookCard({ entry, index = 0, onClick, width = 144, showCaption = true }) {
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgFailed, setImgFailed] = useState(!entry.cover_url);
 
   const primary = getPrimaryEmotion(entry);
   const intensity = shownIntensity(entry);
   const unread = entry.status === "want_to_read";
   const emos = (entry.emotions || []).slice(0, 3);
 
-  const handleImgLoad = (e) => {
-    const img = e.target;
-    if (isPlaceholderCover(img)) { setImgFailed(true); return; }
-    setImgLoaded(true);
-  };
-
-  const coverColor = primary.color || "var(--oxblood)";
+  const coverColor = primary.color || "var(--accent)";
 
   return (
     <div
@@ -44,42 +36,23 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
         className="book-cover"
         onClick={onClick}
         style={{ "--cover-w": "100%", "--cv-color": coverColor }}
-        role="button"
-        tabIndex={0}
+        // A button only when it does something: inside the digest's own
+        // button it is just a picture, and nesting two buttons breaks both.
+        {...(onClick && {
+          role: "button",
+          tabIndex: 0,
+          onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(e); } },
+          "aria-label": `${titleCase(entry.title)}${entry.author ? ` · ${authorCase(entry.author)}` : ""}`,
+        })}
       >
-        <div className="emo-tabs">
-          {emos.map((e, i) => {
-            const em = EMOTIONS[e.emotion_id];
-            if (!em) return null;
-            return (
-              <div
-                key={e.emotion_id}
-                className="emo-tab"
-                style={{ height: 14 - i * 3, background: em.color }}
-              />
-            );
-          })}
-        </div>
-
-        {!imgFailed && entry.cover_url && (
-          <img
-            src={entry.cover_url}
-            alt=""
-            loading="lazy"
-            onLoad={handleImgLoad}
-            onError={() => setImgFailed(true)}
-            className="cover-img"
-            style={{ opacity: imgLoaded ? 1 : 0 }}
-          />
-        )}
-
-        {(imgFailed || !imgLoaded || !entry.cover_url) && (
-          <div className="cover-fallback">
-            <div className="cf-glyph">{primary.glyph || "§"}</div>
-            <div className="cf-author">{entry.author}</div>
-            <div className="cf-title">{titleCase(entry.title)}</div>
-          </div>
-        )}
+        <Cover
+          className="book-cover-face"
+          url={entry.cover_url}
+          title={entry.title}
+          author={entry.author}
+          color={coverColor}
+          glyph={primary.glyph || "§"}
+        />
 
         <div className="int-strip">
           {/* No bar for an untagged or unread book: it has no intensity, not a 5. */}
@@ -90,8 +63,8 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
       {showCaption && (
         <div className="book-caption">
           <div className="bc-title">{titleCase(entry.title)}</div>
-          <div className="bc-author">{entry.author}</div>
-          <div className="bc-emos">
+          <div className="bc-author">{authorCase(entry.author)}</div>
+          <div className="bc-emos" title={emos.length ? `Feelings: ${emos.map((e) => EMOTIONS[e.emotion_id]?.name).filter(Boolean).join(", ")}` : undefined}>
             {emos.map((e) => {
               const em = EMOTIONS[e.emotion_id];
               if (!em) return null;

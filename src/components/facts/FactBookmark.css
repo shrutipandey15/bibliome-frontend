@@ -3,8 +3,8 @@
 
    Paper is paper in both themes: cream with ink-dark type, so on
    the night shelf it glows the way the brass button does, and in
-   Vellum it reads as a real slip. The one accent is oxblood, the
-   colour the hero already uses for "one quiet".
+   Vellum it reads as a real slip. The one accent is the Vellum accent
+   green (fixed, since the paper is cream in both themes).
    ============================================================ */
 
 .fbm, .fslip {
@@ -12,7 +12,7 @@
   --paper-edge: #d9c7a0;
   --type: #2a1d0f;
   --type-quiet: #6b5a43;
-  --accent: #8a2f24;
+  --accent: #4e6450;
   --thread: #b8892f;
   color: var(--type);
   background-color: var(--paper);
@@ -22,28 +22,28 @@
 [data-theme="dark"] .fbm, [data-theme="dark"] .fslip { --paper: #ead9b6; --paper-edge: #b79f74; }
 
 .fbm-label {
-  font: 600 9px var(--font-mono);
-  letter-spacing: .22em;
+  font: 600 12px var(--font-mono);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--type-quiet);
 }
 .fbm-kicker {
-  font: italic 13px var(--font-display);
+  font: italic 14px var(--font-display);
   color: var(--accent);
 }
-.fbm-note { margin: 6px 0 0; font: italic 13px var(--font-display); color: var(--accent); }
+.fbm-note { margin: 6px 0 0; font: italic 14px var(--font-display); color: var(--accent); }
 .fbm-source {
   display: inline-block;
   margin-top: 8px;
-  font: 500 10px var(--font-mono);
-  letter-spacing: .14em;
+  font: 500 12px var(--font-mono);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--type-quiet);
   text-decoration: none;
   border-bottom: 1px solid currentColor;
 }
 .fbm-source:hover { color: var(--type); }
-.fbm-source:focus-visible { outline: 2px solid var(--thread); outline-offset: 3px; }
+.fbm-source:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* ── on the shelf ── */
 .fbm {
@@ -78,13 +78,13 @@
   top: -30px; left: 50%;
   width: 2px; height: 46px;
   background: var(--thread);
-  border-radius: 1px;
+  border-radius: var(--radius-control);
   transform: rotate(-14deg);
   transform-origin: 50% 100%;
 }
 .fbm-big {
-  font: 400 34px/1 var(--font-display);
-  letter-spacing: -.01em;
+  font: 400 40px/1 var(--font-display);
+  letter-spacing: var(--track-tight);
   color: var(--accent);
   margin: 6px 0 2px;
 }
@@ -97,9 +97,9 @@
   text-wrap: pretty;
 }
 .fbm .fbm-source { margin-top: auto; padding-top: 8px; align-self: flex-start; }
-.fbm.is-short .fbm-text { font-size: 17px; line-height: 1.4; }
+.fbm.is-short .fbm-text { font-size: 16px; line-height: 1.4; }
 .fbm.is-long .fbm-text {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.42;
   /* a safety net only: 13 lines holds ~330 characters, more than any seen */
   display: -webkit-box;
@@ -118,7 +118,7 @@
     margin: 22px 0 4px 10px;
     padding: 14px 16px 14px 22px;
     border: 1px solid var(--paper-edge);
-    border-radius: 2px;
+    border-radius: var(--radius-control);
     box-shadow: 2px 2px 0 rgba(0, 0, 0, .12), 0 12px 22px -14px rgba(0, 0, 0, .5);
     transform: rotate(-.8deg);
   }
@@ -137,10 +137,10 @@
     background: repeating-linear-gradient(0deg, var(--thread) 0 2px, #8e6420 2px 3px);
   }
   .fslip-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .fslip-big { font: 400 22px/1 var(--font-display); color: var(--accent); }
+  .fslip-big { font: 400 20px/1 var(--font-display); color: var(--accent); }
   .fslip-text { margin: 8px 0 0; font: 400 16px/1.45 var(--font-display); color: var(--type); }
-  .fslip.is-short .fslip-text { font-size: 18px; }
-  .fslip.is-long .fslip-text { font-size: 15px; }
+  .fslip.is-short .fslip-text { font-size: 20px; }
+  .fslip.is-long .fslip-text { font-size: 16px; }
   .fslip-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 }
 

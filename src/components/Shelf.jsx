@@ -123,7 +123,7 @@ export default function Shelf({
       </div>
       <div className="shelf-plank" />
       {label && (
-        <div className="label" style={{ paddingLeft: 22, marginTop: 6, fontStyle: "italic", textTransform: "none", letterSpacing: "0.08em" }}>
+        <div className="label" style={{ paddingLeft: 22, marginTop: 6, fontFamily: "var(--font-display)", fontStyle: "italic", textTransform: "none", letterSpacing: "normal" }}>
           {label}
         </div>
       )}

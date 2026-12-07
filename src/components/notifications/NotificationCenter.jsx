@@ -6,6 +6,7 @@ import useRealtimeEvent from "../../hooks/useRealtimeEvent";
 import { notificationTarget } from "./target";
 import Modal from "../Modal";
 import "./NotificationCenter.css";
+import { feedDate, dateTimeTitle } from "../../services/dates";
 
 const CHAT_REACTION_VERB = {
   resonated: "felt what you felt in",
@@ -45,19 +46,11 @@ const CHAT_REACTION_VERB = {
 // down, so it can be slow. Focus/visibility refetch still covers "came back
 // after lunch".
 const POLL_MS = 300_000;
-function timeAgo(iso) {
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.round(hrs / 24)}d ago`;
-}
 
 function DigestItem({ payload }) {
   return (
     <div className="nc-digest">
-      <div className="label nc-digest-label">· your week ·</div>
+      <div className="label nc-digest-label">your week</div>
       <div className="nc-digest-line">{payload?.subject || "This week's digest is here."}</div>
       {payload?.tease && <div className="nc-digest-memory">{payload.tease.split("\n")[0]}</div>}
     </div>
@@ -67,7 +60,6 @@ function DigestItem({ payload }) {
 function FactItem({ payload }) {
   return (
     <div className="nc-digest">
-      <div className="label nc-digest-label">· today in books ·</div>
       <div className="nc-digest-line">{payload?.text}</div>
       {payload?.shelf_note && <div className="nc-digest-memory">{payload.shelf_note}</div>}
       {payload?.source && (
@@ -197,15 +189,53 @@ export default function NotificationCenter() {
     } catch { /* keep state; a retry is harmless */ }
   };
 
+  const facts = items.filter((n) => n.kind === "daily_fact");
+  const activity = items.filter((n) => n.kind !== "daily_fact");
+  const renderRow = (n) => {
+    const to = notificationTarget(n);
+    const body = (
+      <>
+        {!n.read && <span className="unread-dot" aria-hidden="true" />}
+        <div className="nc-item-body">
+          {n.kind === "weekly_digest"
+            ? <DigestItem payload={n.payload} />
+            : n.kind === "daily_fact"
+              ? <FactItem payload={n.payload} />
+              : <div className="nc-item-text">{itemText(n)}</div>}
+          <div className="nc-item-time" title={dateTimeTitle(n.created_at)}>{feedDate(n.created_at)}</div>
+        </div>
+        {/* A quiet affordance, not a call to action. */}
+        {to && <span className="nc-item-go" aria-hidden="true">→</span>}
+      </>
+    );
+    const cls = `nc-item ${n.read ? "" : "unread"}`;
+    // Only the ones that lead somewhere become buttons. A row that
+    // navigates nowhere should not look, focus, or announce like a
+    // control — an unrecognised kind is a message, not a link.
+    return to ? (
+      <button
+        key={n.id}
+        type="button"
+        className={`${cls} nc-item-clickable`}
+        onClick={() => openItem(n, to)}
+      >
+        {body}
+      </button>
+    ) : (
+      <div key={n.id} className={cls}>{body}</div>
+    );
+  };
+
   return (
     <>
       <button
         className="nc-bell"
+        data-tip="Notifications"
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         onClick={() => { setOpen(true); load(); }}
       >
         <Bell size={18} />
-        {unread > 0 && <span className="nc-dot" aria-hidden="true" />}
+        {unread > 0 && <span className="unread-dot unread-dot--corner" aria-hidden="true" />}
       </button>
 
       {open && (
@@ -224,40 +254,17 @@ export default function NotificationCenter() {
               ) : items.length === 0 ? (
                 <div className="nc-empty">You're all caught up. Nothing new.</div>
               ) : (
-                items.map((n) => {
-                  const to = notificationTarget(n);
-                  const body = (
-                    <>
-                      {!n.read && <span className="nc-item-dot" aria-hidden="true" />}
-                      <div className="nc-item-body">
-                        {n.kind === "weekly_digest"
-                          ? <DigestItem payload={n.payload} />
-                          : n.kind === "daily_fact"
-                            ? <FactItem payload={n.payload} />
-                            : <div className="nc-item-text">{itemText(n)}</div>}
-                        <div className="nc-item-time">{timeAgo(n.created_at)}</div>
-                      </div>
-                      {/* A quiet affordance, not a call to action. */}
-                      {to && <span className="nc-item-go" aria-hidden="true">→</span>}
-                    </>
-                  );
-                  const cls = `nc-item ${n.read ? "" : "unread"}`;
-                  // Only the ones that lead somewhere become buttons. A row that
-                  // navigates nowhere should not look, focus, or announce like a
-                  // control — an unrecognised kind is a message, not a link.
-                  return to ? (
-                    <button
-                      key={n.id}
-                      type="button"
-                      className={`${cls} nc-item-clickable`}
-                      onClick={() => openItem(n, to)}
-                    >
-                      {body}
-                    </button>
-                  ) : (
-                    <div key={n.id} className={cls}>{body}</div>
-                  );
-                })
+                <>
+                  {/* "Today in books" is the app talking, not someone reaching
+                      you: its own section, below what's personal (UI brief). */}
+                  {activity.map(renderRow)}
+                  {facts.length > 0 && (
+                    <section className="nc-section" aria-label="Today in books">
+                      <div className="label nc-section-label">Today in books</div>
+                      {facts.map(renderRow)}
+                    </section>
+                  )}
+                </>
               )}
             </div>
           </div>

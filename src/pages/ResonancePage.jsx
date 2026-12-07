@@ -1,10 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getResonanceMatches, reachOut, respondToMatch } from "../services/api";
 import { markSeen } from "../components/resonance/signal";
 import MatchCard, { ThreadRow } from "../components/resonance/MatchCard";
 import ResonanceThread from "../components/resonance/ResonanceThread";
-import ThemeToggle from "../components/ThemeToggle";
 import TabBar from "../components/TabBar";
 import PushPrompt from "../components/PushPrompt";
 import "./ResonancePage.css";
@@ -29,12 +28,14 @@ const EMPTY_COPY = {
 
 export default function ResonancePage() {
   const navigate = useNavigate();
+  // Each thread has its own URL (UI brief): open = /resonance/:threadId, and
+  // the browser's back closes it like any other page.
+  const { threadId } = useParams();
   const [matches, setMatches] = useState([]);
   const [reachesLeft, setReachesLeft] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
-  const [openThread, setOpenThread] = useState(null); // the connected match
 
   // `load` fires both on mount and after closing a thread — a slow first
   // response landing after the second call would otherwise clobber it.
@@ -107,6 +108,8 @@ export default function ResonancePage() {
   const waiting = matches.filter((m) => m.status === "pending");
   const connected = matches.filter((m) => m.status === "connected");
   const outOfReaches = reachesLeft === 0;
+  const openThread = threadId ? connected.find((m) => String(m.thread_id) === threadId) : null;
+  const setOpenThread = (m) => navigate(m ? `/resonance/${m.thread_id}` : "/resonance");
 
   if (openThread) {
     const thread = (
@@ -115,7 +118,7 @@ export default function ResonancePage() {
         bookTitle={openThread.book_title}
         handle={openThread.handle}
         onClose={() => setOpenThread(null)}
-        onEnded={() => { setOpenThread(null); load(); }}
+        onEnded={() => { navigate("/resonance", { replace: true }); load(); }}
       />
     );
     return (
@@ -144,20 +147,14 @@ export default function ResonancePage() {
       <TabBar active={null} barOnly />
       <header className="rp-masthead">
         <div>
-          <div className="label">· one reader at a time ·</div>
-          <h1 className="rp-h1">Resonance<span className="rp-stop">.</span></h1>
-          <p className="rp-dek">
+          <div className="label">one reader at a time</div>
+          <h1 className="page-h1 rp-h1"><em>Resonance</em>.</h1>
+          <p className="page-dek rp-dek">
             someone out there felt the exact same thing about the exact same book. you
             don't know who. yet. names only show up if you both say yes.
           </p>
         </div>
         <div className="rp-head-actions">
-          <div className="rp-head-row">
-            <button className="btn ghost" onClick={() => navigate("/")} style={{ fontSize: 12 }}>
-              ← back to shelf
-            </button>
-            <ThemeToggle className="rr-theme-toggle" />
-          </div>
           {/* The rules of the room, stated where every other product puts a
               follower count. */}
           <div className="rp-promises">
@@ -172,7 +169,7 @@ export default function ResonancePage() {
         <div className="rp-empty">
           <div className="rp-empty-glyph" aria-hidden="true">◌</div>
           <div className="rp-empty-line">This page couldn't be reached.</div>
-          <button className="btn ghost" onClick={load} style={{ marginTop: 16 }}>try again</button>
+          <button className="btn ghost" onClick={load} style={{ marginTop: 16 }}>Try again</button>
         </div>
       ) : matches.length === 0 ? (
         <div className="rp-empty">
@@ -262,7 +259,7 @@ function Section({ title, note, matches, variant, foldable, busyId, onReach, onA
         ))}
         {remaining > 0 && (
           <button className="rp-more" onClick={() => setShown((n) => n + SECTION_STEP)}>
-            show {Math.min(remaining, SECTION_STEP)} more · {visible.length} of {matches.length}
+            Show {Math.min(remaining, SECTION_STEP)} more · {visible.length} of {matches.length}
           </button>
         )}
       </div>

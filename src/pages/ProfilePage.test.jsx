@@ -54,8 +54,8 @@ describe("ProfilePage self-view [F2.8]", () => {
     await waitFor(() => expect(screen.getByText("Alice")).toBeInTheDocument());
     expect(screen.getByText("@alice")).toBeInTheDocument();
     expect(screen.getByText("The Grief Romantic")).toBeInTheDocument();
-    expect(screen.getByText("Reading Now")).toBeInTheDocument();
-    expect(screen.getByText("Recent Book")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reading Now" })).toBeInTheDocument();
+    expect(screen.getByText("Recent Book", { selector: ".pf-shelf-title" })).toBeInTheDocument();
     // The Register moved to the DNA tab — the profile no longer carries it.
     expect(container.textContent).not.toMatch(/the register|fig\. 04/i);
     // Still no social metrics of any kind — the rule that matters. [F2.8]
@@ -146,7 +146,7 @@ describe("ProfilePage self-view [F2.8]", () => {
       ],
     });
     render(<ProfilePage />);
-    await waitFor(() => screen.getByText("Placed"));
+    await waitFor(() => screen.getByRole("button", { name: "Placed" }));
 
     const bars = screen.getAllByRole("progressbar");
     expect(bars).toHaveLength(1);
@@ -183,7 +183,7 @@ describe("reading since (fix brief #23)", () => {
       getInsight.mockResolvedValue(null);
       getMyProfile.mockResolvedValue({ ...profile, shelf_since: "2026-01-01" });
       render(<ProfilePage />);
-      await waitFor(() => expect(screen.getByText(/reading since MMXXVI\b/)).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText(/Reading since 2026\b/)).toBeInTheDocument());
     } finally {
       process.env.TZ = tz;
     }

@@ -213,6 +213,8 @@ describe("CollectionChat — one room per collection [#6]", () => {
     });
     await mount();
 
+    // The palette is hidden until asked for (UI brief): React, then the kind.
+    await userEvent.click(screen.getByRole("button", { name: "React" }));
     await userEvent.click(screen.getByRole("button", { name: /resonated/i }));
     expect(reactToCollectionMessage).toHaveBeenCalledWith("c1", "m1", "resonated", true);
     // Reconciled count from the server response, not just the optimistic +1.
@@ -228,21 +230,23 @@ describe("CollectionChat — one room per collection [#6]", () => {
     });
     await mount();
 
+    await userEvent.click(screen.getByRole("button", { name: "React" }));
     await userEvent.click(screen.getByRole("button", { name: /underlined this/i }));
     expect(reactToCollectionMessage).toHaveBeenNthCalledWith(1, "c1", "m1", "resonated", false);
     expect(reactToCollectionMessage).toHaveBeenNthCalledWith(2, "c1", "m1", "underlined", true);
     // The message body itself carries the new reaction's treatment.
-    expect(screen.getByText("the statues").closest("p")).toHaveClass("cc-msg-body--underlined");
-    expect(screen.getByText("the statues").closest("p")).not.toHaveClass("cc-msg-body--resonated");
+    expect(screen.getByText("the statues").closest(".chat-msg-body")).toHaveClass("chat-msg-body--underlined");
+    expect(screen.getByText("the statues").closest(".chat-msg-body")).not.toHaveClass("chat-msg-body--resonated");
   });
 
   it("rolls back a reaction if the server refuses it", async () => {
     reactToCollectionMessage.mockRejectedValue(new Error("nope"));
     await mount();
 
-    const button = screen.getByRole("button", { name: /resonated/i });
-    await userEvent.click(button);
-    await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "false"));
+    await userEvent.click(screen.getByRole("button", { name: "React" }));
+    await userEvent.click(screen.getByRole("button", { name: /resonated/i }));
+    // Rolled back: nothing shown as given.
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^resonated \(/ })).toBeNull());
   });
 
   it("lets you reply to a message, shows the quote strip, and clears it on send", async () => {
@@ -260,7 +264,7 @@ describe("CollectionChat — one room per collection [#6]", () => {
     expect(screen.queryByText(/replying to @mara/i)).not.toBeInTheDocument();
 
     // The sent reply carries its quote into the transcript.
-    expect(await screen.findByText("the statues", { selector: ".cc-quote-body" })).toBeInTheDocument();
+    expect(await screen.findByText("the statues", { selector: ".chat-quote-body" })).toBeInTheDocument();
   });
 
   it("offers sparks when the room is empty, and they fill the box rather than posting", async () => {
@@ -296,7 +300,19 @@ describe("CollectionChat — one room per collection [#6]", () => {
 
   it("only offers delete on your own messages", async () => {
     await mount();
-    expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.queryByRole("menuitem", { name: /delete/i })).not.toBeInTheDocument();
+  });
+
+  it("cancelling the delete confirm keeps the message", async () => {
+    getCollectionMessages.mockResolvedValue(page([msg({ is_mine: true })]));
+    const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await mount();
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete…" }));
+    expect(deleteCollectionMessage).not.toHaveBeenCalled();
+    expect(screen.getByText("the statues")).toBeInTheDocument();
+    ask.mockRestore();
   });
 
   it("surfaces a refused delete rather than dropping the row locally", async () => {
@@ -304,7 +320,12 @@ describe("CollectionChat — one room per collection [#6]", () => {
     deleteCollectionMessage.mockRejectedValue(new Error("Couldn't delete that just now"));
     await mount();
 
-    await userEvent.click(screen.getByRole("button", { name: /delete your message/i }));
+    // Delete lives in the message's "…" menu and asks first (UI brief).
+    const ask = vi.spyOn(window, "confirm").mockReturnValue(true);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete…" }));
+    expect(ask).toHaveBeenCalled();
+    ask.mockRestore();
     expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't delete/i);
     expect(screen.getByText("the statues")).toBeInTheDocument();
   });
@@ -313,7 +334,8 @@ describe("CollectionChat — one room per collection [#6]", () => {
     reportCollectionConversation.mockResolvedValue({ status: "received" });
     await mount();
 
-    await userEvent.click(screen.getByRole("button", { name: /report this conversation/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Room options" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /report this conversation/i }));
     await userEvent.click(screen.getByRole("button", { name: /^spam$/i }));
     expect(reportCollectionConversation).toHaveBeenCalledWith("c1", "spam");
     expect(await screen.findByText(/nothing here changes for anyone else/i)).toBeInTheDocument();
@@ -366,7 +388,8 @@ describe("CollectionChat — one room per collection [#6]", () => {
     setCollectionPinned.mockResolvedValue({ pinned: { id: "m1", handle: "mara", body: "the schedule" } });
     await mount();
 
-    await userEvent.click(screen.getByRole("button", { name: "pin" }));
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Pin" }));
     expect(setCollectionPinned).toHaveBeenCalledWith("c1", "m1");
     expect(await screen.findByText("the schedule", { selector: ".cc-pinned-body" })).toBeInTheDocument();
 

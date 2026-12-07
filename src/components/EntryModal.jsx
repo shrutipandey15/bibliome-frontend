@@ -1,11 +1,16 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { chipStyle } from "../services/contrast";
+import { chipStyle, inkOf } from "../services/contrast";
 import CollectionsPicker from "./CollectionsPicker";
 import { Loader2, BookOpen, Pencil } from "lucide-react";
 import { EMOTIONS, getEmotionFamilies } from "../services/emotions";
 import { searchBooks } from "../services/api";
 import useIsNarrow from "../hooks/useIsNarrow";
 import "./EntryModal.css";
+import { fullDate } from "../services/dates";
+import Cover from "./Cover";
+
+// A strength slider filled, up to its value, in the feeling's own colour.
+const sliderStyle = (color, v) => ({ "--fill": inkOf(color) || "var(--ink-soft)", "--pct": `${((v - 1) / 9) * 100}%` });
 
 // Exported so a test can pin the bands (fix brief #32): 4/10 used to read
 // "lingered", stronger than the "okay-ish" a 4 usually means.
@@ -26,12 +31,12 @@ const DEFAULT_STRENGTH = 6;
 // Order is the reading arc: not started → in progress → the three ways it ends →
 // read again. Exported so a test can pin it against the backend vocabulary.
 export const STATUS_OPTIONS = [
-  { value: "want_to_read", label: "want to read" },
-  { value: "reading",      label: "reading" },
-  { value: "paused",       label: "paused" },
-  { value: "abandoned",    label: "gave up" },
-  { value: "finished",     label: "finished" },
-  { value: "reread",       label: "reread" },
+  { value: "want_to_read", label: "Want to read" },
+  { value: "reading",      label: "Reading" },
+  { value: "paused",       label: "Paused" },
+  { value: "abandoned",    label: "Gave up" },
+  { value: "finished",     label: "Finished" },
+  { value: "reread",       label: "Reread" },
 ];
 
 // The two ways a reader stops. Both count as put-down in the backend's DNF
@@ -44,10 +49,10 @@ export const PROGRESS_STATUSES = ["reading", "paused"];
 // Optional, never gates save. Mirrors `Verdict` in the backend's
 // app/schemas/entry.py; exported so a test can pin the two lists together.
 export const VERDICT_OPTIONS = [
-  { value: "loved",      label: "loved it" },
-  { value: "liked",      label: "liked it" },
-  { value: "mixed",      label: "mixed" },
-  { value: "not_for_me", label: "not for me" },
+  { value: "loved",      label: "Loved it" },
+  { value: "liked",      label: "Liked it" },
+  { value: "mixed",      label: "Mixed" },
+  { value: "not_for_me", label: "Not for me" },
 ];
 // Only a book the reader got to the end of has a verdict.
 export const VERDICT_STATUSES = ["finished", "reread"];
@@ -55,11 +60,11 @@ export const VERDICT_STATUSES = ["finished", "reread"];
 export const NEGATIVE_VERDICTS = ["mixed", "not_for_me"];
 // Mirrors `VerdictReason` in app/schemas/entry.py.
 export const VERDICT_REASON_OPTIONS = [
-  { value: "ending_let_me_down", label: "the ending let me down" },
-  { value: "overhyped",          label: "overhyped" },
-  { value: "didnt_connect",      label: "didn't connect" },
-  { value: "badly_written",      label: "badly written" },
-  { value: "forgettable",        label: "forgettable" },
+  { value: "ending_let_me_down", label: "The ending let me down" },
+  { value: "overhyped",          label: "Overhyped" },
+  { value: "didnt_connect",      label: "Didn't connect" },
+  { value: "badly_written",      label: "Badly written" },
+  { value: "forgettable",        label: "Forgettable" },
 ];
 // The "something else…" box: the reader's own words for a feeling we don't have.
 // Mirrors MAX_OTHER_FEELING_CHARS in the backend.
@@ -70,12 +75,12 @@ export const MAX_OTHER_FEELING = 80;
 // against that Literal, so a value offered here but missing there is a 422 the
 // reader can do nothing about. Exported so a test can pin the two lists together.
 export const DNF_OPTIONS = [
-  { value: "bored",         label: "too slow" },
-  { value: "too_much",      label: "too much" },
-  { value: "badly_written", label: "badly written" },
-  { value: "wrong_time",    label: "wrong time" },
+  { value: "bored",         label: "Too slow" },
+  { value: "too_much",      label: "Too much" },
+  { value: "badly_written", label: "Badly written" },
+  { value: "wrong_time",    label: "Wrong time" },
   { value: "lost_me",       label: "I got lost" },
-  { value: "drifted",       label: "just drifted" },
+  { value: "drifted",       label: "Just drifted" },
 ];
 
 // A single-select one-tap axis (verdict, DNF reason). Tapping the active option
@@ -107,12 +112,7 @@ function OneTap({ label, options, value, onChange, wrap }) {
 // what the entry actually holds — no date invented for a book that hasn't got one.
 function describeShelved(e) {
   const parts = [];
-  const when = (iso) => {
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime())
-      ? null
-      : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-  };
+  const when = (iso) => fullDate(iso) || null;
   const finished = e.finished_at && when(e.finished_at);
   const started = e.started_at && when(e.started_at);
   if (e.status === "finished" && finished) parts.push(`finished ${finished}`);
@@ -132,8 +132,8 @@ function describeShelved(e) {
  * one guard for every way out — Escape, the backdrop, "cancel" — so none of
  * them can throw a draft away silently.
  */
-export function confirmDiscard(dirty, close) {
-  if (dirty && !window.confirm("Discard this entry? What you've filled in won't be saved.")) return;
+export function confirmDiscard(dirty, close, isNew = false) {
+  if (dirty && !window.confirm(isNew ? "Discard this book?" : "Discard this entry? What you've filled in won't be saved.")) return;
   close();
 }
 
@@ -159,7 +159,8 @@ export default function EntryModal({
   const [openFamily, setOpenFamily] = useState(null);
   const [quote, setQuote] = useState(entry?.quote || "");
   // Full entry fields [F2.1 / B2.4]: reading status, dates, private notes.
-  const [status, setStatus] = useState(entry?.status || "finished");
+  // A new book starts as Reading (UI brief): the common case when logging one.
+  const [status, setStatus] = useState(entry?.status || "reading");
   // How far in, only asked while a book is open. "" means the reader hasn't
   // said, which is saved as null — not as 0%. [F2.8]
   const [progress, setProgress] = useState(
@@ -391,7 +392,11 @@ export default function EntryModal({
   // one shelved already finished — could never get one (fix brief #7).
   const closed = ["finished", "reread"];
   const canTraceArc = !!onFinish && !entry?.arc_start_emotion_id;
-  const handleDelete = () => { if (entry?.id) onDelete(entry.id); };
+  const handleDelete = () => {
+    if (!entry?.id) return;
+    if (!window.confirm(`Remove “${entry.title || "this book"}” from your shelf? Its feelings and notes go with it.`)) return;
+    onDelete(entry.id);
+  };
 
   // Already on the shelf? Recomputed as they type — including for a title typed
   // straight in without ever touching the search, which is exactly the path that
@@ -410,38 +415,23 @@ export default function EntryModal({
   const isEdit = !!entry?.id;
   const primaryEmo = emotions[0] ? EMOTIONS[emotions[0].id] : null;
   const coverColor = primaryEmo?.color || "var(--oxblood)";
-  const entryNo = entry?.id ? String(entry.id).slice(-3).padStart(3, "0") : "NEW";
   const firstWords = title ? title.split(" ").slice(0, 3).join(" ") : "";
 
   return (
     // Dialog semantics (role/aria-modal/focus trap) are owned by the wrapping
     // <Modal> now — don't duplicate them here. [F1.7]
     <div className={`em-card ${wizard ? "em-wiz" : ""}`}>
-      <div className="em-left" style={{ background: `linear-gradient(155deg, ${coverColor}, color-mix(in srgb, ${coverColor} 50%, #000))` }}>
-        <div className="em-left-frame" />
-        <div className="em-left-content">
-          <div>
-            <div className="em-left-eyebrow">{isEdit ? `ENTRY № ${entryNo} · IN YOUR SHELF` : "NEW ENTRY · NOT ON THE SHELF YET"}</div>
-            <div className="em-left-author">{author || "—"}</div>
-          </div>
-          <div>
-            <div className="em-left-title">{title || "Untitled volume"}</div>
-            <div className="em-left-int-wrap">
-              <div className="em-left-int-label">{topStrength != null ? "STRONGEST FELT" : fine ? "IT WAS FINE" : "UNTAGGED"}</div>
-              <div className="em-left-int-row">
-                <span className="em-left-int-num">{topStrength ?? "—"}</span>
-                {topStrength != null && <span className="em-left-int-of">/ 10</span>}
-              </div>
-              <div className="em-left-int-word">
-                {topStrength != null
-                  ? `${INTENSITY_LABELS[topStrength] || ""}.`
-                  : emotions.length
-                    ? `${emotions.length} feeling${emotions.length === 1 ? "" : "s"} tagged`
-                    : fine ? "no feeling recorded." : "feelings: tbd"}
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* The book, as it stands: what you're editing, in plain words. */}
+      <div className="em-left">
+        <Cover url={coverUrl} title={title || "Untitled"} author={author} color={coverColor} className="em-left-cover" />
+        <div className="em-left-title">{title || "Untitled"}</div>
+        {author && <div className="em-left-author">{author}</div>}
+        <dl className="em-left-facts">
+          <dt>Status</dt>
+          <dd>{STATUS_OPTIONS.find((o) => o.value === status)?.label || status}</dd>
+          {startedAt && <><dt>Started</dt><dd>{fullDate(startedAt)}</dd></>}
+          {finishedAt && <><dt>Finished</dt><dd>{fullDate(finishedAt)}</dd></>}
+        </dl>
       </div>
 
       <div className="em-right">
@@ -469,10 +459,13 @@ export default function EntryModal({
           </>
         ) : (
           <>
-            <div className="label" style={{ marginBottom: 8 }}>{isEdit ? `edit · entry no. ${entryNo}` : "new entry"}</div>
+            {isEdit && <div className="label" style={{ marginBottom: 8 }}>Edit entry</div>}
             <h2 className="em-h">
-              {firstWords ? <>What did <em>{firstWords}</em> do to you?</> : "ok. who did this to you."}
+              {isEdit
+                ? (firstWords ? <>What did <em>{firstWords}</em> do to you?</> : "Edit entry")
+                : "Add a book"}
             </h2>
+            {!isEdit && <p className="em-sub">ok. who did this to you.</p>}
           </>
         )}
 
@@ -525,14 +518,13 @@ export default function EntryModal({
               </div>
             )}
           </div>
-          {!coverUrl && (
-            <input
-              className="em-input em-input-author"
-              placeholder="Author"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-            />
-          )}
+          <input
+            className="em-input em-input-author"
+            placeholder="Author"
+            aria-label="Author"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+          />
 
           {/* aria-live, because it appears mid-typing rather than on an action —
               a sighted user sees it arrive; a screen reader user is told. */}
@@ -583,7 +575,7 @@ export default function EntryModal({
                 type="button"
                 role="radio"
                 aria-checked={status === o.value}
-                className={`em-status-opt ${status === o.value ? "active" : ""}`}
+                className={`chip em-status-opt ${status === o.value ? "active" : ""}`}
                 onClick={() => setStatus(o.value)}
               >
                 {o.label}
@@ -592,6 +584,7 @@ export default function EntryModal({
           </div>
           {status !== "want_to_read" && (
             <div className="em-dates">
+              {(isEdit || startedAt || !["finished", "reread"].includes(status)) && (
               <label className="em-date">
                 <span className="label-sm em-field-label">started</span>
                 <input
@@ -602,6 +595,7 @@ export default function EntryModal({
                   onChange={(e) => setStartedAt(e.target.value)}
                 />
               </label>
+              )}
               {(status === "finished" || status === "reread") && (
                 <label className="em-date">
                   <span className="label-sm em-field-label">finished</span>
@@ -694,6 +688,7 @@ export default function EntryModal({
                           type="range"
                           min="1" max="10"
                           value={strength}
+                          style={sliderStyle(e.color, strength)}
                           aria-label={`${label} strength`}
                           onChange={(ev) => setStrength(id, +ev.target.value)}
                         />
@@ -776,13 +771,14 @@ export default function EntryModal({
                   <div className="em-strength-row" key={id}>
                     <span className="em-strength-name">
                       <span className="swatch" style={{ background: e.color }} />
-                      {label}
+                      <span className="em-strength-text" title={label}>{label}</span>
                     </span>
                     <input
                       className="em-strength-range"
                       type="range"
                       min="1" max="10"
                       value={strength}
+                      style={sliderStyle(e.color, strength)}
                       aria-label={`${label} strength`}
                       onChange={(ev) => setStrength(id, +ev.target.value)}
                     />
@@ -864,8 +860,9 @@ export default function EntryModal({
           </summary>
 
           <div className="em-field">
-            <div className="label-sm em-field-label">the line that lives in your head rent free</div>
+            <label className="label-sm em-field-label" htmlFor="em-quote">The line that lives in your head</label>
             <textarea
+              id="em-quote"
               className="em-input em-textarea em-quote"
               data-field="quote"
               placeholder="Optional — the quote you can't forget…"
@@ -876,14 +873,15 @@ export default function EntryModal({
           </div>
 
           <div className="em-field">
-            <div className="label-sm em-field-label">private notes</div>
+            <label className="label-sm em-field-label" htmlFor="em-notes">Private notes</label>
             <textarea
-              className="em-input em-textarea"
+              id="em-notes"
+              className="em-input em-textarea em-notes"
               data-field="notes"
               placeholder="Just for you — thoughts, context, where you were…"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              rows={2}
+              rows={6}
             />
           </div>
 
@@ -920,38 +918,39 @@ export default function EntryModal({
           </div>
         ) : (
         <div className="em-footer">
-          {isEdit ? (
-            <button className="em-remove" onClick={handleDelete}>– remove from shelf</button>
-          ) : <span />}
-          <div style={{ display: "flex", gap: 10 }}>
+          <div className="em-footer-actions">
             {isEdit && onCheckin && entry?.status === "reading" && (
               <button className="btn ghost em-checkin" onClick={() => onCheckin(entry)}>
-                ◐ check in
+                ◐ Check in
               </button>
             )}
             {isEdit && onFinish && !closed.includes(entry?.status) && (
               <button className="btn ghost em-finish" onClick={() => onFinish(entry)}>
-                ✦ finish this book
+                ✦ Finish this book
               </button>
             )}
             {isEdit && canTraceArc && closed.includes(entry?.status) && (
               <button className="btn ghost em-finish" onClick={() => onFinish(entry)}>
-                ✦ trace its arc
+                ✦ Trace its arc
               </button>
             )}
-            <button className="btn ghost" onClick={onClose}>cancel</button>
+            <button className="btn ghost" onClick={onClose}>Cancel</button>
             {!isEdit && canTraceArc && closed.includes(status) && (
               <button className="btn ghost em-finish" onClick={() => handleSave({ traceArc: true })}
                 disabled={!title.trim()}>
-                shelve it &amp; trace its arc
+                Shelve it &amp; trace its arc
               </button>
             )}
             {/* The label carries the warning, so the click doesn't have to be
                 intercepted. "shelve it again" is an accurate description of what
                 the button is about to do — no confirm step, no disabled state. */}
             <button className="btn brass" onClick={() => handleSave()} disabled={!title.trim()}>
-              {isEdit ? "save changes" : duplicate ? "shelve it again" : "shelve it"}
+              {isEdit ? "Save changes" : duplicate ? "Shelve it again" : "Shelve it"}
             </button>
+            {/* Destructive, so last in the row and set apart from Save. */}
+            {isEdit && (
+              <button className="btn danger quiet em-remove" onClick={handleDelete}>Remove from shelf</button>
+            )}
           </div>
         </div>
         )}

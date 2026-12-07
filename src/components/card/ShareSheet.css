@@ -15,9 +15,9 @@
 .share-sheet-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   color: var(--ink);
 }
 
@@ -28,13 +28,13 @@
   align-items: center;
   min-height: 160px;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
   background: var(--bg-field, rgba(0, 0, 0, 0.04));
 }
 .share-preview-img {
   display: block;
   max-width: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 .share-preview-img--story,
@@ -44,7 +44,7 @@
 .share-preview-wait {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-quiet);
   text-align: center;
 }
@@ -60,9 +60,9 @@
   padding: 0;
   margin-bottom: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
 }
@@ -76,7 +76,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font: 500 14px var(--font-body);
   color: var(--ink);
   cursor: pointer;
@@ -89,7 +89,7 @@
   cursor: pointer;
 }
 .share-format.is-on { background: var(--ink); border-color: var(--ink); color: var(--bg-card, #fbf5e3); }
-.share-format:focus-within { outline: 2px solid var(--brass); outline-offset: 2px; }
+.share-format:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .share-switches { display: flex; flex-direction: column; gap: 2px; }
 .share-switch {
@@ -97,7 +97,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font: 400 15px var(--font-body);
+  font: 400 16px var(--font-body);
   color: var(--ink);
   cursor: pointer;
 }
@@ -116,7 +116,7 @@
 .share-primary {
   min-height: 52px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: var(--ink);
   color: var(--bg-card, #fbf5e3);
   font: 600 16px var(--font-body);
@@ -126,17 +126,17 @@
 .share-btn {
   min-height: 48px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
-  font: 500 15px var(--font-body);
+  font: 500 16px var(--font-body);
   cursor: pointer;
 }
 .share-primary:disabled,
 .share-btn:disabled { opacity: 0.5; cursor: default; }
 .share-primary:focus-visible,
 .share-btn:focus-visible,
-.share-text-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.share-text-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .share-link {
   display: flex;

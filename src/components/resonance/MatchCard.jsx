@@ -2,6 +2,7 @@ import { isPlaceholderCover } from "../BookCard";
 import { titleCase } from "../../utils/titleCase";
 import { useState } from "react";
 import { EMOTIONS } from "../../services/emotions";
+import { dateTimeTitle, feedDate } from "../../services/dates";
 import NoteComposer from "./NoteComposer";
 
 /**
@@ -128,7 +129,7 @@ export default function MatchCard({ match, onReach, onAccept, onDecline, onOpenT
 
   const body = (
     <div className="rm-body">
-        <div className="rm-kicker">· someone else read this ·</div>
+        <div className="rm-kicker">someone else read this</div>
         <h3 className="rm-title">{title}</h3>
         {match.book_author && <div className="rm-author">{match.book_author}</div>}
 
@@ -287,7 +288,7 @@ export function ThreadRow({ match, onOpen, active = false }) {
       className={`rt-row ${active ? "is-active" : ""}`}
       onClick={onOpen}
       aria-current={active || undefined}
-      aria-label={`Open the letters with @${match.handle || "your reader"}`}
+      aria-label={`Open the letters with @${match.handle || "your reader"}${match.unread ? ", new letter" : ""}`}
     >
       {cover
         ? <img className="rt-row-cover" src={cover} alt="" />
@@ -298,6 +299,12 @@ export function ThreadRow({ match, onOpen, active = false }) {
           {titleCase(match.book_title)}
           {match.book_author && <span className="rt-row-author"> · {match.book_author}</span>}
         </span>
+      </span>
+      <span className="rt-row-side">
+        {match.last_activity_at && (
+          <span className="rt-row-when" title={dateTimeTitle(match.last_activity_at)}>{feedDate(match.last_activity_at)}</span>
+        )}
+        {match.unread && <span className="unread-dot" aria-hidden="true" />}
       </span>
       <span className="rt-row-chev" aria-hidden="true">→</span>
     </button>

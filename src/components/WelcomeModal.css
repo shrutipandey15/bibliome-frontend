@@ -3,12 +3,12 @@
 .wel-eyebrow { color: var(--ink-quiet); }
 .wel-title {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1.12;
   color: var(--ink);
   margin: 0;
 }
-.wel-title em { font-style: italic; color: var(--brass); }
+.wel-title em { font-style: italic; color: var(--brass-ink); }
 .wel-body {
   font-family: var(--font-display);
   font-size: 16px;
@@ -26,5 +26,5 @@
 
 @media (max-width: 640px) {
   .wel { padding: 24px; }
-  .wel-title { font-size: 26px; }
+  .wel-title { font-size: 28px; }
 }

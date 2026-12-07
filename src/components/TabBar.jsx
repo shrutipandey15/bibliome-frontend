@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Library, Dna, MessageCircle, NotebookPen } from "lucide-react";
 
 /**
@@ -26,25 +26,23 @@ import { Library, Dna, MessageCircle, NotebookPen } from "lucide-react";
 const TABS = [
   { id: "shelf",   label: "Shelf",   Icon: Library,       to: "/" },
   { id: "dna",     label: "DNA",     Icon: Dna,           to: "/?view=dna" },
-  { id: "echoes",  label: "Echo",    Icon: MessageCircle, to: "/echoes" },
+  { id: "echoes",  label: "Echoes",  Icon: MessageCircle, to: "/echoes" },
   // Deliberately unadorned: no streak, no count, no "you haven't written in
   // 4 days". A journal that nags is a journal you start lying to.
   { id: "journal", label: "Journal", Icon: NotebookPen,   to: "/journal" },
 ];
 
 export default function TabBar({ active, shelfCount, barOnly = false, ribbonOnly = false, fab = null }) {
-  const navigate = useNavigate();
-
   return (
     <nav className={`rr-tabs ${barOnly ? "rr-tabs-baronly" : ""} ${ribbonOnly ? "rr-tabs-ribbon" : ""}`} aria-label="Sections">
       {fab}
       {TABS.map((t) => {
         const on = active === t.id;
         return (
-          <button
+          <Link
             key={t.id}
+            to={t.to}
             className={`rr-tab ${on ? "active" : ""}`}
-            onClick={() => navigate(t.to)}
             aria-current={on ? "page" : undefined}
           >
             <t.Icon size={19} className="rr-tab-icon" aria-hidden="true" />
@@ -52,7 +50,7 @@ export default function TabBar({ active, shelfCount, barOnly = false, ribbonOnly
             {t.id === "shelf" && shelfCount !== undefined && (
               <span className="rr-tab-count">{String(shelfCount).padStart(2, "0")}</span>
             )}
-          </button>
+          </Link>
         );
       })}
     </nav>

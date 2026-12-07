@@ -45,7 +45,7 @@ describe("CollectionsEditor [F2.8]", () => {
     const onChanged = vi.fn().mockResolvedValue();
     render(<MemoryRouter><CollectionsEditor collections={[]} shelf={shelf} onChanged={onChanged} /></MemoryRouter>);
 
-    await userEvent.click(screen.getByRole("button", { name: /start a shelf/i }));
+    await userEvent.click(screen.getByRole("button", { name: /new collection/i }));
     await userEvent.type(screen.getByLabelText(/collection name/i), "books that ruined me");
     await userEvent.click(screen.getByRole("button", { name: /^create$/i }));
 
@@ -62,6 +62,7 @@ describe("CollectionsEditor [F2.8]", () => {
     render(<MemoryRouter><CollectionsEditor collections={collections} shelf={shelf} onChanged={onChanged} /></MemoryRouter>);
 
     await userEvent.click(screen.getByRole("button", { name: /Comfort reads/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^edit$/i }));
     await userEvent.click(screen.getByLabelText(/choose a book from your shelf/i));
     await userEvent.click(screen.getByRole("option", { name: /Piranesi/i }));
     await userEvent.click(screen.getByRole("button", { name: /^add$/i }));
@@ -76,6 +77,7 @@ describe("CollectionsEditor [F2.8]", () => {
     render(<MemoryRouter><CollectionsEditor collections={collections} shelf={shelf} onChanged={onChanged} /></MemoryRouter>);
 
     await userEvent.click(screen.getByRole("button", { name: /Comfort reads/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^edit$/i }));
     await userEvent.click(screen.getByLabelText(/choose a book from your shelf/i));
     expect(screen.getAllByRole("option")).toHaveLength(2);
 
@@ -100,6 +102,7 @@ describe("CollectionsEditor [F2.8]", () => {
     render(<MemoryRouter><CollectionsEditor collections={collections} shelf={shelf} onChanged={vi.fn()} /></MemoryRouter>);
 
     await userEvent.click(screen.getByRole("button", { name: /Comfort reads/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^edit$/i }));
     await userEvent.click(screen.getByLabelText(/choose a book from your shelf/i));
     await userEvent.type(screen.getByLabelText(/search your shelf/i), "zzzz");
 
@@ -113,6 +116,7 @@ describe("CollectionsEditor [F2.8]", () => {
     render(<MemoryRouter><CollectionsEditor collections={ordered} shelf={shelf} onChanged={onChanged} /></MemoryRouter>);
 
     await userEvent.click(screen.getByRole("button", { name: /Ordered/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^edit$/i }));
     await userEvent.click(screen.getByRole("button", { name: /move Second up/i }));
     expect(reorderCollection).toHaveBeenCalledWith("c1", ["e2", "e1"]);
   });
@@ -131,6 +135,7 @@ describe("CollectionsEditor [F2.8]", () => {
     render(<MemoryRouter><CollectionsEditor collections={ordered} shelf={shelf} onChanged={onChanged} /></MemoryRouter>);
 
     await userEvent.click(screen.getByRole("button", { name: /Ordered/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^edit$/i }));
     await userEvent.click(screen.getByRole("button", { name: /delete collection/i }));
     expect(deleteCollection).not.toHaveBeenCalled();  // one click is not enough
 
@@ -147,5 +152,26 @@ describe("CollectionsEditor [F2.8]", () => {
     expect(screen.queryByRole("button", { name: /Shelf 7/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /all 9 collections/i }));
     expect(screen.getByRole("button", { name: /Shelf 7/i })).toBeInTheDocument();
+  });
+  it("opens a collection to read first; Edit brings the controls, Done puts them away", async () => {
+    render(<MemoryRouter><CollectionsEditor collections={ordered} shelf={shelf} onChanged={vi.fn()} /></MemoryRouter>);
+    await userEvent.click(screen.getByRole("button", { name: /Ordered/i }));
+    expect(screen.getAllByText("First").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /move Second up/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete collection/i })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    expect(screen.getByRole("button", { name: /move Second up/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^done$/i }));
+    expect(screen.queryByRole("button", { name: /move Second up/i })).not.toBeInTheDocument();
+  });
+
+  it("shows every collection, uncapped, on the Collections page", () => {
+    const many = Array.from({ length: 9 }, (_, i) => ({
+      id: `c${i}`, title: `Shelf ${i}`, visibility: "private", position: i, books: [],
+    }));
+    render(<MemoryRouter><CollectionsEditor collections={many} shelf={shelf} onChanged={vi.fn()} all /></MemoryRouter>);
+    expect(screen.getByRole("button", { name: /Shelf 8/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /all 9 collections/i })).not.toBeInTheDocument();
   });
 });

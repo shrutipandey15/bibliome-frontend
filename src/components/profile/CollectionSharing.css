@@ -11,16 +11,16 @@
   align-items: baseline;
   gap: 10px;
   margin: 0 0 12px;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
   font-weight: 400;
 }
 .col-share-count {
   text-transform: none;
-  letter-spacing: 0;
-  font-style: italic;
+  letter-spacing: normal;
+  font-family: var(--font-display); font-style: italic;
   color: var(--ink-faint);
 }
 
@@ -33,24 +33,15 @@
   align-items: baseline;
   gap: 8px;
   padding: 4px 0;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
-.col-share-handle em { font-style: italic; color: var(--ink-faint); }
-.col-share-role {
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: 1px 8px;
-  color: var(--ink-faint);
-}
+.col-share-role { color: var(--ink-quiet); }
 
 .col-share-invite { margin-top: 6px; }
 
 .col-share-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--ink-faint);
   margin-bottom: 8px;
@@ -62,10 +53,10 @@
   min-width: 0;
   background: rgba(0, 0, 0, 0.18);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 8px 10px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8rem;
+  font-size: 12px;
   color: inherit;
 }
 
@@ -77,7 +68,7 @@
   margin-top: 10px;
 }
 .col-share-hint {
-  font-size: 0.76rem;
+  font-size: 12px;
   color: var(--ink-faint);
 }
 
@@ -86,7 +77,7 @@
   border: none;
   padding: 0;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 14px;
   color: var(--ink-faint);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -96,7 +87,7 @@
 
 .col-share-error {
   margin: 10px 0 0;
-  font-size: 0.82rem;
+  font-size: 14px;
   color: var(--danger, #c2705f);
 }
 
@@ -116,12 +107,11 @@
   gap: 4px 12px;
 }
 .col-chat-link {
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid var(--rule);
 }
 .col-chat-link:hover { border-bottom-color: currentColor; }
-.col-chat-link-hint { font-size: 0.78rem; color: var(--ink-faint); }
+.col-chat-link-hint { font-size: 12px; color: var(--ink-faint); }

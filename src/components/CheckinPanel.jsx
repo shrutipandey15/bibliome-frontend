@@ -3,6 +3,7 @@ import { inkOf } from "../services/contrast";
 import { EMO_LIST, EMOTIONS } from "../services/emotions";
 import { getCheckins, createCheckin } from "../services/api";
 import "./CheckinPanel.css";
+import { feedDate, dateTimeTitle } from "../services/dates";
 
 /**
  * Currently-reading check-ins — "how's it feeling now?" [F2.3 / B2.3]
@@ -14,16 +15,6 @@ import "./CheckinPanel.css";
 
 const MAX_NOTE = 80;
 
-function timeAgo(iso) {
-  const then = new Date(iso).getTime();
-  const mins = Math.round((Date.now() - then) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.round(hrs / 24);
-  return `${days}d ago`;
-}
 
 export default function CheckinPanel({ entry, onClose }) {
   const [checkins, setCheckins] = useState([]);
@@ -90,7 +81,7 @@ export default function CheckinPanel({ entry, onClose }) {
         />
         {error && <div className="ci-error" role="alert" aria-live="assertive">{error}</div>}
         <button className="btn brass" onClick={submit} disabled={!emotion || saving}>
-          {saving ? "saving…" : "log this moment"}
+          {saving ? "Saving…" : "Log this moment"}
         </button>
       </div>
 
@@ -111,7 +102,7 @@ export default function CheckinPanel({ entry, onClose }) {
                     <div className="ci-item-emo" style={{ color: inkOf(emo.color) }}>{emo.label}</div>
                     {c.note && <div className="ci-item-note">“{c.note}”</div>}
                   </div>
-                  <span className="ci-item-time">{timeAgo(c.created_at)}</span>
+                  <span className="ci-item-time" title={dateTimeTitle(c.created_at)}>{feedDate(c.created_at)}</span>
                 </li>
               );
             })}
@@ -120,7 +111,7 @@ export default function CheckinPanel({ entry, onClose }) {
       </div>
 
       <div className="ci-footer">
-        <button className="btn ghost" onClick={onClose}>done</button>
+        <button className="btn ghost" onClick={onClose}>Done</button>
       </div>
     </div>
   );

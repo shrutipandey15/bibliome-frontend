@@ -18,16 +18,5 @@ import "@fontsource-variable/dm-sans/opsz.css";
 // Labels.
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
-// Handwriting accents.
+// Handwriting: only the "click any spine" flourish on the shelf.
 import "@fontsource-variable/caveat/wght.css";
-// The display fallback, and the collection chat's own pairing.
-import "@fontsource-variable/cormorant-garamond/wght.css";
-import "@fontsource-variable/cormorant-garamond/wght-italic.css";
-import "@fontsource/spectral/300.css";
-import "@fontsource/spectral/400.css";
-import "@fontsource/spectral/500.css";
-import "@fontsource/spectral/600.css";
-import "@fontsource/spectral/300-italic.css";
-import "@fontsource/spectral/400-italic.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";

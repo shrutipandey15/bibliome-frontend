@@ -17,7 +17,9 @@ import "./CollectionSharing.css";
  * the copy says so. Anything that re-renders it away has lost it for good, which
  * is why nothing here refetches invites — there is nothing to refetch.
  */
-export default function CollectionSharing({ collection, onLeft }) {
+// `readOnly`: just who is in it — the collection's read view (UI brief, Phase 6).
+// Invites and leaving live behind Edit.
+export default function CollectionSharing({ collection, onLeft, readOnly = false }) {
   // Read the viewer from auth rather than taking a prop: the profile payload
   // does not carry a user id, and threading one down through two components to
   // answer "is this me?" invites the two sources disagreeing.
@@ -98,16 +100,17 @@ export default function CollectionSharing({ collection, onLeft }) {
       <ul className="col-share-members">
         {members.map((m) => (
           <li key={m.user_id} className="col-share-member">
+            {/* One line: "@name (you) · Owner". */}
             <span className="col-share-handle">
               {m.handle ? `@${m.handle}` : "a reader"}
-              {m.user_id === currentUserId && <em> (you)</em>}
+              {m.user_id === currentUserId && " (you)"}
+              {m.role === "owner" && <span className="col-share-role"> · Owner</span>}
             </span>
-            {m.role === "owner" && <span className="col-share-role">owner</span>}
           </li>
         ))}
       </ul>
 
-      {isOwner ? (
+      {readOnly ? null : isOwner ? (
         <div className="col-share-invite">
           {link ? (
             <>
@@ -126,7 +129,7 @@ export default function CollectionSharing({ collection, onLeft }) {
                   onFocus={(e) => e.target.select()}
                 />
                 <button className="btn brass" onClick={copy}>
-                  {copied ? "copied" : "copy"}
+                  {copied ? "Copied" : "Copy"}
                 </button>
               </div>
               <div className="col-share-linkfoot">
@@ -140,7 +143,7 @@ export default function CollectionSharing({ collection, onLeft }) {
             </>
           ) : (
             <button className="btn ghost" disabled={busy} onClick={mint}>
-              + create an invite link
+              + Create an invite link
             </button>
           )}
         </div>

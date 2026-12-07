@@ -335,7 +335,7 @@ describe("DNAView — the counts ledger and blind spots (mockup pass)", () => {
     await renderView({ profile: counted, username: "alice", stats });
     const section = screen.getByRole("heading", { name: "Your contradiction" }).closest("section");
     expect(section.textContent).toMatch(/Both are true/);
-    expect(section.querySelector(".insight-basis").textContent).toMatch(/from 47 books · you told me: comfort/);
+    expect(section.querySelector(".insight-basis").textContent).toMatch(/from 47 books with feelings logged · you told me: comfort/);
     expect(screen.getByText(/you said you read for/)).toBeInTheDocument();
     // Everywhere else keeps its basis without the stated-for clause.
     const others = [...document.querySelectorAll(".insight-basis")].filter((o) => !section.contains(o));

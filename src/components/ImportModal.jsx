@@ -64,7 +64,7 @@ export default function ImportModal({ onClose, onImported }) {
           )}
           <div className="imp-footer">
             <button className="btn brass" onClick={onClose}>
-              {result.imported > 0 ? "see my shelf" : "done"}
+              {result.imported > 0 ? "See my shelf" : "Done"}
             </button>
           </div>
         </div>
@@ -93,9 +93,9 @@ export default function ImportModal({ onClose, onImported }) {
           {error && <div className="imp-error" role="alert" aria-live="assertive">{error}</div>}
 
           <div className="imp-footer">
-            <button className="btn ghost" onClick={onClose} disabled={busy}>cancel</button>
+            <button className="btn ghost" onClick={onClose} disabled={busy}>Cancel</button>
             <button className="btn brass" onClick={run} disabled={!file || busy}>
-              {busy ? "importing…" : "import library"}
+              {busy ? "Importing…" : "Import library"}
             </button>
           </div>
         </>

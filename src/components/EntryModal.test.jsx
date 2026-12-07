@@ -219,7 +219,7 @@ describe("EntryModal new vocabulary + per-emotion intensity [Part A/B/C]", () =>
     render(<EntryModal entry={base()} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByText(/put it down/i)).not.toBeInTheDocument();
     expect(screen.getByRole("radiogroup", { name: "how did it land?" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: "loved it" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Loved it" }));
     // A book that landed is never asked what went wrong.
     expect(screen.queryByRole("radiogroup", { name: /what went wrong/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
@@ -229,8 +229,8 @@ describe("EntryModal new vocabulary + per-emotion intensity [Part A/B/C]", () =>
   it("asks what went wrong only after mixed or not for me, and saves it", async () => {
     const onSave = vi.fn();
     render(<EntryModal entry={base()} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
-    await userEvent.click(screen.getByRole("radio", { name: "not for me" }));
-    await userEvent.click(screen.getByRole("radio", { name: "overhyped" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Not for me" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Overhyped" }));
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
     expect(onSave.mock.calls[0][0]).toMatchObject({ verdict: "not_for_me", verdict_reason: "overhyped" });
   });
@@ -262,7 +262,7 @@ describe("EntryModal new vocabulary + per-emotion intensity [Part A/B/C]", () =>
     const onSave = vi.fn();
     render(<EntryModal entry={base({ status: "abandoned" })} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByText(/put it down/i)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: "just drifted" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Just drifted" }));
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
     expect(onSave.mock.calls[0][0]).toMatchObject({ dnf_reason: "drifted" });
   });
@@ -425,6 +425,7 @@ describe("reaching the three-beat arc", () => {
     const onSave = vi.fn();
     render(<EntryModal entry={null} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} onFinish={vi.fn()} />);
     await userEvent.type(screen.getByPlaceholderText(/search for a book/i), "Circe");
+    await userEvent.click(screen.getByRole("radio", { name: "Finished" }));   // a new book starts as Reading
     await userEvent.click(screen.getByRole("button", { name: /shelve it & trace its arc/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][2]).toEqual({ traceArc: true });
@@ -432,6 +433,25 @@ describe("reaching the three-beat arc", () => {
 });
 
 // Fix brief #11: Escape meant for the search dropdown closed the whole form.
+describe("Add a book defaults", () => {
+  it("starts as Reading, asks only for the start date, and is headed Add a book", () => {
+    render(<EntryModal entry={null} onSave={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Add a book" })).toBeInTheDocument();
+    expect(screen.getByText("ok. who did this to you.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Reading" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText("started")).toBeInTheDocument();
+    expect(screen.queryByText("finished")).toBeNull();
+  });
+
+  it("asks “Discard this book?” only for a new book", async () => {
+    const { confirmDiscard } = await import("./EntryModal");
+    const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+    confirmDiscard(true, vi.fn(), true);
+    expect(ask).toHaveBeenLastCalledWith("Discard this book?");
+    ask.mockRestore();
+  });
+});
+
 describe("Escape and unsaved drafts", () => {
   it("Escape closes the search dropdown, not the form", async () => {
     const { searchBooks } = await import("../services/api");
@@ -470,5 +490,18 @@ describe("Escape and unsaved drafts", () => {
     confirmDiscard(true, close);
     expect(close).toHaveBeenCalledTimes(2);
     confirm.mockRestore();
+  });
+});
+
+describe("Remove from shelf asks first (ui brief 2.1)", () => {
+  const entry = { id: "abc", title: "Piranesi", author: "Susanna Clarke", status: "finished", emotions: [] };
+  it.each([[false, 0], [true, 1]])("confirm → %s removes %i time(s)", async (answer, calls) => {
+    const onDelete = vi.fn();
+    const spy = vi.spyOn(window, "confirm").mockReturnValue(answer);
+    render(<EntryModal entry={entry} onSave={vi.fn()} onDelete={onDelete} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove from shelf" }));
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("Piranesi"));
+    expect(onDelete).toHaveBeenCalledTimes(calls);
+    spy.mockRestore();
   });
 });

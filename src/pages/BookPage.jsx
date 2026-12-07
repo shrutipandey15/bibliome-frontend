@@ -79,7 +79,7 @@ export default function BookPage() {
     return (
       <div className="bk bk-state" role="alert">
         <p>{gone ? "That book isn’t on your shelf." : "Couldn’t open this book."}</p>
-        {!gone && <button type="button" className="bk-btn" onClick={() => load(readParam)}>Try again</button>}
+        {!gone && <button type="button" className="btn secondary" onClick={() => load(readParam)}>Try again</button>}
         <Link className="bk-link" to="/">Back to your shelf</Link>
       </div>
     );
@@ -154,12 +154,16 @@ export default function BookPage() {
           <ChevronLeft size={16} aria-hidden="true" />
           Shelf
         </button>
-        <button type="button" className="bk-btn bk-btn--small" onClick={() => openEdit()}>Edit</button>
+        <button type="button" className="btn secondary" onClick={() => openEdit()}>Edit</button>
       </div>
 
       <main className="bk-main">
-        <BookHeader view={view} read={read} />
-
+        {/* At ≥1024px: cover and facts in a left column, the writing on the right. */}
+        <div className="bk-side">
+          <BookHeader view={view} read={read} />
+          <BookActions main={main} editLabel={editLabel} onEdit={() => openEdit()} editRef={editBtn} />
+        </div>
+        <div className="bk-body">
         {toRead ? (
           <p className="bk-muted bk-toread">Not read yet. Nothing is counted in your DNA until you start.</p>
         ) : (
@@ -177,10 +181,10 @@ export default function BookPage() {
               .filter((r) => r.read_number !== read.read_number && r.status !== "want_to_read")
               .map((r) => <EarlierReadCard key={r.read_number} read={r} onOpen={select} />)}
             <EchoList echoes={view.echoes} reread={reread} onWrite={() => setComposing(true)} />
-            <Firsts firsts={view.firsts} />
+            <Firsts firsts={view.firsts} selectedRead={view.selected_read} />
           </>
         )}
-        <BookActions main={main} editLabel={editLabel} onEdit={() => openEdit()} editRef={editBtn} />
+        </div>
       </main>
 
       {editing && (

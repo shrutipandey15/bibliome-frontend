@@ -2,14 +2,23 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render as rtlRender, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "../contexts/ThemeContext";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 
 // Every surface mounts under the app's ThemeProvider (App.jsx wraps the router).
 // Rendering a page without it is a test-only condition, so supply it here rather
 // than making `useTheme` tolerate being called outside its provider — a toggle
 // that silently does nothing is the bug this provider exists to prevent.
-const render = (ui, opts) => rtlRender(ui, { wrapper: ThemeProvider, ...opts });
-
-vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
+// A real router: a thread is its own URL (/resonance/:threadId), so opening and
+// closing one is navigation, and these tests follow it.
+const render = (ui, { path = "/resonance", ...opts } = {}) => rtlRender(
+  <MemoryRouter initialEntries={[path]}>
+    <Routes>
+      <Route path="/resonance" element={ui} />
+      <Route path="/resonance/:threadId" element={ui} />
+    </Routes>
+  </MemoryRouter>,
+  { wrapper: ThemeProvider, ...opts },
+);
 vi.mock("../services/api", () => ({
   getResonanceMatches: vi.fn(),
   reachOut: vi.fn(),
@@ -60,7 +69,7 @@ describe("ResonancePage — anonymity", () => {
     // No handle, no avatar, no link out to anyone.
     expect(container.textContent).not.toMatch(/@/);
     expect(container.querySelector("img[src]")).toBeNull();
-    expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector("a:not(.rr-tab)")).toBeNull(); // the tab bar is navigation, not a person
   });
 
   it("renders no counts of other readers anywhere", async () => {
@@ -166,6 +175,39 @@ describe("ResonanceThread — read state stays private", () => {
 
     expect(container.textContent).not.toMatch(/delivered|read receipt|last active|✓✓|double tick/i);
     expect(container.textContent).not.toMatch(/\b(seen|opened|read)\s+(your|this|the)\s+(letter|message|note)/i);
+  });
+});
+
+describe("ResonancePage — threads have URLs, rows say what's new (UI brief)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("opens a thread straight from /resonance/:threadId, and back closes it", async () => {
+    getResonanceMatches.mockResolvedValue(list([
+      { ...suggested, match_id: "m1", status: "connected", handle: "wren", thread_id: "t1" },
+    ]));
+    getThreadMessages.mockResolvedValue({
+      messages: [{ id: "x1", thread_id: "t1", handle: "wren", is_mine: false, body: "hello from wren", created_at: "2026-07-21T10:00:00Z" }],
+      next_before: null,
+    });
+    render(<ResonancePage />, { path: "/resonance/t1" });
+    expect(await screen.findByText("hello from wren")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /← Resonance/ }));
+    await waitFor(() => expect(screen.queryByText("hello from wren")).toBeNull());
+  });
+
+  it("marks a thread with a new letter, and dates its last activity", async () => {
+    getResonanceMatches.mockResolvedValue(list([
+      { ...suggested, match_id: "m1", status: "connected", handle: "wren", thread_id: "t1",
+        unread: true, last_activity_at: "2026-07-21T10:00:00Z" },
+      { ...suggested, match_id: "m2", status: "connected", handle: "otto", thread_id: "t2",
+        unread: false, last_activity_at: "2026-07-20T10:00:00Z" },
+    ]));
+    render(<ResonancePage />);
+    const wren = await screen.findByRole("button", { name: "Open the letters with @wren, new letter" });
+    expect(wren.querySelector(".unread-dot")).not.toBeNull();
+    expect(wren).toHaveTextContent("21 Jul 2026");
+    const otto = screen.getByRole("button", { name: "Open the letters with @otto" });
+    expect(otto.querySelector(".unread-dot")).toBeNull();
   });
 });
 

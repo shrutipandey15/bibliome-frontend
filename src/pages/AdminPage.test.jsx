@@ -161,3 +161,16 @@ describe("dashboard figures (fix brief 2, #43)", () => {
     expect(within(card).getByText("3")).toBeInTheDocument();
   });
 });
+
+describe("AdminPage — token cleanup (UI brief, Phase 7)", () => {
+  it("counts in the right number and asks before deleting", async () => {
+    apiFetch.mockImplementation((path) =>
+      Promise.resolve({ ok: true, json: async () => (path === "/admin/dashboard" ? { ...stats, expired_refresh_tokens: 1 } : []) })
+    );
+    window.confirm.mockReturnValue(false);
+    render(<AdminPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Clean up 1 expired token" }));
+    expect(window.confirm).toHaveBeenCalled();
+    expect(apiFetch).not.toHaveBeenCalledWith("/admin/cleanup-tokens", expect.anything());
+  });
+});

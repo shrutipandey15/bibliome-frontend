@@ -11,16 +11,16 @@ const view = (over = {}, read = {}) => ({
 });
 
 describe("lineSizePx — the kept line steps down at 120 and 300 characters", () => {
-  it.each([[1, 34], [120, 34], [121, 24], [300, 24], [301, 20]])("%i chars → %ipx", (n, px) => {
+  it.each([[1, 28], [120, 28], [121, 20], [300, 20], [301, 16]])("%i chars → %ipx", (n, px) => {
     expect(lineSizePx("x".repeat(n))).toBe(px);
   });
   it("counts characters, not UTF-16 units", () => {
-    expect(lineSizePx("😀".repeat(120))).toBe(34);
+    expect(lineSizePx("😀".repeat(120))).toBe(28);
   });
 });
 
 it("title drops to 28px past ~14 characters", () => {
-  expect(titleSizePx("1984")).toBe(34);
+  expect(titleSizePx("1984")).toBe(40);
   expect(titleSizePx("The Hero of Ages")).toBe(28);
 });
 

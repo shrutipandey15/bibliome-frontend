@@ -21,7 +21,7 @@ export default function CollectionChatPage() {
   return (
     <div className="ccp">
       <div className="ccp-head">
-        <Link to="/me" className="ccp-back">← your study</Link>
+        <Link to="/collections" className="ccp-back">← Collections</Link>
         {/* The title rides in on router state. A deep link or a refresh has
             none, and fetching a whole profile to recover one string is not
             worth it — the conversation names itself. */}

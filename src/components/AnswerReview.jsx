@@ -27,8 +27,8 @@ export default function AnswerReview() {
       {items.map((a) => (
         <div key={a.id} className="card" style={{ marginBottom: 12, display: "grid", gap: 6 }}>
           <div className="label-sm">{a.period} · {a.question}</div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>{a.note}</div>
-          {a.book_title && <div style={{ fontSize: 13, color: "var(--ink-quiet)" }}>on {a.book_title}</div>}
+          <div style={{ fontFamily: "var(--font-display)", fontSize: 20 }}>{a.note}</div>
+          {a.book_title && <div style={{ fontSize: 14, color: "var(--ink-quiet)" }}>on {a.book_title}</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
             <button className="btn brass" onClick={() => decide(a.id, true)}><Check size={14} /> Approve</button>
             <button className="btn ghost" onClick={() => decide(a.id, false)}><X size={14} /> Reject</button>

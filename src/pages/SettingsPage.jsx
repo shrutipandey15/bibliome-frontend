@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { OPERATOR } from "./legalContent";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Modal from "../components/Modal";
@@ -11,13 +12,13 @@ import ReadForQuestion from "../components/dna/ReadForQuestion";
 import "./SettingsPage.css";
 
 const SECTIONS = [
-  { id: "profile",       label: "Profile",        glyph: "◐" },
-  { id: "visibility",    label: "Visibility",     glyph: "◉" },
-  { id: "notifications", label: "Notifications",  glyph: "◔" },
-  { id: "account",       label: "Account",        glyph: "◈" },
-  { id: "security",      label: "Security",       glyph: "✦" },
-  { id: "data",          label: "Your data",      glyph: "◇" },
-  { id: "danger",        label: "Danger zone",    glyph: "×" },
+  { id: "profile",       label: "Profile" },
+  { id: "visibility",    label: "Visibility" },
+  { id: "notifications", label: "Notifications" },
+  { id: "account",       label: "Account" },
+  { id: "security",      label: "Security" },
+  { id: "data",          label: "Your data" },
+  { id: "danger",        label: "Danger zone" },
 ];
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -257,7 +258,7 @@ export default function SettingsPage() {
   // what stops the two navigations from drifting apart.
   const railItems = [
     ...SECTIONS,
-    ...(user?.is_admin ? [{ id: "admin", label: "Admin", glyph: "‡", to: "/admin" }] : []),
+    ...(user?.is_admin ? [{ id: "admin", label: "Admin", to: "/admin" }] : []),
   ];
   const currentLabel = SECTIONS.find((s) => s.id === section)?.label ?? "Profile";
 
@@ -275,10 +276,9 @@ export default function SettingsPage() {
     <div className="set-page">
       <TabBar active={null} barOnly />
       <div className="set-header">
-        <button className="btn ghost set-back" onClick={() => navigate("/")} style={{ fontSize: 12 }}>← back to shelf</button>
         <div className="set-header-title">
-          <div className="label" style={{ marginBottom: 6 }}>· housekeeping ·</div>
-          <h1 className="set-h1">The <em>Drawer</em>.</h1>
+          <div className="label" style={{ marginBottom: 6 }}>housekeeping</div>
+          <h1 className="page-h1 set-h1">The <em>Drawer</em>.</h1>
         </div>
         <div className="set-header-stat">
           <div className="label-sm">member since</div>
@@ -288,7 +288,7 @@ export default function SettingsPage() {
       <div className="rule-dbl" style={{ marginBottom: 24 }} />
 
       {/* Phones only — CSS-hidden above 640, where the rail beside the body
-          carries this. Eight sections laid out as a wrapped grid of glyphs cost
+          carries this. Eight sections laid out as a wrapped grid cost
           most of a phone's first screen and still read as a wall; a sheet keeps
           the destination list one tap away and gives the panel the screen. */}
       <div className="set-secbar">
@@ -318,7 +318,6 @@ export default function SettingsPage() {
                 className={`set-sec-sheet-item ${section === item.id ? "is-here" : ""}`}
                 onClick={() => pickFromSheet(item)}
               >
-                <span className="set-rail-glyph" aria-hidden="true">{item.glyph}</span>
                 <span>{item.label}</span>
               </button>
             ))}
@@ -335,7 +334,6 @@ export default function SettingsPage() {
               className={`set-rail-item ${section === item.id ? "active" : ""}`}
               onClick={() => (item.to ? navigate(item.to) : setSection(item.id))}
             >
-              <span className="set-rail-glyph">{item.glyph}</span>
               <span>{item.label}</span>
             </button>
           ))}
@@ -357,11 +355,8 @@ export default function SettingsPage() {
                   maxLength={100}
                 />
               </div>
-              <button className="btn brass" onClick={handleSaveProfile} disabled={saving || !displayName.trim()}>
-                <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 15 }}>
-                  {saving ? "Saving" : "Save"}
-                </span>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.18em" }}>PROFILE</span>
+              <button className="btn primary" onClick={handleSaveProfile} disabled={saving || !displayName.trim()}>
+                {saving ? "Saving…" : "Save changes"}
               </button>
 
               <div className="rule" style={{ margin: "24px 0" }} />
@@ -377,13 +372,13 @@ export default function SettingsPage() {
                   maxLength={50}
                   aria-label="Public handle"
                 />
-                <p className="set-card-d" style={{ marginTop: 8, fontSize: 13 }}>
+                <p className="set-card-d" style={{ marginTop: 8, fontSize: 14 }}>
                   The only name others see on your echoes. Changing it is rate-limited; your old
                   handle keeps resolving for a short "previously known as" grace window.
                 </p>
               </div>
-              <button className="btn ghost" onClick={handleChangeHandle} disabled={savingHandle || !handle.trim() || handle.trim() === savedHandle}>
-                {savingHandle ? "changing…" : "change handle"}
+              <button className="btn secondary" onClick={handleChangeHandle} disabled={savingHandle || !handle.trim() || handle.trim() === savedHandle}>
+                {savingHandle ? "Changing…" : "Change handle"}
               </button>
 
               <div className="rule" style={{ margin: "24px 0" }} />
@@ -448,15 +443,15 @@ export default function SettingsPage() {
                     aria-label="Your share link"
                     onFocus={(e) => e.target.select()}
                   />
-                  <button className="btn ghost" onClick={handleCopyShareLink}>copy</button>
+                  <button className="btn secondary" onClick={handleCopyShareLink}>Copy</button>
                 </div>
               )}
 
               <div className="set-share-actions">
-                <button className="btn brass" onClick={handleCreateShareLink} disabled={shareBusy}>
+                <button className="btn primary" onClick={handleCreateShareLink} disabled={shareBusy}>
                   {shareBusy ? "Working" : "Show my card link"}
                 </button>
-                <button className="btn ghost" onClick={handleRevokeShareLinks} disabled={shareBusy}>
+                <button className="btn secondary" onClick={handleRevokeShareLinks} disabled={shareBusy}>
                   Turn off my card link
                 </button>
               </div>
@@ -519,6 +514,7 @@ export default function SettingsPage() {
                             {HOURS.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}
                           </select>
                         </label>
+                        <span className="set-tz">{prefs.timezone || "UTC"}</span>
                       </div>
                     </>
                   )}
@@ -543,13 +539,14 @@ export default function SettingsPage() {
                           {HOURS.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}
                         </select>
                       </label>
+                      <span className="set-tz">{prefs.timezone || "UTC"}</span>
                     </div>
                   )}
 
                   <div className="rule" style={{ margin: "20px 0" }} />
 
                   <div className="label-sm set-field-label">quiet hours</div>
-                  <p className="set-card-d" style={{ fontSize: 13, marginTop: 4 }}>
+                  <p className="set-card-d" style={{ fontSize: 14, marginTop: 4 }}>
                     we shut up during these hours. (security alerts still get through, sorry.)
                   </p>
                   <div className="set-quiet">
@@ -577,6 +574,7 @@ export default function SettingsPage() {
                         {HOURS.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}
                       </select>
                     </label>
+                    <span className="set-tz">{prefs.timezone || "UTC"}</span>
                   </div>
 
                   <div className="set-field" style={{ marginTop: 16 }}>
@@ -601,7 +599,15 @@ export default function SettingsPage() {
               <h3 className="set-card-h">The boring particulars.</h3>
               <Field label="username" value={user?.username || "—"} />
               <Field label="email"    value={user?.email || "—"} />
+              <p className="set-card-d set-email-how">
+                Changing your email isn&rsquo;t in the app yet. Write to{" "}
+                <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> from this address and it&rsquo;ll be moved for you.
+              </p>
               <Field label="reading personality" value={user?.personality_type || "not generated yet"} />
+
+              <h3 className="set-card-h" style={{ marginTop: 32 }}>Close the drawer.</h3>
+              <p className="set-card-d">Signing out clears your local cache.</p>
+              <button className="btn secondary" onClick={handleLogout}>Sign out</button>
             </div>
           )}
 
@@ -621,11 +627,8 @@ export default function SettingsPage() {
                 <div className="label-sm set-field-label">confirm</div>
                 <PasswordField className="set-input" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} placeholder="and again" />
               </div>
-              <button className="btn brass" onClick={handleChangePassword} disabled={changingPw || !currentPw || !newPw || !confirmPw}>
-                <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 15 }}>
-                  {changingPw ? "Writing" : "Change"}
-                </span>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.18em" }}>PASSWORD</span>
+              <button className="btn primary" onClick={handleChangePassword} disabled={changingPw || !currentPw || !newPw || !confirmPw}>
+                {changingPw ? "Changing…" : "Change password"}
               </button>
             </div>
           )}
@@ -640,8 +643,8 @@ export default function SettingsPage() {
               <p className="set-card-d">
                 Public echoes are explicitly opt-in, per entry.
               </p>
-              <button className="btn" onClick={handleExport} disabled={exporting}>
-                {exporting ? "packing it up…" : "export everything (json)"}
+              <button className="btn secondary" onClick={handleExport} disabled={exporting}>
+                {exporting ? "Packing it up…" : "Export everything (JSON)"}
               </button>
             </div>
           )}
@@ -649,11 +652,7 @@ export default function SettingsPage() {
           {section === "danger" && (
             <div className="card editorial set-card set-danger">
               <div className="label" style={{ marginBottom: 12, color: "var(--oxblood)" }}>danger zone</div>
-              <h3 className="set-card-h">Close the drawer.</h3>
-              <p className="set-card-d">Signing out clears your local cache.</p>
-              <button className="btn oxblood" onClick={handleLogout}>sign out</button>
-
-              <h3 className="set-card-h" style={{ marginTop: 32 }}>Delete the account.</h3>
+              <h3 className="set-card-h">Delete the account.</h3>
               <p className="set-card-d">
                 Everything goes: shelf, journal, DNA, echoes, messages. There is no undo
                 and no restore. Export first if you want a copy.
@@ -677,10 +676,10 @@ export default function SettingsPage() {
                 />
                 <button
                   type="submit"
-                  className="btn oxblood"
+                  className="btn danger"
                   disabled={deleting || !deletePw || deleteConfirm !== "DELETE MY ACCOUNT"}
                 >
-                  {deleting ? "deleting…" : "delete forever"}
+                  {deleting ? "Deleting…" : "Delete forever"}
                 </button>
               </form>
             </div>

@@ -31,8 +31,8 @@
   padding-bottom: 11px;
   border-bottom: 1px solid var(--ink);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.26em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
 }
@@ -42,7 +42,7 @@
 .dna-readfor-line {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 23px;
+  font-size: 20px;
   line-height: 1.45;
   color: var(--ink-soft);
   margin: 20px 0 0;
@@ -52,12 +52,12 @@
   border: none; background: none; cursor: pointer;
   padding: 0 0 1px;
   border-bottom: 1px solid var(--rule);
-  font-family: var(--font-mono); font-style: normal;
-  font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  font-family: var(--font-body); font-style: normal;
+  font-size: 14px; letter-spacing: normal;
   color: var(--ink-faint);
 }
 .dna-readfor-edit:hover { color: var(--ink); border-bottom-color: var(--ink); }
-.dna-readfor-edit:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.dna-readfor-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Section labels — a brass rubric with a short brass rule leading it, so each
    one reads as a section boundary at a glance. They were `--ink-quiet` mono
@@ -68,11 +68,11 @@
   align-items: center;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--brass-ink);
   margin: 0 0 16px;
 }
 .dna-section-label::before {
@@ -87,7 +87,7 @@
 .insight { display: flex; flex-direction: column; gap: 8px; }
 .insight-lead {
   font-family: var(--font-display);
-  font-size: 18px; font-style: italic;
+  font-size: 20px; font-style: italic;
   color: var(--ink-quiet);
   margin: 0;
 }
@@ -101,27 +101,27 @@
 .dna-headline .insight,
 .dna-contradiction .insight {
   padding-left: 22px;
-  border-left: 2px solid var(--oxblood);
+  border-left: 2px solid var(--accent);
 }
 .dna-contradiction-frame {
   margin: 0 0 12px;
-  font-style: italic;
+  font-family: var(--font-display); font-style: italic;
   opacity: 0.8;
 }
 .insight--headline .insight-text {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 300;
   line-height: 1.42;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--track-tight);
 }
 /* Drop cap on the headline only. `initial-letter` where supported, with a float
    fallback; both are decorative, so the sentence still reads if neither lands. */
 .insight--headline .insight-text::first-letter {
   float: left;
-  font-size: 62px;
+  font-size: 56px;
   line-height: 0.82;
   padding: 6px 12px 0 0;
-  color: var(--oxblood);
+  color: var(--accent);
 }
 @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
   .insight--headline .insight-text::first-letter {
@@ -140,11 +140,11 @@
   font-size: 14px;
   color: var(--ink-quiet);
 }
-.insight-rarity { color: var(--brass); }
+.insight-rarity { color: var(--brass-ink); }
 
 .dna-more-list { list-style: none; margin: 0; padding: 0; }
 .dna-more-list > li { padding: 22px 0 20px; border-bottom: 1px solid var(--rule-soft); }
-.dna-more-list .insight-text { font-size: 19.5px; line-height: 1.62; max-width: 62ch; text-wrap: pretty; }
+.dna-more-list .insight-text { font-size: 20px; line-height: 1.62; max-width: 62ch; text-wrap: pretty; }
 
 /* ── Evolution ── */
 .evo { display: flex; flex-direction: column; gap: 22px; }
@@ -152,13 +152,13 @@
 .evo-drift-arrow {
   display: flex; align-items: baseline; gap: 18px;
   font-family: var(--font-display);
-  font-size: 38px; font-weight: 300;
-  letter-spacing: -0.02em;
+  font-size: 40px; font-weight: 300;
+  letter-spacing: var(--track-tight);
 }
-.evo-drift-mark { color: var(--ink-quiet); font-size: 24px; }
+.evo-drift-mark { color: var(--ink-quiet); font-size: 28px; }
 .evo-drift-summary {
   font-family: var(--font-display);
-  font-size: 17px; line-height: 1.5; color: var(--ink);
+  font-size: 16px; line-height: 1.5; color: var(--ink);
   margin: 0; max-width: 52ch;
 }
 .evo-spark {
@@ -181,33 +181,33 @@
 }
 .evo-gap-when {
   font-family: var(--font-mono);
-  font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--ink-faint);
 }
 .evo-gap-name {
   font-family: var(--font-display);
-  font-size: 29px; line-height: 1.1;
+  font-size: 28px; line-height: 1.1;
   color: var(--ink);
   margin-top: 2px;
 }
-.evo-gap-col .label-sm { font-family: var(--font-display); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 14px; }
+.evo-gap-col .label-sm { font-family: var(--font-display); font-style: italic; text-transform: none; letter-spacing: normal; font-size: 14px; }
 .evo-gap-col .evo-comp-list { margin-top: 10px; gap: 7px; }
-.evo-comp-name { font-size: 15.5px; }
+.evo-comp-name { font-size: 16px; }
 /* Ranked as type, not drawn as a bar — the share is read, not estimated. */
 .evo-comp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .evo-comp-row { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 6px; }
-.evo-comp-name { font-family: var(--font-display); font-size: 13px; }
+.evo-comp-name { font-family: var(--font-display); font-size: 14px; }
 .evo-comp-leader {
   border-bottom: 1px dotted var(--rule, var(--ink-quiet));
   opacity: 0.45;
   transform: translateY(-3px);
 }
-.evo-comp-pct { font-family: var(--font-mono); font-size: 11px; color: var(--ink-quiet); }
-.evo-comp-empty { font-family: var(--font-mono); font-size: 11px; color: var(--ink-quiet); margin: 0; }
+.evo-comp-pct { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
+.evo-comp-empty { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); margin: 0; }
 
 .evo-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .evo-event { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
-.evo-event-mark { color: var(--brass); }
+.evo-event-mark { color: var(--brass-ink); }
 .evo-event-text em { font-style: normal; color: var(--ink); font-weight: 600; }
 
 /* ── Portrait (the fingerprint) ──
@@ -216,7 +216,7 @@
    the column is as legible as the entries. */
 .dna-portrait-note {
   font-family: var(--font-display); font-style: italic;
-  font-size: 15px; color: var(--ink-faint);
+  font-size: 16px; color: var(--ink-faint);
   margin: 20px 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--rule-soft);
@@ -234,17 +234,17 @@
   display: grid; grid-template-columns: auto auto 1fr auto;
   align-items: baseline; gap: 9px;
   padding: 5px 0;
-  font-size: 16.5px;
+  font-size: 16px;
   break-inside: avoid;
 }
-.dna-portrait-mark { font-size: 10.5px; color: var(--ink-faint); }
+.dna-portrait-mark { font-size: 12px; color: var(--ink-faint); }
 .dna-portrait-name { font-family: var(--font-display); color: var(--ink); white-space: nowrap; }
 .dna-portrait-leader {
   border-bottom: 1px dotted var(--rule);
   transform: translateY(-4px);
 }
 .dna-portrait-count {
-  font-family: var(--font-mono); font-size: 11px;
+  font-family: var(--font-mono); font-size: 12px;
   color: var(--ink-quiet); white-space: nowrap;
   min-width: 18px; text-align: right;
 }
@@ -253,7 +253,7 @@
 /* Never reached for: recessive and italic, but never hidden — and the dots stay,
    so the blank reads as an empty slot rather than an absent row. */
 .dna-portrait-row--blank { color: var(--ink-faint); }
-.dna-portrait-row--blank .dna-portrait-name { color: inherit; font-style: italic; }
+.dna-portrait-row--blank .dna-portrait-name { color: inherit; font-family: var(--font-display); font-style: italic; }
 .dna-portrait-row--blank .dna-portrait-count { color: inherit; }
 .dna-portrait-row--blank .dna-portrait-leader { border-bottom-color: var(--rule-soft); }
 /* A blank the archetype specifically calls out. */
@@ -264,7 +264,7 @@
    A pulled quote against a rule in the archetype's own colour, not a badge. */
 .dna-arch-desc {
   font-family: var(--font-display);
-  font-size: 15.5px; line-height: 1.62;
+  font-size: 16px; line-height: 1.62;
   color: var(--ink-quiet);
   margin: 0;
   text-wrap: pretty;
@@ -275,7 +275,7 @@
 .dna-arch-none {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px; line-height: 1.66;
+  font-size: 16px; line-height: 1.66;
   color: var(--ink-quiet);
   margin: 0;
   text-wrap: pretty;
@@ -300,25 +300,25 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; gap: 8px;
 }
-.dna-gate-glyph { font-family: var(--font-display); font-size: 38px; color: var(--brass); opacity: 0.75; }
+.dna-gate-glyph { font-family: var(--font-display); font-size: 40px; color: var(--brass-ink); opacity: 0.75; }
 .dna-gate-head {
-  font-family: var(--font-display); font-size: 52px; font-weight: 400;
-  letter-spacing: -0.03em; line-height: 1.05;
+  font-family: var(--font-display); font-size: 56px; font-weight: 400;
+  letter-spacing: var(--track-tight); line-height: 1.05;
   color: var(--ink); margin: 14px 0 0;
 }
 .dna-gate-promise {
-  font-family: var(--font-display); font-size: 19px;
+  font-family: var(--font-display); font-size: 20px;
   line-height: 1.6; color: var(--ink-quiet); margin: 10px 0 0;
   max-width: 36ch; text-wrap: pretty;
 }
 .dna-gate-sub {
-  font-family: var(--font-display); font-style: italic; font-size: 17px;
+  font-family: var(--font-display); font-style: italic; font-size: 16px;
   color: var(--ink-faint); margin: 8px 0 0;
 }
 .dna-gate-note {
   margin-top: 34px; padding-top: 22px;
   border-top: 1px solid var(--rule-soft);
-  font-family: var(--font-display); font-size: 15.5px;
+  font-family: var(--font-display); font-size: 16px;
   line-height: 1.65; color: var(--ink-faint); max-width: 46ch;
   text-wrap: pretty;
 }
@@ -330,25 +330,12 @@
 /* As a sheet it pads itself, like the other sheets; embedded in Settings the
    page does (390px pass, fix brief 2). */
 .readfor:not(.readfor--embedded) { padding: 28px 24px calc(24px + env(safe-area-inset-bottom, 0px)); }
-.readfor-title { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--ink); margin: 0; }
-.readfor-why { font-family: var(--font-display); font-size: 15px; line-height: 1.5; color: var(--ink-quiet); margin: 0; }
+.readfor-title { font-family: var(--font-display); font-size: 28px; font-weight: 400; color: var(--ink); margin: 0; }
+.readfor-why { font-family: var(--font-display); font-size: 16px; line-height: 1.5; color: var(--ink-quiet); margin: 0; }
 .readfor-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.readfor-chip {
-  padding: 8px 14px; border: 1px solid var(--rule, rgba(0,0,0,0.18)); border-radius: 999px;
-  background: var(--bg-vellum); font-family: var(--font-display); font-size: 14px; color: var(--ink-quiet); cursor: pointer;
-}
-.readfor-chip:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-quiet); }
-.readfor-chip:disabled { opacity: 0.4; cursor: default; }
-.readfor-chip.on {
-  color: var(--ink); font-weight: 600; border-color: var(--brass);
-  background: color-mix(in srgb, var(--brass) 14%, var(--bg-vellum));
-  text-decoration: underline; text-underline-offset: 3px;
-}
-.readfor-chip:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-.readfor-error { color: var(--oxblood); font-size: 13px; }
+.readfor-options .chip:disabled { opacity: 0.4; cursor: default; }
+.readfor-error { color: var(--oxblood); font-size: 14px; }
 .readfor-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
-.readfor-skip { border: none; background: none; cursor: pointer; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-quiet); }
-.readfor-skip:hover { color: var(--ink); }
 
 /* The rail folds under the argument; the plate stops following. */
 @media (max-width: 1080px) {
@@ -357,13 +344,13 @@
 }
 @media (max-width: 900px) {
   .dna-view { padding: 8px 18px 64px; }
-  .dna-readfor-line { font-size: 19px; }
+  .dna-readfor-line { font-size: 20px; }
   .dna-portrait-list { column-count: 1; }
-  .dna-portrait-name { font-size: 15px; }
+  .dna-portrait-name { font-size: 16px; }
   .evo-gap { grid-template-columns: 1fr; }
-  .evo-drift-arrow { font-size: 27px; }
-  .insight--headline .insight-text { font-size: 23px; }
-  .dna-gate-head { font-size: 36px; }
+  .evo-drift-arrow { font-size: 28px; }
+  .insight--headline .insight-text { font-size: 20px; }
+  .dna-gate-head { font-size: 40px; }
 }
 @media (max-width: 640px) {
   /* The running head is two mono strings at 11px with 0.26em tracking — about
@@ -378,10 +365,10 @@
     align-items: flex-start;
     gap: 5px;
   }
-  .insight--headline .insight-text { font-size: 21px; }
+  .insight--headline .insight-text { font-size: 20px; }
   .dna-headline .insight { padding-left: 0; border-left: none; }
   .insight--headline .insight-text::first-letter { all: unset; }
-  .dna-arch-none { font-size: 14.5px; }
+  .dna-arch-none { font-size: 14px; }
 
   /* The section's own heading IS the disclosure control here (only rendered
      this way when `narrow`, see DNAView.jsx) — no separate toggle row, just
@@ -398,8 +385,8 @@
   }
   .dna-portrait-fold-summary::-webkit-details-marker { display: none; }
   .dna-portrait-fold-summary .dna-section-label { margin: 0; }
-  .dna-portrait-fold-summary:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
-  .dna-portrait-fold-chev { flex: none; color: var(--brass); font-size: 18px; transition: transform .2s ease; }
+  .dna-portrait-fold-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .dna-portrait-fold-chev { flex: none; color: var(--brass-ink); font-size: 20px; transition: transform .2s ease; }
   .dna-portrait-fold[open] .dna-portrait-fold-chev { transform: rotate(180deg); }
 }
 
@@ -413,9 +400,9 @@
   background: var(--bg-card);
 }
 .dna-shift-glyph { font-size: 28px; color: var(--shift-c, var(--brass)); line-height: 1; }
-.dna-shift-title { font-family: var(--font-display); font-size: 24px; margin: 10px 0 8px; color: var(--ink); }
+.dna-shift-title { font-family: var(--font-display); font-size: 28px; margin: 10px 0 8px; color: var(--ink); }
 .dna-shift-body, .dna-shift-footer { margin: 0 0 10px; color: var(--ink-soft); font-size: 14px; }
-.dna-shift-books { margin: 0 0 12px; padding-left: 18px; font-style: italic; color: var(--ink); }
+.dna-shift-books { margin: 0 0 12px; padding-left: 18px; font-family: var(--font-display); font-style: italic; color: var(--ink); }
 .dna-shift-ok { margin-top: 4px; }
 
 .dna-moments { margin-top: 32px; }
@@ -428,15 +415,15 @@
   border-bottom: 1px solid var(--rule);
   font-size: 14px;
 }
-.dna-moment-date, .evo-list-when { color: var(--ink-faint); font-family: var(--font-mono); font-size: 11px; padding-top: 3px; }
+.dna-moment-date, .evo-list-when { color: var(--ink-faint); font-family: var(--font-mono); font-size: 12px; padding-top: 3px; }
 .dna-moment-what, .evo-list-name { color: var(--ink); }
 /* Pinned, so an undated moment (no date cell) keeps its words in the text column. */
 .dna-moment-what { grid-column: 2; }
-.dna-moment-book, .evo-list-books { grid-column: 2; color: var(--ink-soft); font-style: italic; font-size: 13px; }
+.dna-moment-book, .evo-list-books { grid-column: 2; color: var(--ink-soft); font-family: var(--font-display); font-style: italic; font-size: 14px; }
 .evo-list-books { font-style: normal; }
 .evo-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
 @media (max-width: 640px) { .evo-lists { grid-template-columns: 1fr; } }
-.evo-list-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
+.evo-list-title { font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
 .evo-list-swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--evo-c, var(--brass)); }
 
 /* 390px pass, fix brief 2: "tell us what you read for" was 16px tall; an overlay keeps its rule

@@ -91,13 +91,24 @@ describe("a full entry", () => {
   });
 
   it("steps the line's size at 120 and 300 characters", async () => {
-    for (const [n, px] of [[120, "34px"], [121, "24px"], [301, "20px"]]) {
+    for (const [n, px] of [[120, "28px"], [121, "20px"], [301, "16px"]]) {
       getEntryView.mockResolvedValue(V({ reads: [read(1, { line: "x".repeat(n) })] }));
       const { container, unmount } = open();
       await screen.findByText(/^“x+”$/);
       expect(container.querySelector(".bk-quote").style.fontSize).toBe(px);
       unmount();
     }
+  });
+
+  it("a reread still shows Read 1's firsts, marked with their read", async () => {
+    getEntryView.mockResolvedValue(V({
+      reads: [read(2), read(1)], read_count: 2, selected_read: 2,
+      firsts: [{ slug: "insight", phrase: "it changed how I think", read_number: 1 },
+               { slug: "joy", phrase: "it lit me up", read_number: 2 }],
+    }));
+    open();
+    expect(await screen.findByText("· on Read 1", { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText(/on Read/)).toHaveLength(1);
   });
 
   it("hides the firsts section when there are none", async () => {
@@ -238,7 +249,7 @@ describe("editing", () => {
     open();
     const edit = await screen.findByRole("button", { name: "Edit this entry" });
     await userEvent.click(edit);
-    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "cancel" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(edit).toHaveFocus());
     expect(saveRead).not.toHaveBeenCalled();
   });

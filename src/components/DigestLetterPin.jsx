@@ -21,9 +21,9 @@ export default function DigestLetterPin({ period }) {
   if (!letter || closed) return null;
   return (
     <aside className="card editorial" style={{ padding: "22px 20px", marginBottom: 20, position: "relative" }}>
-      <div className="label-sm" style={{ color: "var(--ink-quiet)", marginBottom: 10 }}>· {letter.title} ·</div>
+      <div className="label-sm" style={{ color: "var(--ink-quiet)", marginBottom: 10 }}>{letter.title}</div>
       {letter.body.split("\n").filter(Boolean).map((line, i) => (
-        <p key={i} style={{ margin: "0 0 10px", fontFamily: "var(--font-display)", fontSize: 18, lineHeight: 1.5 }}>{line}</p>
+        <p key={i} style={{ margin: "0 0 10px", fontFamily: "var(--font-display)", fontSize: 20, lineHeight: 1.5 }}>{line}</p>
       ))}
       <button className="btn ghost" onClick={() => setClosed(true)} aria-label="Put the letter away">Put it away</button>
     </aside>

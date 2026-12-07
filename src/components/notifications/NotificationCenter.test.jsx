@@ -32,9 +32,20 @@ describe("NotificationCenter [F4.1 / F4.2 / F3.8]", () => {
   it("shows a presence dot (not a number) when there are unread items", async () => {
     getNotifications.mockResolvedValue(data);
     const { container } = render(<NotificationCenter />);
-    await waitFor(() => expect(container.querySelector(".nc-dot")).toBeInTheDocument());
+    await waitFor(() => expect(container.querySelector(".nc-bell .unread-dot")).toBeInTheDocument());
     // Calm-first: the bell's accessible name mentions unread, but no number is painted on it.
     expect(screen.getByRole("button", { name: /3 unread/i })).toBeInTheDocument();
+  });
+
+  it("keeps Today in books in its own section, after what's personal (UI brief)", async () => {
+    getNotifications.mockResolvedValue(data);
+    render(<NotificationCenter />);
+    await userEvent.click(await screen.findByRole("button", { name: /notifications/i }));
+    const facts = await screen.findByRole("region", { name: "Today in books" });
+    expect(facts).toHaveTextContent(/Tsundoku/);
+    expect(facts).not.toHaveTextContent(/Piranesi/);
+    const reply = screen.getByText(/replied to your echo/);
+    expect(reply.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("renders batched reply notices and the weekly digest [F3.8 / F4.2]", async () => {
@@ -196,14 +207,14 @@ describe("NotificationCenter — clicking a notification takes you there", () =>
       getNotifications.mockResolvedValue({ unread_count: 0, notifications: [] });
       const { container } = render(<NotificationCenter />);
       await waitFor(() => expect(getNotifications).toHaveBeenCalledTimes(1));
-      expect(container.querySelector(".nc-dot")).toBeNull();
+      expect(container.querySelector(".nc-bell .unread-dot")).toBeNull();
 
       getNotifications.mockResolvedValue(data);
       // act(), or the poll's state update lands outside React's batching and
       // the suite fills with warnings about it.
       await act(async () => { await vi.advanceTimersByTimeAsync(301_000); });
 
-      await waitFor(() => expect(container.querySelector(".nc-dot")).not.toBeNull());
+      await waitFor(() => expect(container.querySelector(".nc-bell .unread-dot")).not.toBeNull());
     } finally {
       vi.useRealTimers();
     }

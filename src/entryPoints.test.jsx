@@ -1,9 +1,11 @@
 // Book page: the ways into an entry, and "‹ Shelf" bringing the shelf back as it
 // was left (bibliome-read-mode-spec.md §2).
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, act, renderHook } from "@testing-library/react";
+import { render as rtlRender, screen, act, renderHook } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+// The stacks carry the Collections link, so they render inside a router.
+const render = (ui, o) => rtlRender(ui, { wrapper: MemoryRouter, ...o });
 import { ReadingRoomStacks } from "./App";
 import useSessionState from "./hooks/useSessionState";
 import EchoCard from "./components/echo/EchoCard";
@@ -62,11 +64,11 @@ describe("an Echo's book links to the reader's own page only when the server sen
   const echo = { id: "x", handle: "me", body: "b", book_title: "Dune", primary_emotion: null, secondary_emotion: null,
     visibility: "community", created_at: "2026-12-01T00:00:00Z", is_mine: true, my_reactions: [], replies_preview: [] };
   it("author: a link to /book/:id", () => {
-    render(<MemoryRouter><EchoCard echo={{ ...echo, entry_id: "e9" }} /></MemoryRouter>);
+    rtlRender(<MemoryRouter><EchoCard echo={{ ...echo, entry_id: "e9" }} /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Dune" })).toHaveAttribute("href", "/book/e9");
   });
   it("anyone else: plain text", () => {
-    render(<MemoryRouter><EchoCard echo={{ ...echo, is_mine: false, entry_id: null }} /></MemoryRouter>);
+    rtlRender(<MemoryRouter><EchoCard echo={{ ...echo, is_mine: false, entry_id: null }} /></MemoryRouter>);
     expect(screen.queryByRole("link", { name: "Dune" })).toBeNull();
     expect(screen.getByText("Dune")).toBeInTheDocument();
   });

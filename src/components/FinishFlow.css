@@ -4,7 +4,7 @@
 .ff-head { display: flex; flex-direction: column; gap: 6px; }
 .ff-title {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 28px;
   font-style: italic;
   color: var(--ink);
   line-height: 1.1;
@@ -32,7 +32,7 @@
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 13px;
   border: 1px solid var(--rule, rgba(0,0,0,0.15));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-vellum);
   font-family: var(--font-display);
   font-size: 14px;
@@ -49,13 +49,13 @@
   border-color: var(--emo-c);
   background: color-mix(in srgb, var(--emo-c) 14%, transparent);
 }
-.ff-emo:focus-visible { outline: 2px solid var(--emo-c); outline-offset: 2px; }
+.ff-emo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .ff-thought {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--rule, rgba(0,0,0,0.15));
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   font-family: var(--font-display);
   font-size: 16px;
@@ -63,12 +63,12 @@
   resize: vertical;
 }
 .ff-thought:focus { border-color: var(--brass); outline: none; }
-.ff-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-quiet); text-align: right; }
+.ff-count { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); text-align: right; }
 
 .ff-int { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .ff-int input[type="range"] { width: 100%; accent-color: var(--brass); }
 
-.ff-error { color: var(--oxblood); font-size: 13px; }
+.ff-error { color: var(--oxblood); font-size: 14px; }
 
 .ff-footer {
   display: flex;
@@ -80,5 +80,5 @@
 
 @media (max-width: 640px) {
   .ff { padding: 20px; }
-  .ff-title { font-size: 22px; }
+  .ff-title { font-size: 20px; }
 }

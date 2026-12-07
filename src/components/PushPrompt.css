@@ -8,13 +8,13 @@
   margin: 0 0 20px;
   padding: 14px 16px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.14);
+  border-radius: var(--radius-control);
+  background: var(--bg-sunken); /* a token, not a black wash: the wash greyed Vellum to 3.5:1 */
 }
 .push-prompt-text {
   margin: 0;
   flex: 1 1 260px;
-  font-size: 0.86rem;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink-faint);
 }
@@ -24,7 +24,7 @@
   border: none;
   padding: 0;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 14px;
   color: var(--ink-faint);
   text-decoration: underline;
   text-underline-offset: 3px;

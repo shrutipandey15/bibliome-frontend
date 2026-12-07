@@ -59,11 +59,13 @@
 }
 .dnacard-bloom .bloom { display: block; width: 100%; height: 100%; }
 
+/* Sits in the card's margin beside the bloom, never on its petals (UI brief):
+   the bloom is centred at 62% of the card, so each side has ~30% of its width. */
 .dnacard-sticker {
   position: absolute;
-  right: -18%;
-  top: -2%;
-  width: 37%;
+  right: -33%;
+  top: 10%;
+  width: 32%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--dc-accent);
@@ -81,8 +83,7 @@
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .dnacard-sticker em {
   font-family: var(--font-display);
@@ -180,17 +181,7 @@
 
 /* Under the card: the share action and the archetype's own description. */
 .dnacard-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.dnacard-share {
-  flex: 1 1 auto;
-  min-height: 48px;
-  border-radius: 4px;
-  border: 0;
-  background: var(--ink);
-  color: var(--bg-card, #fbf5e3);
-  font: 600 15px var(--font-body);
-  cursor: pointer;
-}
-.dnacard-share:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.dnacard-share { flex: 1 1 auto; }
 .dnacard-season-turned {
   min-height: 44px;
   width: 100%;
@@ -201,7 +192,7 @@
   font: 500 14px var(--font-body);
   cursor: pointer;
 }
-.dnacard-season-turned:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.dnacard-season-turned:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* The receipt line under the DNA tab's card: numbers off this reader's shelf. */
 .dna-basis {

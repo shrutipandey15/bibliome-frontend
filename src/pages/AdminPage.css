@@ -11,8 +11,8 @@
   text-align: center;
   padding: 60px 0;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
 }
@@ -30,10 +30,11 @@
 .admin-back {
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 2px;
-  width: 36px; height: 36px;
+  border-radius: var(--radius-control);
+  height: 36px; padding: 0 12px;
   color: var(--ink-quiet);
-  font-size: 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
   cursor: pointer;
 }
 .admin-back:hover { color: var(--ink); border-color: var(--ink); }
@@ -41,7 +42,7 @@
   font-family: var(--font-display);
   font-size: 56px;
   font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--track-tight);
   line-height: 0.96;
   color: var(--ink);
 }
@@ -52,7 +53,7 @@
   display: flex;
   gap: 0;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .admin-tab {
@@ -61,7 +62,7 @@
   border: none;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-quiet);
   cursor: pointer;
   border-right: 1px solid var(--rule);
@@ -93,16 +94,16 @@
 .admin-stat-card:nth-child(4n) { border-right: none; }
 .admin-stat-val {
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 400;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
   color: var(--ink);
   line-height: 1;
 }
 .admin-stat-label {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
   margin-top: 12px;
@@ -110,22 +111,21 @@
 
 .admin-action-btn {
   padding: 10px 18px;
-  background: var(--foil);
-  color: #2a1a08;
-  border: 1px solid color-mix(in srgb, var(--brass) 70%, #000);
-  border-radius: 2px;
+  background: var(--brass);
+  color: var(--bg-card);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-control);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--brass) 40%, #000), var(--shadow-sm);
 }
 
 /* ---------- Tables ---------- */
 .admin-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-card);
   background-image: var(--paper-grain);
   background-blend-mode: multiply;
@@ -133,7 +133,7 @@
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 .admin-table thead {
   background: var(--bg-vellum);
@@ -142,8 +142,8 @@
   text-align: left;
   padding: 12px 16px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
   border-bottom: 1px solid var(--rule);
@@ -153,7 +153,7 @@
   border-bottom: 1px solid var(--rule-soft);
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   vertical-align: middle;
 }
 .admin-table tbody tr { cursor: pointer; transition: background .15s; }
@@ -170,22 +170,22 @@
 }
 .admin-email {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   color: var(--ink-quiet);
   margin-top: 3px;
 }
 .admin-badge {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   background: var(--brass);
   color: var(--bg-page);
   padding: 2px 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
-.admin-mono { font-family: var(--font-mono); font-size: 11px; color: var(--ink-quiet); }
+.admin-mono { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
 .admin-empty {
   text-align: center;
   padding: 40px;
@@ -211,14 +211,14 @@
   background-image: var(--paper-grain);
   background-blend-mode: multiply;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 28px;
 }
 .admin-detail-name {
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   margin-bottom: 22px;
 }
 .admin-detail-grid {
@@ -229,13 +229,13 @@
 }
 .admin-detail-item {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
 }
 .admin-detail-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
   display: block;
@@ -243,9 +243,9 @@
 }
 .admin-subhead {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   margin: 24px 0 14px;
   color: var(--ink);
 }
@@ -260,9 +260,9 @@
 .admin-entry-title { font-family: var(--font-display); font-weight: 600; }
 .admin-entry-meta, .admin-entry-emo {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-quiet);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
 }
 
 .admin-danger-btn {
@@ -271,10 +271,10 @@
   background: var(--oxblood);
   color: #fff;
   border: 1px solid color-mix(in srgb, var(--oxblood) 60%, #000);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -282,36 +282,36 @@
 .admin-source-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .admin-source-tag {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   padding: 4px 10px;
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   color: var(--ink-quiet);
 }
 .admin-catalog-controls { display: flex; gap: 10px; margin-bottom: 16px; }
 .admin-catalog-search, .admin-catalog-sort {
   padding: 10px 14px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
 }
 .admin-catalog-search { flex: 1; }
 .admin-catalog-sort { cursor: pointer; }
 .admin-source-dot {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   padding: 3px 8px;
   background: var(--bg-vellum);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   color: var(--ink-quiet);
 }
 .admin-delete-sm {
@@ -331,23 +331,22 @@
 .admin-page-btn {
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 8px 14px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink-quiet);
   cursor: pointer;
 }
 .admin-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.admin-page-info { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); letter-spacing: 0.18em; text-transform: uppercase; }
+.admin-page-info { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); letter-spacing: var(--track-caps); text-transform: uppercase; }
 
 /* ---------- Audit ---------- */
 .admin-audit-detail {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
   max-width: 280px;
 }
@@ -359,11 +358,11 @@
   gap: 8px;
   padding: 8px 14px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-card);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink);
   margin-bottom: 22px;
@@ -374,7 +373,7 @@
 .admin-code-block {
   background: var(--bg-vellum);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 14px 16px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -393,7 +392,7 @@
   border: 1px solid var(--rule);
   color: var(--ink);
   padding: 12px 22px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   font-family: var(--font-display);
   font-size: 14px;
   box-shadow: var(--shadow-md);
@@ -409,7 +408,7 @@
 /* responsive */
 @media (max-width: 900px) {
   .admin-page { padding: 28px 22px; }
-  .admin-title { font-size: 36px; }
+  .admin-title { font-size: 40px; }
   .admin-header { grid-template-columns: 1fr; gap: 14px; }
   .admin-grid { grid-template-columns: repeat(2, 1fr); }
   .admin-stat-card:nth-child(2n) { border-right: none; }
@@ -428,52 +427,51 @@
   margin-left: 6px;
   min-width: 16px;
   padding: 1px 5px;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: var(--oxblood);
   color: var(--bg-page);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 14px;
   text-align: center;
 }
 .admin-mod-type {
   display: flex; align-items: center; gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
 }
 .admin-held-badge {
   padding: 1px 6px;
   border: 1px solid var(--oxblood);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   color: var(--oxblood);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
 }
 /* Reported text is the thing being judged, so it gets the readable face and
    room to wrap — but capped, so one long echo can't push the actions offscreen. */
 .admin-mod-preview {
   margin-top: 4px;
   max-width: 46ch;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.admin-mod-preview.muted { color: var(--ink-faint); font-style: italic; }
+.admin-mod-preview.muted { color: var(--ink-faint); font-family: var(--font-display); font-style: italic; }
 .admin-mod-actions { display: flex; gap: 8px; }
 .admin-mod-btn {
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 6px 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink-quiet);
   cursor: pointer;
   white-space: nowrap;
@@ -490,6 +488,6 @@
 
 /* 390px pass, fix brief 2: the back button was 36px, the tabs 29, the action buttons 39. */
 @media (pointer: coarse) {
-  .admin-back { width: 44px; height: 44px; }
+  .admin-back { height: 44px; }
   .admin-tab, .admin-action-btn { min-height: 44px; }
 }

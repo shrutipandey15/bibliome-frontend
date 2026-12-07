@@ -1,0 +1,48 @@
+/* The one cover. Sized by its parent; the type scales with its own width. */
+.cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-control);
+  container-type: inline-size;
+  background: var(--cv-color);
+}
+.cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .2s; }
+.cover-type {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 11cqi 10cqi;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--cv-color) 90%, #000) 0%,
+    color-mix(in srgb, var(--cv-color) 60%, #000) 100%);
+  color: #f5ecd2;
+}
+.cover-type::before { content: ""; position: absolute; inset: 6cqi; border: 1px solid rgba(245, 236, 210, 0.18); }
+/* Miniature type on a drawn object, exempt from the UI type scale like the
+   spines: it repeats the title and author printed beside every cover. */
+.cover-author {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: max(7px, 6.6cqi);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.cover-title {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: max(9px, 11cqi);
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.cover-glyph {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--font-display); font-style: italic; font-weight: 300;
+  font-size: 40cqi; opacity: 0.12;
+}
+@container (max-width: 72px) {
+  .cover-author, .cover-title { display: none; }
+  .cover-glyph { opacity: 0.3; }
+}

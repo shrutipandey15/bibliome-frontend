@@ -13,26 +13,26 @@
 .es-glyph { display: none; }
 .es-privacy { display: none; }
 
-.es-eyebrow { margin-bottom: 18px; color: var(--brass) !important; }
+.es-eyebrow { margin-bottom: 18px; color: var(--brass-ink) !important; }
 .es-h1 {
-  font-size: 88px;
+  font-size: 56px;
   font-weight: 400;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
   line-height: 0.94;
   margin-bottom: 26px;
   color: var(--ink);
 }
-.es-h1 em { color: var(--oxblood); font-style: italic; }
+.es-h1 em { color: var(--accent); font-style: italic; }
 .es-dek {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.4;
   color: var(--ink-soft);
   max-width: 520px;
   margin-bottom: 28px;
   font-style: italic;
 }
-.es-dek em { color: var(--oxblood); font-style: normal; }
+.es-dek em { color: var(--accent); font-style: normal; }
 
 .es-search {
   position: relative;
@@ -41,13 +41,13 @@
   width: 100%;
   padding: 16px 18px 16px 50px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 19px;
+  font-size: 20px;
   color: var(--ink-quiet);
-  outline: 1px solid var(--brass);
+  outline: 1px solid var(--accent);
   outline-offset: 1px;
   cursor: text;
 }
@@ -56,25 +56,25 @@
   position: absolute;
   left: 18px;
   font-family: var(--font-display);
-  font-size: 22px;
-  color: var(--brass);
+  font-size: 20px;
+  color: var(--brass-ink);
 }
 .es-search-text { flex: 1; text-align: left; }
 .es-kbd {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   color: var(--ink-faint);
   background: var(--bg-card);
   padding: 4px 8px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 
 .es-search-note {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-quiet);
   margin: 12px 0 26px;
 }
@@ -83,17 +83,17 @@
   padding: 18px;
   background: var(--bg-vellum);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 .es-seed-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .es-seed-chip {
   padding: 7px 14px;
   border: 1px solid var(--rule);
   background: var(--bg-card);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-soft);
   cursor: pointer;
   transition: all .2s;
@@ -101,7 +101,7 @@
 .es-seed-chip:hover { border-color: var(--brass); color: var(--ink); }
 
 .es-right { position: relative; }
-.es-shelf-label { margin-bottom: 14px; color: var(--brass) !important; }
+.es-shelf-label { margin-bottom: 14px; color: var(--brass-ink) !important; }
 
 .es-ghost-book {
   width: 32px;
@@ -113,21 +113,21 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 24px;
-  color: var(--brass);
+  font-size: 28px;
+  color: var(--brass-ink);
   cursor: pointer;
   transition: all .2s;
 }
 .es-ghost-book:hover {
   border-color: var(--brass);
   transform: translateY(-3px);
-  color: var(--oxblood);
+  color: var(--accent);
 }
 
 .es-hand {
   margin-top: 14px;
-  font-family: var(--font-hand);
-  font-size: 22px;
+  font-family: var(--font-display); font-style: italic;
+  font-size: 20px;
   color: var(--ink-quiet);
   text-align: center;
   transform: rotate(-1.5deg);
@@ -138,7 +138,7 @@
   padding: 22px;
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 .es-after-row {
   display: flex; gap: 14px;
@@ -146,21 +146,21 @@
 }
 .es-after-num {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--brass);
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  color: var(--brass-ink);
+  letter-spacing: var(--track-caps);
   width: 26px;
 }
 .es-after-t {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--ink);
 }
 .es-after-d {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-quiet);
 }
 
@@ -200,9 +200,9 @@
   .es-eyebrow { display: none; }
 
   .es-h1 {
-    font-size: 33px;
+    font-size: 28px;
     line-height: 1.12;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--track-tight);
     margin-bottom: 14px;
   }
   .es-dek {
@@ -222,12 +222,12 @@
     padding: 17px 18px;
     background: var(--walnut-mid);
     border-color: var(--walnut-edge);
-    border-radius: 3px;
+    border-radius: var(--radius-control);
     outline: none;
     font-family: var(--font-body);
     font-style: normal;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 16px;
     color: #f5ecd2;
     cursor: pointer;
     min-height: 52px;
@@ -246,12 +246,12 @@
     min-height: 52px;
     padding: 15px 16px;
     border: 1px solid var(--rule);
-    border-radius: 3px;
+    border-radius: var(--radius-control);
     background: var(--bg-card);
     color: var(--ink);
     font-family: var(--font-body);
     font-weight: 500;
-    font-size: 15px;
+    font-size: 16px;
     text-decoration: none;
   }
   .es-import-link:hover { color: var(--ink); border-color: var(--ink-faint); }
@@ -260,8 +260,8 @@
     display: block;
     margin-top: 16px;
     font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.22em;
+    font-size: 12px;
+    letter-spacing: var(--track-caps);
     text-transform: uppercase;
     color: var(--ink-faint);
   }
@@ -272,7 +272,7 @@
 .es-import-note { margin-top: 14px; font-family: var(--font-display); font-size: 14px; color: var(--ink-quiet); }
 .es-import-link {
   background: none; border: none; padding: 0;
-  color: var(--brass); font-family: inherit; font-size: inherit;
+  color: var(--brass-ink); font-family: inherit; font-size: inherit;
   cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
 .es-import-link:hover { color: var(--ink); }

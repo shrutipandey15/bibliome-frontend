@@ -45,7 +45,7 @@ export default function ResonanceMark() {
     <button
       className={`res-mark ${isNew ? "is-new" : "is-live"}`}
       onClick={() => navigate("/resonance")}
-      title={isNew ? "Resonance — someone read it the way you did" : "Resonance — your open letters"}
+      data-tip="Letters (Resonance)"
       aria-label={isNew ? "Resonance — someone read it the way you did" : "Resonance — your open letters"}
     >
       {/* A sealed letter when something is waiting, an opened one when the
@@ -56,6 +56,7 @@ export default function ResonanceMark() {
       <span className="res-mark-glyph" aria-hidden="true">
         {isNew ? <Mail size={16} /> : <MailOpen size={16} />}
       </span>
+      {isNew && <span className="unread-dot unread-dot--corner" aria-hidden="true" />}
     </button>
   );
 }

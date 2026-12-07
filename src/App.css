@@ -10,14 +10,14 @@
 .loading-glyph {
   font-size: 40px;
   font-family: var(--font-display);
-  color: var(--brass);
+  color: var(--brass-ink);
   animation: bd-pulse 2s ease infinite;
   margin-bottom: 16px;
 }
 .loading-text {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
@@ -44,40 +44,17 @@
 .rr-brand { display: flex; align-items: flex-end; gap: 18px; }
 .rr-logo {
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-tight);
   line-height: 1;
   color: var(--ink);
 }
-.rr-logo em { color: var(--oxblood); font-style: italic; }
+.rr-logo em { color: var(--accent); font-style: italic; }
 
 .rr-actions { display: flex; align-items: center; gap: 10px; }
 
-/* These five were inline `style` props. Inline styles beat every stylesheet
-   rule short of !important, so the coarse-pointer touch-target block at the
-   foot of this file could not reach them — the two most important buttons in
-   the header were also the two it could not enlarge. Values are carried over
-   unchanged, so wide screens render exactly as before. */
-.rr-add-btn { font-size: 12px; padding: 8px 14px; }
-.rr-add-btn-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; }
 
-/* "Read your DNA →" — findable, not foil. One voice (display italic), a brass
-   text colour and a brass-tinted border. The old two-span verb/noun split
-   (display 15px + mono 10px tracked) was the same two-voices-in-one-label
-   problem the rest of this pass is undoing. */
-.rr-dna-btn {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  padding: 8px 15px;
-  color: var(--brass);
-  border-color: color-mix(in srgb, var(--brass) 45%, var(--rule));
-}
-.rr-dna-btn:hover {
-  border-color: var(--brass);
-  background: color-mix(in srgb, var(--brass) 8%, transparent);
-}
 
 /* ---------- Add-book FAB (mobile) ----------
    Hidden by default; only the 640 tier turns it on, where it replaces the
@@ -95,13 +72,16 @@
    on its own pill. Reads as a control, and distinct from the underline main nav
    above it, so the hierarchy is clear. */
 .dna-tabnav {
-  display: inline-flex;
+  /* Equal columns: every section tab the width of the widest (UI brief). */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 2px;
   margin: 22px 0 32px;
   padding: 3px;
   background: var(--bg-sunken);
   border: 1px solid var(--rule);
-  border-radius: 7px;
+  border-radius: var(--radius-card);
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -111,10 +91,10 @@
 .dna-tabnav-btn {
   padding: 8px 20px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-card);
   background: transparent;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-quiet);
   white-space: nowrap;
   cursor: pointer;
@@ -127,7 +107,7 @@
   font-weight: 600;
   box-shadow: 0 0 0 1px var(--rule), var(--shadow-sm);
 }
-.dna-tabnav-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.dna-tabnav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .dna-tabnav-btn { transition: none; }
 }
@@ -165,7 +145,7 @@
     background: var(--bg-page);
   }
   .dna-tabnav { display: flex; width: 100%; margin: 0; }
-  .dna-tabnav-btn { flex: 1; padding: 9px 10px; font-size: 14px; text-align: center; }
+  .dna-tabnav-btn { flex: 1 1 0; padding: 9px 10px; font-size: 14px; text-align: center; }
 }
 
 /* The header's two halves. Everything foldable carries .rr-wide-only; the `⋯`
@@ -194,34 +174,34 @@
   border-bottom: 1px solid var(--rule-soft);
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 16px;
   text-align: left;
   cursor: pointer;
 }
 .rr-sheet-item:last-child { border-bottom: none; }
-.rr-sheet-item:hover { color: var(--oxblood); }
-.rr-sheet-item:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.rr-sheet-item:hover { color: var(--accent); }
+.rr-sheet-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .rr-sheet-item:disabled { color: var(--ink-faint); cursor: default; }
-.rr-sheet-item svg { flex: none; color: var(--brass); }
+.rr-sheet-item svg { flex: none; color: var(--brass-ink); }
 .rr-theme-toggle {
   width: 36px; height: 36px;
-  /* Centres a drawn icon rather than letting it sit on the text baseline. */
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--bg-card);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
   font-size: 16px; line-height: 1;
 }
-.rr-theme-toggle:hover { border-color: var(--brass); color: var(--ink); }
-.rr-theme-toggle:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+/* Header icons: one treatment (brief 1.3) — no box at rest, a hover background. */
+.rr-theme-toggle:hover { background: var(--bg-sunken); color: var(--ink); }
+.rr-theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rr-avatar:hover { filter: brightness(1.1); }
-.rr-avatar:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.rr-avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rr-avatar {
   width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--oxblood), var(--plum));
-  color: #f5ecd2;
+  background: var(--accent);
+  color: var(--bg-page);
   display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--font-display); font-weight: 600; font-size: 14px;
   border: 2px solid var(--bg-card);
@@ -245,36 +225,34 @@
    phone they need the bottom bar like every other destination. The 640 block
    further down re-shows it, winning on source order. */
 .rr-tabs-baronly { display: none; }
-/* The desktop ribbon on routes outside the Dashboard (AuthedLayout). It has no
-   header around it there, so it carries the header's rule itself. */
-.rr-tabs-ribbon { padding-top: calc(14px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--rule); margin-bottom: 0; }
 
 .rr-tab {
   position: relative;
+  text-decoration: none;
   padding: 6px 0 13px;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--ink-quiet);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
-  letter-spacing: 0.01em;
+  letter-spacing: normal;
 }
 .rr-tab:hover { color: var(--ink); }
 .rr-tab.active {
-  border-bottom-color: var(--oxblood);
+  border-bottom-color: var(--accent);
   color: var(--ink);
   font-weight: 600;
 }
 .rr-tab-count {
   margin-left: 7px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-faint);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--track-caps);
 }
-.rr-tab.active .rr-tab-count { color: var(--oxblood); }
+.rr-tab.active .rr-tab-count { color: var(--accent); }
 /* Mobile-only. The ribbon reads as folder tabs on paper and doesn't need
    glyphs; a bottom bar does. */
 .rr-tab-icon { display: none; }
@@ -290,17 +268,17 @@
   position: relative;
 }
 .rr-hero h1 {
-  font-size: 60px;
+  font-size: 56px;
   line-height: 1.02;
-  letter-spacing: -0.022em;
+  letter-spacing: var(--track-tight);
   font-weight: 500;
   margin-bottom: 22px;
   color: var(--ink);
 }
-.rr-hero h1 em { color: var(--oxblood); font-style: italic; }
+.rr-hero h1 em { color: var(--accent); font-style: italic; }
 .rr-hero-dek {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.5;
   color: var(--ink-soft);
   max-width: 520px;
@@ -321,11 +299,11 @@
   font-size: 56px;
   font-weight: 400;
   line-height: 0.88;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-tight);
   color: var(--emo-c, var(--ink));
   font-feature-settings: "lnum";
 }
-.rr-hero-figure-of { font-size: 22px; letter-spacing: 0; color: var(--ink-faint); }
+.rr-hero-figure-of { font-size: 20px; letter-spacing: normal; color: var(--ink-faint); }
 .rr-hero-figure-cap {
   font-family: var(--font-body);
   font-size: 14px;
@@ -340,65 +318,29 @@
   color: var(--ink-faint);
 }
 .rr-hero-aside .quote {
-  font-family: var(--font-hand);
-  font-size: 22px;
-  color: var(--brass);
+  font-family: var(--font-display); font-style: italic;
+  font-size: 20px;
+  color: var(--brass-ink);
 }
 .rr-hero-aside .aside-text {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-quiet);
 }
 .rr-hero-shelf-wrap { position: relative; }
 .rr-hero-shelf-label {
   position: absolute;
   top: -22px; left: 4px;
-  color: var(--brass);
+  color: var(--brass-ink);
 }
 .rr-hero-click {
   position: absolute;
   bottom: -34px; right: 12px;
   font-family: var(--font-hand);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--ink-quiet);
   transform: rotate(-2deg);
-}
-
-/* ---------- Stat strip ---------- */
-.rr-statstrip {
-  padding: 14px 56px;
-  border-bottom: 1px solid var(--rule);
-  background-color: var(--bg-paper);
-  background-image: var(--paper-grain);
-  background-blend-mode: multiply;
-  display: grid;
-  /* One track per figure. It was `repeat(5, 1fr) auto` against three items, so
-     half the strip was empty columns. */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  align-items: center;
-}
-.rr-stat {
-  padding: 4px 24px;
-  border-right: 1px solid var(--rule-soft);
-}
-.rr-stat:first-child { padding-left: 0; }
-/* The rule goes BETWEEN figures, so the last one has none. This was
-   `nth-last-child(2)`, which unruled the second-to-last and left the final
-   figure trailing a divider into empty space. */
-.rr-stat:last-child { border-right: none; }
-.rr-stat-val {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--ink);
-  line-height: 1;
-}
-.rr-stat-suf {
-  font-size: 13px;
-  color: var(--ink-faint);
-  margin-left: 2px;
 }
 
 /* ---------- Filter bar ---------- */
@@ -412,7 +354,7 @@
 }
 .rr-filter-label { margin-right: 4px; }
 .rr-collections-link {
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--font-body); font-size: 14px; letter-spacing: normal;
   color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; margin-right: 8px;
 }
 .rr-collections-link:hover { color: var(--ink); }
@@ -420,7 +362,7 @@
    .rr-filterbar, so the desktop bar wraps exactly as it always has. It becomes
    a real scroll container only at the phone tier. */
 .rr-chiprow { display: contents; }
-.chip-count { font-family: var(--font-mono); font-size: 9px; }
+.chip-count { font-family: var(--font-mono); font-size: 12px; }
 
 /* ---------- Filter trigger + sheet (mobile) ----------
    Everything here is fully styled but `display: none`, and only the 640 tier
@@ -436,16 +378,16 @@
   padding: 8px 14px;
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
 }
-.rr-filter-trigger:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.rr-filter-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rr-filter-trigger-label {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
@@ -453,7 +395,7 @@
   display: inline-flex; align-items: center; gap: 7px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
 }
 /* The swatch rule in global.css is scoped `.chip .swatch`, and this one isn't
@@ -485,19 +427,19 @@
 .rr-filter-sort { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .rr-field-label {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 .rr-sort-select {
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 6px 10px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink);
   cursor: pointer;
 }
@@ -509,16 +451,15 @@
 @media (pointer: coarse) {
   .rr-sort-select { font-size: 16px; }
 }
-.rr-view-toggle { display: flex; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.rr-view-toggle { display: flex; border: 1px solid var(--rule); border-radius: var(--radius-control); overflow: hidden; }
 .rr-view-toggle button {
   padding: 5px 12px;
   background: transparent;
   color: var(--ink-quiet);
   border: none;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: normal;
   cursor: pointer;
 }
 .rr-view-toggle button.active { background: var(--ink); color: var(--bg-page); }
@@ -533,18 +474,6 @@
 .rr-stacks-head {
   display: flex; align-items: baseline; justify-content: space-between;
   margin-bottom: 26px;
-}
-.rr-stacks-head h2 {
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-.rr-stacks-head h2 em {
-  color: var(--ink-faint);
-  font-size: 18px;
-  margin-left: 8px;
-  font-style: italic;
 }
 .rr-cover-grid {
   display: grid;
@@ -565,73 +494,63 @@
    Two titles with a slash between them; the one you are not looking at is
    dimmed. No separate control, because choosing which shelf you are looking at
    is what a title already says. The count moves below the books. */
-.rr-stacks-head { display: block; margin-bottom: 26px; }
+.rr-stacks-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; border-bottom: 1px solid var(--rule); }
 
 .rr-stacks-title {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  font-size: 32px;
+  align-items: flex-end;
+  gap: 0 24px;
+  font-size: 20px;
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  margin: 0;
 }
+/* The Stacks / TBR switch reads as tabs (ui brief 4): the same underline the
+   main tabs use, on the shelf's own rule. */
 .rr-stacks-title-opt {
   background: none;
   border: none;
-  padding: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 6px 0 10px;
   cursor: pointer;
   font: inherit;
   letter-spacing: inherit;
-  /* Dimmed rather than hidden: the other shelf stays legible so the reader can
-     see it is there and read its count without clicking. Faint ink, not
-     opacity: faded to 0.55 it was 2:1 (fix brief 2, #38/#44). */
-  color: var(--ink-faint);
-  transition: color 120ms ease;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
+  color: var(--ink-quiet);
 }
 .rr-stacks-title-opt:hover { color: var(--ink); }
-.rr-stacks-title-opt.active { color: var(--ink); }
-.rr-stacks-title-opt:focus-visible {
-  outline: 1px solid var(--ink-faint);
-  outline-offset: 4px;
-}
-.rr-stacks-title-sep {
-  color: var(--ink-faint);
-  opacity: 0.35;
-  font-weight: 300;
-}
-/* TBR's count rides on its title — the only way to know the pile has anything
+.rr-stacks-title-opt.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.rr-stacks-title-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rr-stacks-title-sep { display: none; }
+/* TBR's count rides on its tab — the only way to know the pile has anything
    in it without switching to it. */
 .rr-stacks-title-n {
-  font-size: 15px;
-  font-style: italic;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
 }
+.rr-stacks-head .rr-collections-link { margin-bottom: 10px; }
 
 /* Under the books, reporting on what is on screen. */
 .rr-stacks-count {
   margin-top: 26px;
-  font-size: 18px;
+  font-size: 20px;
   font-style: italic;
   color: var(--ink-faint);
 }
-.rr-stacks-count-of { font-style: normal; font-size: 15px; }
+.rr-stacks-count-of { font-style: normal; font-size: 16px; }
 
 .rr-stacks-note {
   margin: -12px 0 22px;
-  font-size: 0.84rem;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink-faint);
   max-width: 52ch;
 }
 
 @media (max-width: 560px) {
-  .rr-stacks-title { font-size: 26px; gap: 0 10px; }
   /* Touch targets: the words are the control, so they need the height. */
-  .rr-stacks-title-opt { padding: 6px 0; }
+  .rr-stacks-title-opt { min-height: 44px; }
 }
 
 /* ---------- Side rail ---------- */
@@ -649,8 +568,8 @@
   display: flex; justify-content: space-between;
   color: var(--ink-faint);
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
@@ -659,9 +578,9 @@
 .dna-reveal-label {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-quiet);
-  letter-spacing: 0.3em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   margin-bottom: 20px;
 }
@@ -685,7 +604,7 @@
 .empty-glyph {
   font-family: var(--font-display);
   font-size: 56px;
-  color: var(--brass);
+  color: var(--brass-ink);
   margin-bottom: 16px;
 }
 .empty-title {
@@ -705,13 +624,12 @@
   margin-top: 16px;
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 10px 18px;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: normal;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
@@ -759,25 +677,25 @@
 .progress-wrap {
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   padding: 14px 18px;
   margin: 0 56px 20px;
   display: flex; align-items: center; gap: 16px;
 }
 .progress-info {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
   white-space: nowrap;
 }
-.progress-count { color: var(--oxblood); margin-left: 8px; }
+.progress-count { color: var(--accent); margin-left: 8px; }
 .progress-track {
   flex: 1;
   height: 3px;
   background: var(--bg-sunken);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .progress-fill {
@@ -793,7 +711,7 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 12px 22px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   font-family: var(--font-display);
   font-size: 14px;
   z-index: 300;
@@ -824,13 +742,13 @@
   z-index: 400;
   max-width: calc(100vw - 32px);
   padding: 10px 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--brass, var(--rule));
   background: var(--bg-card);
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.01em;
+  font-size: 14px;
+  letter-spacing: normal;
   cursor: pointer;
   box-shadow: var(--shadow-md);
   animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -839,15 +757,12 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
-  .rr-header-row, .rr-tabs, .rr-hero, .rr-statstrip, .rr-filterbar, .rr-stacks, .rr-siderail, .rr-footer, .progress-wrap { padding-left: 28px; padding-right: 28px; }
+  .rr-header-row, .rr-tabs, .rr-hero, .rr-filterbar, .rr-stacks, .rr-siderail, .rr-footer, .progress-wrap { padding-left: 28px; padding-right: 28px; }
   .progress-wrap { margin-left: 0; margin-right: 0; }
   .rr-hero { grid-template-columns: 1fr; gap: 32px; }
-  .rr-hero h1 { font-size: 46px; }
+  .rr-hero h1 { font-size: 40px; }
   /* Two by two rather than four squeezed: "registers felt" and "top emotion"
      both carry words, not just a figure. */
-  .rr-statstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .rr-statstrip .rr-stat { border-right: none; padding: 8px 12px; }
-  .rr-statstrip .rr-stat:first-child { padding-left: 12px; }
   .rr-cover-grid { grid-template-columns: repeat(4, 1fr); gap: 32px 20px; }
   .rr-siderail { grid-template-columns: 1fr; }
 }
@@ -863,7 +778,7 @@
     align-items: center;
     gap: 12px;
   }
-  .rr-logo { font-size: 24px; }
+  .rr-logo { font-size: 28px; }
   /* The volume/tagline block is the first thing to go: "vol. iv · 2026" and
      "your reading journal" are atmosphere, and atmosphere is what a 375px
      first screen has least room for. */
@@ -944,12 +859,12 @@
     transform: none;
     font-family: var(--font-mono);
     font-style: normal;
-    font-size: 10px;
-    letter-spacing: 0.12em;
+    font-size: 12px;
+    letter-spacing: var(--track-caps);
     text-transform: uppercase;
     color: var(--ink-quiet);
   }
-  .rr-tab.active { color: var(--brass); font-weight: 600; }
+  .rr-tab.active { color: var(--brass-ink); font-weight: 600; }
   .rr-tab-icon { display: block; }
   /* Reserves the notch the centred FAB sits in, between Shelf/DNA and
      Echo/Journal — the four tabs stay `flex: 1` (so Shelf and Journal don't
@@ -996,17 +911,13 @@
     height: 58px;
     padding: 0;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--brass) 70%, #000);
-    background: var(--foil);
-    color: #2a1a08;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.18);
-    box-shadow:
-      0 0 0 4px var(--bg-card),
-      0 2px 0 color-mix(in srgb, var(--brass) 40%, #000),
-      var(--shadow-md);
+    border: 1px solid var(--brass);
+    background: var(--brass);
+    color: var(--bg-card);
+    box-shadow: 0 0 0 4px var(--bg-card), var(--shadow-md);
     cursor: pointer;
   }
-  .rr-fab:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .rr-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* `visibility` rides along so a hidden FAB is genuinely gone rather than an
      invisible tap target and a stop on the keyboard tab order. The 0s delay
@@ -1033,10 +944,10 @@
      job is to scroll down, which is the one thing a phone does for free. */
   .rr-hero-aside { display: none; }
   .rr-hero-figure { margin-bottom: 20px; }
-  .rr-hero-figure-n { font-size: 44px; }
-  .rr-hero, .rr-statstrip, .rr-filterbar, .rr-stacks, .rr-siderail, .rr-footer { padding-left: 18px; padding-right: 18px; }
+  .rr-hero-figure-n { font-size: 40px; }
+  .rr-hero, .rr-filterbar, .rr-stacks, .rr-siderail, .rr-footer { padding-left: 18px; padding-right: 18px; }
   .rr-hero { padding-top: 26px; padding-bottom: 24px; gap: 0; }
-  .rr-hero h1 { font-size: 34px; }
+  .rr-hero h1 { font-size: 40px; }
 
   /* The "in rotation" shelf is a desktop flourish. On a phone it is decorative
      height competing with content for the first screen, and every book on it
@@ -1045,7 +956,6 @@
      now, and "click" was never the right verb on touch anyway. */
   .rr-hero-shelf-wrap { display: none; }
 
-  .rr-statstrip { padding-top: 12px; padding-bottom: 12px; gap: 10px 8px; }
   .rr-stacks { padding-top: 26px; }
   .rr-cover-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 14px; }
 
@@ -1093,7 +1003,7 @@
     padding: 7px 12px;
     background: var(--bg-card);
     border: 1px solid var(--rule);
-    border-radius: 2px;
+    border-radius: var(--radius-control);
   }
   /* The chevron sat at the far end of a space-between row; stacked, it belongs
      on the value line it actually opens. */
@@ -1109,7 +1019,7 @@
     padding: 0;
     border: none;
     background: none;
-    font-size: 15px;
+    font-size: 16px;
     width: 100%;
   }
   /* Glyph in, word out: two words would take 148px of the row. */
@@ -1152,7 +1062,7 @@
   gap: 8px;
   padding: 6px 12px;
   border: 1px solid var(--rule, rgba(0,0,0,0.15));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-vellum);
   margin-right: 8px;
 }
@@ -1190,18 +1100,12 @@
    Scoped to `pointer: coarse` so the desktop layout keeps its density.
    Chips are handled next to their own rule in global.css.
 
-   The .rr-actions buttons used to be unreachable from here — they sized
-   themselves from inline `style` props, which outrank any stylesheet
-   rule. Those moved to .rr-add-btn / .rr-dna-btn when the header was
-   restructured, so they are covered now. The two hero CTAs still carry
-   an inline `fontSize`, but that is a different property from the
-   `min-height` below, so it does not block us. */
+   Header buttons are .btn, which global.css already lifts to 44px here. */
 @media (pointer: coarse) {
   /* The hero's "Read your DNA →" is the primary route to DNA on a phone
      now that the header copy lives in the overflow sheet, so it has to
      be a real target rather than the ~38px `.btn` default. */
   .rr-hero-cta .btn { min-height: 44px; }
-  .rr-add-btn, .rr-dna-btn { min-height: 44px; }
   .rr-stacks-more-btn { min-height: 44px; }
   .rr-theme-toggle,
   .rr-avatar {

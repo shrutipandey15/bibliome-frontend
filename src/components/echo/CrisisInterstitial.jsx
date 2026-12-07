@@ -39,7 +39,7 @@ export default function CrisisInterstitial({ crisis, onClose }) {
       )}
 
       <div className="crisis-footer">
-        <button className="btn brass" onClick={onClose}>close</button>
+        <button className="btn brass" onClick={onClose}>Close</button>
       </div>
     </div>
   );

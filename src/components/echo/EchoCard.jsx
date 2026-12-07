@@ -5,6 +5,7 @@ import { inkOf } from "../../services/contrast";
 import { reactToEcho, postReply } from "../../services/api";
 import "./EchoCard.css";
 import { titleCase } from "../../utils/titleCase";
+import { feedDate, dateTimeTitle } from "../../services/dates";
 
 /**
  * A single echo. [F3.3 → rebuilt F6.1 / F6.2]
@@ -35,10 +36,6 @@ const REACTIONS = [
 
 const MAX_REPLY = 500;
 
-function fmtDate(iso) {
-  try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
-  catch { return ""; }
-}
 
 // Normalise my_reactions (array of kinds OR a { kind: bool } map) to a plain map.
 function toReactionMap(my) {
@@ -157,7 +154,7 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
           of it — so they sit beside the prose in a ruled column rather than in a
           header bar the prose has to start underneath. */}
       <div className="eco-margin">
-        <span className="eco-date">{fmtDate(echo.created_at)}</span>
+        <span className="eco-date" title={dateTimeTitle(echo.created_at)}>{feedDate(echo.created_at)}</span>
         {emo && (
           <span className="eco-emo" style={{ color: inkOf(color) }}>
             <span className="eco-emo-swatch" aria-hidden="true" />
@@ -246,9 +243,9 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
                 belonging to the page, not to this echo. */}
             {menuOpen && (
               <div className="eco-menu" role="menu">
-                <button role="menuitem" onClick={act(onMute)}>mute @{echo.handle}</button>
-                <button role="menuitem" onClick={act(onBlock)}>block @{echo.handle}</button>
-                <button role="menuitem" className="eco-menu-danger" onClick={act(onReport)}>report</button>
+                <button role="menuitem" onClick={act(onMute)}>Mute @{echo.handle}</button>
+                <button role="menuitem" onClick={act(onBlock)}>Block @{echo.handle}</button>
+                <button role="menuitem" className="eco-menu-danger" onClick={act(onReport)}>Report</button>
               </div>
             )}
           </div>
@@ -273,7 +270,7 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
             <div className="eco-composer-foot">
               <button type="button" className="eco-composer-cancel" onClick={() => closeComposer()}>cancel</button>
               <button type="button" className="btn brass" onClick={submitReply} disabled={!replyText.trim() || posting}>
-                {posting ? "posting…" : "reply"}
+                {posting ? "Posting…" : "Reply"}
               </button>
             </div>
           </div>

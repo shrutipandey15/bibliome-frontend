@@ -88,7 +88,7 @@ const SEED = [
   ["conflicted",  "it got my heart", "conflicted", "I shouldn't love this but I do",    "#6B3A4D", "Loving what you feel you shouldn't — a villain, a dark story. Guilty pleasure."],
   // it opened my eyes
   ["awe",         "it opened my eyes", "awe",         "so vast it made me go quiet",  "#4B7B6B", "Wonder at something vast or grand. You feel small, and go quiet."],
-  ["recognition", "it opened my eyes", "recognition", "it knew me",                   "#4B8E8A", "Being seen. The book that already knew you."],
+  ["recognition", "it opened my eyes", "recognition", "it knew me",                   "#4A86A8", "Being seen. The book that already knew you."],
   ["insight",     "it opened my eyes", "insight",     "it changed how I think",       "#5A7A9A", "Ideas that engaged your mind. You learned something, or now see it differently."],
   ["beauty",      "it opened my eyes", "beauty",      "the writing was so beautiful", "#A08BB8", "Delight in the writing itself — sentences you read twice."],
 ];

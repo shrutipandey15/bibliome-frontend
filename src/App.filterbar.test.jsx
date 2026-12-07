@@ -1,17 +1,19 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { ReadingRoomFilterBar } from "./App";
+import { ReadingRoomFilterBar, ReadingRoomStacks } from "./App";
 import { EMO_LIST } from "./services/emotions";
 
 // Fix brief #10: the chip row was capped at the first nine feelings in
 // vocabulary order (up to "joy"), so a shelf with desire, awe, longing,
 // recognition, swoon, laughter and insight couldn't filter by any of them.
 describe("filter by feeling", () => {
-  it("offers a chip for every feeling on the shelf", () => {
-    const entries = EMO_LIST.map(([id], i) => ({
-      id: `e${i}`, status: "finished", emotions: [{ emotion_id: id, strength: 7 }],
-    }));
+  it("shows the six most-used feelings, and every feeling behind More (ui brief 4)", async () => {
+    // Feeling i appears on i+1 books, so the last six in vocabulary order are the most used.
+    const entries = EMO_LIST.flatMap(([id], i) => Array.from({ length: i + 1 }, (_, k) => ({
+      id: `e${i}-${k}`, status: "finished", emotions: [{ emotion_id: id, strength: 7 }],
+    })));
     render(
       <MemoryRouter>
         <ReadingRoomFilterBar entries={entries} filter={null} onFilter={vi.fn()} sort="date"
@@ -19,10 +21,12 @@ describe("filter by feeling", () => {
       </MemoryRouter>,
     );
     const row = document.querySelector(".rr-chiprow");
-    for (const [, e] of EMO_LIST) {
-      expect(row.textContent).toContain(e.name);
-    }
-    expect(row.querySelectorAll("button.chip")).toHaveLength(EMO_LIST.length + 1);   // + "all"
+    const top = EMO_LIST.slice(-6).map(([, e]) => e.name);
+    for (const name of top) expect(row.textContent).toContain(name);
+    expect(row.querySelectorAll("button.chip")).toHaveLength(6 + 2);   // + "all" + "More"
+    await userEvent.click(screen.getByRole("button", { name: /^more/i }));
+    for (const [, e] of EMO_LIST) expect(row.textContent).toContain(e.name);
+    expect(row.querySelectorAll("button.chip")).toHaveLength(EMO_LIST.length + 2);
   });
 });
 
@@ -41,13 +45,12 @@ describe("feeling chips are readable (fix brief #18)", () => {
 });
 
 describe("collections from the shelf (fix brief #20)", () => {
-  it("links to the collections tab on /me", () => {
+  it("links to the Collections page, beside the stacks", () => {
     render(
       <MemoryRouter>
-        <ReadingRoomFilterBar entries={[]} filter={null} onFilter={vi.fn()} sort="date"
-          onSort={vi.fn()} view="cover" onView={vi.fn()} search="" onSearch={vi.fn()} />
+        <ReadingRoomStacks view="cover" onBookClick={vi.fn()} totalCount={0} pileTotal={0} readEntries={[]} pileEntries={[]} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("link", { name: /collections/i })).toHaveAttribute("href", "/me?tab=lists");
+    expect(screen.getByRole("link", { name: /collections/i })).toHaveAttribute("href", "/collections");
   });
 });

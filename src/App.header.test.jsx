@@ -8,6 +8,8 @@ import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 vi.mock("./contexts/AuthContext", () => ({ useAuth: () => ({ user: { display_name: "Shruti" }, authed: true }) }));
 vi.mock("./components/notifications/NotificationCenter", () => ({ default: () => null }));
 vi.mock("./components/resonance/ResonanceMark", () => ({ default: () => null }));
+// The add form searches books and lists collections over the network.
+vi.mock("./services/api", async (orig) => ({ ...(await orig()), searchBooks: vi.fn().mockResolvedValue([]), getMyProfile: vi.fn(() => new Promise(() => {})) }));
 import { RouteRibbon } from "./App";
 import { JournalContext } from "./contexts/JournalContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -30,14 +32,20 @@ describe("the header on every page", () => {
     it(`${path} has the logo and the add buttons`, () => {
       at(path);
       expect(screen.getByText("Biblio", { exact: false })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /\+ add book/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /\+ to read/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^add book$/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^add to read$/i })).toBeInTheDocument();
     });
   }
 
-  it("Add Book there opens the form on the shelf", async () => {
+  it("Add Book opens the form in place, without leaving the page (ui brief 3)", async () => {
     at("/journal");
-    await userEvent.click(screen.getByRole("button", { name: /\+ add book/i }));
-    expect(screen.getByTestId("where")).toHaveTextContent("/?add=book");
+    await userEvent.click(screen.getByRole("button", { name: /^add book$/i }));
+    expect(screen.getByRole("dialog", { name: "Log a book" })).toBeInTheDocument();
+    expect(screen.getByTestId("where")).toHaveTextContent("/journal");
+  });
+
+  it("Shelf stays the active tab on a book page", () => {
+    at("/book/abc");
+    expect(screen.getByRole("link", { name: /shelf/i })).toHaveAttribute("aria-current", "page");
   });
 });

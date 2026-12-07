@@ -3,4 +3,3 @@
    This file is intentionally minimal — kept so existing import paths still work. */
 
 .book-cover-wrap { display: flex; flex-direction: column; }
-.book-cover .cover-img { transition: opacity .3s; }

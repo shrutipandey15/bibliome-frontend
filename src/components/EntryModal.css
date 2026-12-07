@@ -8,84 +8,42 @@
   background-blend-mode: multiply;
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 0;
   overflow: hidden;
 }
 
-/* LEFT panel — the book object */
+/* LEFT panel — the book as it stands: cover, title, author, status, dates. */
 .em-left {
   padding: 28px;
-  color: #f5ecd2;
-  position: relative;
+  background: var(--bg-sunken);
+  border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  min-height: 560px;
+  gap: 8px;
 }
-.em-left-frame {
-  position: absolute;
-  inset: 14px;
-  border: 1px solid rgba(245, 236, 210, 0.18);
-  pointer-events: none;
-}
-.em-left-content {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.em-left-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.24em;
-  color: rgba(245, 236, 210, 0.7);
-}
-.em-left-author {
-  margin-top: 18px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 12px;
-  opacity: 0.7;
-}
+.em-left-cover { width: 160px; margin-bottom: 12px; box-shadow: var(--shadow-sm, 0 6px 18px rgba(0,0,0,0.25)); }
 .em-left-title {
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: #fff;
+  letter-spacing: var(--track-tight);
+  line-height: 1.1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
-.em-left-int-wrap { margin-top: 24px; }
-.em-left-int-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
-  opacity: 0.6;
+.em-left-author { font-size: 16px; color: var(--ink-soft); }
+.em-left-facts {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  font-size: 14px;
 }
-.em-left-int-row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
-.em-left-int-num {
-  font-family: var(--font-display);
-  font-size: 60px;
-  line-height: 1;
-  color: #fff;
-}
-.em-left-int-of {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 18px;
-  opacity: 0.7;
-}
-.em-left-int-word {
-  margin-top: 6px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 13px;
-  opacity: 0.7;
-}
+.em-left-facts dt { color: var(--ink-quiet); }
+.em-left-facts dd { margin: 0; color: var(--ink); }
 
 /* RIGHT panel — the form */
 .em-right {
@@ -99,7 +57,7 @@
   border: none;
   background: transparent;
   color: var(--ink-quiet);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -108,12 +66,13 @@
 .em-h {
   font-size: 28px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   margin-bottom: 24px;
   color: var(--ink);
   font-family: var(--font-display);
 }
-.em-h em { color: var(--oxblood); font-style: italic; }
+.em-h em { color: var(--accent); font-style: italic; }
+.em-sub { margin: -12px 0 24px; font-family: var(--font-display); font-style: italic; font-size: 16px; color: var(--ink-soft); }
 
 .em-field { margin-bottom: 20px; }
 .em-field-label { margin-bottom: 8px; }
@@ -123,18 +82,21 @@
   width: 100%;
   padding: 10px 14px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 16px;
   color: var(--ink);
   transition: border-color 0.2s;
 }
-.em-input:focus { border-color: var(--brass); outline: none; }
+.em-input:focus { border-color: var(--accent); outline: none; }
 .em-input::placeholder { color: var(--ink-faint); font-style: italic; }
 .em-input-author { margin-top: 8px; }
 .em-textarea { resize: vertical; font-family: var(--font-display); line-height: 1.45; }
-.em-quote { font-style: italic; color: var(--ink-soft); }
+/* Notes: six lines at least, growing with the text (field-sizing where the
+   browser has it; elsewhere six rows and the resize handle). */
+.em-notes { min-height: calc(6lh + 20px); field-sizing: content; }
+.em-quote { font-family: var(--font-display); font-style: italic; color: var(--ink-soft); }
 
 .em-search-wrap { position: relative; }
 .em-search-spinner {
@@ -151,7 +113,7 @@
   left: 0; right: 0;
   background: var(--bg-card);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   box-shadow: var(--shadow-md);
   z-index: 10;
   max-height: 320px;
@@ -168,20 +130,20 @@
   padding: 11px 13px;
   background: var(--bg-sunken);
   border-left: 2px solid var(--brass);
-  border-radius: 1px;
+  border-radius: var(--radius-control);
 }
 .em-dupe-body { flex: 1; min-width: 0; }
 .em-dupe-line {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
   line-height: 1.35;
 }
 .em-dupe-line em { font-style: italic; }
 .em-dupe-meta {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: lowercase;
   color: var(--ink-quiet);
   margin-top: 3px;
@@ -200,11 +162,11 @@
   cursor: pointer;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
-  color: var(--oxblood);
+  font-size: 14px;
+  color: var(--accent);
   border-bottom: 1px solid transparent;
 }
-.em-dupe-open:hover { border-bottom-color: var(--oxblood); }
+.em-dupe-open:hover { border-bottom-color: var(--accent); }
 
 .em-search-item {
   display: flex; gap: 12px; align-items: center;
@@ -218,7 +180,7 @@
 }
 .em-search-cover, .em-search-cover-placeholder {
   width: 32px; height: 44px; flex-shrink: 0;
-  border-radius: 1px;
+  border-radius: var(--radius-control);
   background: var(--bg-sunken);
   color: var(--ink-faint);
   display: flex; align-items: center; justify-content: center;
@@ -226,14 +188,14 @@
 }
 .em-search-book-title {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
   line-height: 1.1;
 }
 .em-search-book-author {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-quiet);
   margin-top: 3px;
@@ -248,7 +210,7 @@
   display: inline-flex; align-items: center; gap: 8px;
   padding: 9px 14px;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   font-family: var(--font-display);
   font-size: 14px;
@@ -259,15 +221,15 @@
 .em-fam-door:hover { color: var(--ink); border-color: var(--brass); }
 .em-fam-door.open { background: var(--bg-sunken); color: var(--ink); border-color: var(--brass); }
 .em-fam-door.has-sel { border-color: var(--brass); }
-.em-fam-door:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.em-fam-door:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .em-fam-count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--radius-card);
   background: var(--brass);
   color: #fff;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .em-fam-chips { margin-top: 10px; }
 
@@ -276,11 +238,13 @@
 .em-strength-row { display: flex; align-items: center; gap: 12px; }
 .em-strength-name {
   display: inline-flex; align-items: center; gap: 7px;
-  flex: 0 0 130px;
+  flex: 0 0 200px;
   font-family: var(--font-display);
   font-size: 14px;
   color: var(--ink);
 }
+/* Long phrases stop at two lines; the full text is in the title. */
+.em-strength-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .em-strength-name .swatch {
   width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
 }
@@ -294,29 +258,29 @@
   cursor: pointer;
 }
 .em-strength-range::-webkit-slider-runnable-track {
-  height: 4px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--moss), var(--brass), var(--oxblood));
+  height: 4px; border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--fill, var(--ink-soft)) var(--pct, 50%), var(--rule) var(--pct, 50%));
 }
 .em-strength-range::-moz-range-track {
-  height: 4px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--moss), var(--brass), var(--oxblood));
+  height: 4px; border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--fill, var(--ink-soft)) var(--pct, 50%), var(--rule) var(--pct, 50%));
 }
 .em-strength-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 18px; height: 18px; margin-top: -7px;
   border-radius: 50%;
   background: var(--bg-card);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fill, var(--ink));
   cursor: pointer;
 }
 .em-strength-range::-moz-range-thumb {
   width: 18px; height: 18px;
   border-radius: 50%;
   background: var(--bg-card);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fill, var(--ink));
   cursor: pointer;
 }
-.em-strength-range:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
+.em-strength-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .em-strength-num {
   flex: 0 0 auto;
   min-width: 20px;
@@ -329,66 +293,61 @@
   flex: 0 0 auto;
   border: none; background: transparent;
   color: var(--ink-quiet);
-  font-size: 18px; line-height: 1;
+  font-size: 20px; line-height: 1;
   cursor: pointer;
 }
-.em-strength-x:hover { color: var(--oxblood); }
+.em-strength-x:hover { color: var(--accent); }
 
 /* ── Verdict / DNF one-taps [Part C] ── */
-.em-oneshot { display: inline-flex; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.em-oneshot { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius-control); overflow: hidden; }
 .em-oneshot-wrap { flex-wrap: wrap; border: none; gap: 6px; }
 .em-tap {
   padding: 8px 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-quiet);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-soft);
   background: var(--bg-vellum);
   border: none;
   border-right: 1px solid var(--rule);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.em-oneshot-wrap .em-tap { border: 1px solid var(--rule); border-radius: 2px; }
+.em-oneshot-wrap .em-tap { border: 1px solid var(--rule); border-radius: var(--radius-control); }
 .em-oneshot > .em-tap:last-child { border-right: none; }
 .em-tap:hover { color: var(--ink); }
 .em-tap.active { background: var(--brass); color: #fff; border-color: var(--brass); }
-.em-tap:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.em-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* footer */
 .em-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
 }
-.em-remove {
-  background: transparent;
-  border: none;
-  color: var(--oxblood);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
+.em-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
+/* Set apart from Save by a rule, so the destructive action is never the
+   neighbour you hit by accident. */
+.em-remove { margin-left: 8px; position: relative; }
+.em-remove::before {
+  content: ""; position: absolute; left: -9px; top: 6px; bottom: 6px;
+  border-left: 1px solid var(--rule);
 }
-.em-remove:hover { color: color-mix(in srgb, var(--oxblood) 70%, #000); }
 
 /* responsive */
 @media (max-width: 900px) {
   .em-card { grid-template-columns: minmax(0, 1fr); }
-  /* Stacked above the form, the card is a title strip, not a third of the
-     screen: the intensity block and author line wait for the side layout. */
-  .em-left { min-height: 0; padding: 20px 28px; }
-  .em-left-int-wrap, .em-left-author { display: none; }
+  /* Stacked above the form, the book is a strip: small cover, title, author. */
+  .em-left { display: grid; grid-template-columns: 64px 1fr; column-gap: 16px; align-content: center;
+             padding: 20px 28px; border-right: none; border-bottom: 1px solid var(--rule); }
+  .em-left-cover { width: 64px; margin: 0; grid-row: 1 / span 3; }
+  .em-left-title { font-size: 20px; }
+  .em-left-facts { margin-top: 4px; }
 }
 @media (max-width: 640px) {
   .em-right { padding: 20px 18px 0; }
-  .em-h { font-size: 22px; }
-  .em-left-title { font-size: 28px; }
-  .em-left-int-num { font-size: 48px; }
+  .em-h { font-size: 20px; }
 
   /* The plate stacks above the form below 900, which on a phone means opening
      the sheet to 220px of "Untitled volume · UNTAGGED · — · 0 feelings tagged"
@@ -423,14 +382,14 @@
     gap: 12px;
     min-height: 52px;
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: 16px;
     color: var(--ink-soft);
     cursor: pointer;
     list-style: none;
   }
   .em-more-summary::-webkit-details-marker { display: none; }
-  .em-more-summary:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
-  .em-more-chev { color: var(--brass); font-size: 20px; transition: transform .2s ease; }
+  .em-more-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .em-more-chev { color: var(--brass-ink); font-size: 20px; transition: transform .2s ease; }
   .em-more[open] .em-more-chev { transform: rotate(180deg); }
 
   /* ── Sticky save ──
@@ -459,7 +418,6 @@
    both under the 44px minimum — and the doors are the primary interaction of
    the whole form. */
 @media (pointer: coarse) {
-  .em-status-opt { min-height: 44px; padding: 8px 16px; }
   .em-fam-door { min-height: 44px; padding: 9px 16px; }
   .em-tap { min-height: 44px; }
   .em-date .em-input { min-height: 44px; }
@@ -488,43 +446,9 @@
   .em-more-summary { display: none; }
 }
 
-/* ── Reading status + dates [F2.1 / B2.4] ── */
-/* Wraps rather than scrolling the card. `inline-flex` with six segments is
-   wider than a phone, and .em-card's column sizes to its content — so this one
-   row is enough to make the entire modal scroll sideways. `max-width: 100%`
-   caps it, and wrapping lets it become two rows instead of one long one. */
-.em-status {
-  display: inline-flex;
-  flex-wrap: wrap;
-  max-width: 100%;
-  border: 1px solid var(--rule, rgba(0,0,0,0.15));
-  border-radius: 2px;
-  overflow: hidden;
-}
-.em-status-opt {
-  padding: 8px 14px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-quiet);
-  background: var(--bg-vellum);
-  border: none;
-  /* Separators on the LEADING edge, not the trailing one: once the control
-     wraps, "no border on the last child" would leave a hanging edge at the end
-     of every row but the last, and a missing one at the start of each new row. */
-  border-left: 1px solid var(--rule, rgba(0,0,0,0.15));
-  border-top: 1px solid var(--rule, rgba(0,0,0,0.15));
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.em-status-opt:first-child { border-left: none; }
-/* The first row sits against the container's own border. */
-.em-status-opt { margin-top: -1px; }
-.em-status { padding-top: 1px; }
-.em-status-opt:hover { color: var(--ink); }
-.em-status-opt.active { background: var(--brass); color: #fff; }
-.em-status-opt:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+/* ── Reading status + dates [F2.1 / B2.4] ──
+   Status options are the shared selectable chip (ui brief 2.5); they wrap. */
+.em-status { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
 
 .em-dates { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; min-width: 0; }
 /* min-width:0 on both the field and the input. A flex item defaults to
@@ -550,8 +474,8 @@
 .em-progress { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
 .em-progress-label { flex: none; }
 .em-progress-range { flex: 1; min-width: 140px; accent-color: var(--brass); }
-.em-progress-value { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-quiet); min-width: 62px; }
-.em-progress-clear { border: none; background: none; cursor: pointer; padding: 0; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--ink-faint); }
+.em-progress-value { font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); color: var(--ink-quiet); min-width: 62px; }
+.em-progress-clear { border: none; background: none; cursor: pointer; padding: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); color: var(--ink-faint); }
 .em-progress-clear:hover { color: var(--oxblood); }
 
 /* ── Phone: the status control must wrap, not widen the card ──
@@ -610,7 +534,7 @@
 .em-wiz-grab {
   width: 38px; height: 4px;
   margin: 0 auto 16px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--rule);
 }
 .em-wiz-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -638,11 +562,11 @@
   cursor: pointer;
 }
 .em-wiz-close:hover { color: var(--oxblood); }
-.em-wiz-close:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.em-wiz-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── The question ── */
 .em-wiz .em-wiz-h {
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1.15;
   margin: 6px 0 8px;
 }
@@ -655,12 +579,12 @@
 .em-wiz-note {
   margin-top: 12px;
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink-quiet);
 }
 
-.em-wiz .em-input { min-height: 54px; font-size: 17px; background: var(--bg-field); }
+.em-wiz .em-input { min-height: 54px; font-size: 16px; background: var(--bg-field); }
 
 /* ── The family doors ──
    One row that scrolls sideways rather than a block that wraps to three lines
@@ -676,7 +600,7 @@
   scrollbar-width: none;
 }
 .em-wiz .em-fam-doors::-webkit-scrollbar { display: none; }
-.em-wiz .em-fam-door { flex: none; border-radius: 999px; padding: 10px 16px; }
+.em-wiz .em-fam-door { flex: none; border-radius: var(--radius-pill); padding: 10px 16px; }
 .em-wiz .em-fam-door.open {
   background: var(--walnut-mid);
   border-color: var(--walnut-edge);
@@ -689,7 +613,7 @@
 .em-emo-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .em-emo-row {
   border: 1px solid var(--rule-soft);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: var(--bg-vellum);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -705,11 +629,11 @@
   background: none;
   text-align: left;
   font-family: var(--font-display);
-  font-size: 16.5px;
+  font-size: 16px;
   color: var(--ink);
   cursor: pointer;
 }
-.em-emo-row-tap:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.em-emo-row-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .em-emo-row-tap .swatch {
   flex: none;
   width: 10px; height: 10px;
@@ -739,7 +663,7 @@
   min-width: 92px;
   justify-content: center;
   min-height: 54px;
-  font-size: 15px;
+  font-size: 16px;
 }
 /* Scoped under .em-wiz so it always wins over the global .btn fill — otherwise
    .btn's own background/color leak through on hover and the label sinks into
@@ -752,9 +676,9 @@
   background: var(--brass);
   border: 1px solid color-mix(in srgb, var(--brass) 65%, #000);
   color: #1a120a;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  border-radius: 3px;
+  border-radius: var(--radius-control);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .em-wiz .em-wiz-next:hover:not(:disabled),
@@ -774,5 +698,5 @@
 /* "something else…" — the way out at the end of every family [v3] */
 .em-chip-other { border-style: dashed; font-style: italic; }
 .em-feel-out { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.em-fine-note { margin: 8px 0 0; font-size: 0.85em; font-style: italic; color: var(--ink-faint); }
+.em-fine-note { margin: 8px 0 0; font-size: 0.85em; font-family: var(--font-display); font-style: italic; color: var(--ink-faint); }
 .em-other-feeling { margin-top: 8px; width: 100%; }

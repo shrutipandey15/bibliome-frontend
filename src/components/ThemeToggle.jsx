@@ -20,7 +20,7 @@ export default function ThemeToggle({ className = "theme-toggle" }) {
       type="button"
       className={className}
       onClick={toggleTheme}
-      title={`Switch to ${to} — the ${theme === "dark" ? "light" : "dark"} theme`}
+      data-tip={`Switch to ${to}`}
       aria-label={`Switch to ${to}`}
     >
       {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}

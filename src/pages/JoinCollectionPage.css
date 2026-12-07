@@ -17,7 +17,7 @@
   background-image: var(--paper-grain);
   background-blend-mode: multiply;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   box-shadow: var(--shadow-lg);
   padding: 38px 34px;
   text-align: center;
@@ -25,53 +25,53 @@
 }
 .join-card--quiet { padding: 28px; color: var(--ink-faint); }
 
-.join-glyph { font-size: 26px; opacity: 0.5; margin-bottom: 12px; }
+.join-glyph { font-size: 28px; opacity: 0.5; margin-bottom: 12px; }
 
 .join-kicker {
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-faint);
   margin-bottom: 10px;
 }
 
 .join-title {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-tight);
   margin: 0 0 12px;
   line-height: 1.2;
 }
 
 .join-desc {
   color: var(--ink-faint);
-  font-size: 0.94rem;
+  font-size: 16px;
   line-height: 1.6;
   margin: 0 0 16px;
 }
 
 .join-facts {
-  font-size: 0.84rem;
-  letter-spacing: 0.04em;
+  font-size: 14px;
+  letter-spacing: normal;
   color: var(--ink-faint);
   margin: 0 0 26px;
 }
 
 .join-sub {
   color: var(--ink-faint);
-  font-size: 0.94rem;
+  font-size: 16px;
   line-height: 1.6;
   margin: 0 0 20px;
 }
 
 .join-quiet {
   margin: 18px 0 0;
-  font-size: 0.8rem;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--ink-faint);
 }
 
 @media (max-width: 520px) {
   .join-card { padding: 28px 20px; }
-  .join-title { font-size: 25px; }
+  .join-title { font-size: 28px; }
 }

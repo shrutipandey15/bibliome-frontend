@@ -272,7 +272,7 @@ export default function LandingPage({ onGetStarted }) {
               <button
                 className="btn brass lrr-cta-btn"
                 onClick={() => onGetStarted("register")}
-                style={{ fontSize: 15, padding: "13px 24px", fontFamily: "var(--font-display)", fontStyle: "italic" }}
+                style={{ fontSize: 16, padding: "13px 24px", fontFamily: "var(--font-display)", fontStyle: "italic" }}
               >
                 Discover your DNA →
               </button>
@@ -320,7 +320,7 @@ export default function LandingPage({ onGetStarted }) {
       <section className="lrr-how paper" id="how-it-works">
         <div className="lrr-how-head">
           <div>
-            <div className="label" style={{ marginBottom: 10 }}>· method ·</div>
+            <div className="label" style={{ marginBottom: 10 }}>method</div>
             <h2 className="lrr-h2">How <em>Bibliome</em> works.</h2>
           </div>
           <div className="lrr-how-dek">
@@ -389,7 +389,7 @@ export default function LandingPage({ onGetStarted }) {
       <section className="lrr-res" id="resonance">
         <div className="lrr-res-grid">
           <div>
-            <div className="label" style={{ marginBottom: 10 }}>· resonance ·</div>
+            <div className="label" style={{ marginBottom: 10 }}>resonance</div>
             <h2 className="lrr-h2">The other reader who <em>felt it too</em>.</h2>
             <p className="lrr-res-dek">
               Once in a while the app notices that someone else recorded the same book
@@ -420,7 +420,7 @@ export default function LandingPage({ onGetStarted }) {
       <section className="lrr-manifesto vellum" id="manifesto">
         <div className="lrr-manifesto-grid">
           <div>
-            <div className="label" style={{ marginBottom: 16 }}>· manifesto ·</div>
+            <div className="label" style={{ marginBottom: 16 }}>manifesto</div>
             <h2 className="lrr-h2" style={{ marginBottom: 18 }}>What it <em>isn't</em>.</h2>
             <p className="lrr-manifesto-dek">
               Most of what a reading app usually does, this one deliberately doesn't.
@@ -448,7 +448,7 @@ export default function LandingPage({ onGetStarted }) {
 
       {/* ============== FAQ ============== */}
       <section className="lrr-faq paper" id="faq">
-        <div className="label" style={{ marginBottom: 10 }}>· questions ·</div>
+        <div className="label" style={{ marginBottom: 10 }}>questions</div>
         <h2 className="lrr-h2">Frequently <em>asked</em>.</h2>
         <div className="lrr-faq-list">
           {GROUP_ORDER.map((group) => {
@@ -515,7 +515,7 @@ export default function LandingPage({ onGetStarted }) {
         <button
           className="btn brass lrr-stickycta-btn"
           onClick={() => onGetStarted("register")}
-          style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 15 }}
+          style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 16 }}
         >
           Begin →
         </button>

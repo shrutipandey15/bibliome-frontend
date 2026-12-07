@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { previewDigests } from "../services/api";
 import { DigestView } from "../pages/DigestPage";
 import "../pages/DigestPage.css";
+import { dateTimeTitle } from "../services/dates";
 
 /**
  * Admin: this week's digest for the most recent readers, exactly as the digest
@@ -27,7 +28,7 @@ export default function DigestPreview() {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
         {data.readers.map(({ username, due_at, digest }) => (
           <div key={username}>
-            <div className="label-sm">{username} · due {new Date(due_at).toLocaleString()}</div>
+            <div className="label-sm">{username} · due {dateTimeTitle(due_at)}</div>
             {digest.skipped
               ? <p className="dg-quiet">Rest week: nothing sent.</p>
               : (

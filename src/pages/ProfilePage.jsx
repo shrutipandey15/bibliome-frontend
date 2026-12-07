@@ -9,8 +9,8 @@ import { cardArchetype } from "../services/dnaCard";
 import CollectionsEditor from "../components/profile/CollectionsEditor";
 import JoinedCollections from "../components/profile/JoinedCollections";
 import { MIN_BOOKS } from "../components/dna/constants";
-import { romanYear } from "../utils/roman";
 import useIsNarrow from "../hooks/useIsNarrow";
+import Cover, { authorCase } from "../components/Cover";
 import "./ProfilePage.css";
 
 /**
@@ -52,12 +52,13 @@ function monthYear(iso) {
 }
 
 /** A figure only renders when there is something real behind it. */
-function Figure({ value, label, quiet = false }) {
+function Figure({ value, label, quiet = false, tip }) {
   if (value == null) return null;
   return (
-    <div className={`pf-figure${quiet ? " pf-figure--quiet" : ""}`}>
+    <div className={`pf-figure${quiet ? " pf-figure--quiet" : ""}`}
+      {...(tip && { "data-tip": tip, tabIndex: 0 })}>
       <div className="pf-figure-n">{value}</div>
-      <div className="pf-figure-label">{label}</div>
+      <div className="pf-figure-label">{label}{tip && <span className="sr-only"> ({tip})</span>}</div>
     </div>
   );
 }
@@ -81,7 +82,7 @@ function MoreToggle({ open, onToggle, hidden, label }) {
   if (hidden <= 0) return null;
   return (
     <button className="pf-more" onClick={onToggle} aria-expanded={open}>
-      {open ? "← show fewer" : `+${hidden} more ${label} →`}
+      {open ? "← Show fewer" : `+${hidden} more ${label} →`}
     </button>
   );
 }
@@ -91,13 +92,9 @@ function ShelfBook({ book, onClick }) {
   const emo = book.dominant_emotion ? EMOTIONS[book.dominant_emotion] : null;
   return (
     <button type="button" className="pf-shelf-book" onClick={onClick}>
-      {book.cover_url ? (
-        <img className="pf-shelf-cover" src={book.cover_url} alt="" loading="lazy" onError={(e) => { e.target.style.visibility = "hidden"; }} />
-      ) : (
-        <span className="pf-shelf-cover pf-shelf-cover--none" style={{ background: emo?.color || "var(--ink-ghost)" }} />
-      )}
+      <Cover className="pf-shelf-cover" url={book.cover_url} title={book.title} author={book.author} color={emo?.color} glyph={emo?.glyph} />
       <span className="pf-shelf-title">{book.title}</span>
-      {book.author && <span className="pf-shelf-author">{book.author}</span>}
+      {book.author && <span className="pf-shelf-author">{authorCase(book.author)}</span>}
       {emo && (
         <span className="pf-shelf-emo">
           <span className="pf-dot" style={{ background: emo.color }} />
@@ -117,14 +114,10 @@ function OpenBook({ book, onOpen }) {
 
   return (
     <div className="pf-open">
-      {book.cover_url ? (
-        <img className="pf-open-cover" src={book.cover_url} alt="" loading="lazy" onError={(e) => { e.target.style.visibility = "hidden"; }} />
-      ) : (
-        <span className="pf-open-cover pf-open-cover--none" style={{ background: emo?.color || "var(--ink-ghost)" }} />
-      )}
+      <Cover className="pf-open-cover" url={book.cover_url} title={book.title} author={book.author} color={emo?.color} glyph={emo?.glyph} />
       <div className="pf-open-meta">
         <button type="button" className="pf-open-title pf-open-title--btn" onClick={onOpen}>{book.title}</button>
-        {book.author && <div className="pf-open-author">{book.author}</div>}
+        {book.author && <div className="pf-open-author">{authorCase(book.author)}</div>}
         {/* Only when the reader has actually said. `null` is "hasn't said", not
             0% — a bar sitting at zero would be an answer they never gave. */}
         {book.progress != null && (
@@ -167,7 +160,7 @@ function OpenBook({ book, onOpen }) {
 function EmptyStudy({ onStart }) {
   return (
     <section className="pf-empty">
-      <div className="label pf-empty-eyebrow">· nothing shelved yet ·</div>
+      <div className="label pf-empty-eyebrow">nothing shelved yet</div>
       <p className="pf-empty-lead">
         This room is written by your reading. Log one book and it starts filling itself.
       </p>
@@ -177,7 +170,7 @@ function EmptyStudy({ onStart }) {
         <li><b>your margins</b> — the lines you keep, one per book</li>
         <li><b>your collections</b> — shelves you name yourself, private unless you say otherwise</li>
       </ul>
-      <button className="btn brass" onClick={onStart}>log your first book</button>
+      <button className="btn brass" onClick={onStart}>Log your first book</button>
     </section>
   );
 }
@@ -214,7 +207,7 @@ function BioEditor({ bio, onSave }) {
       <div className="pf-bio">
         {bio ? <p className="pf-bio-text">{bio}</p> : <p className="pf-bio-empty">Add a line about how you read.</p>}
         <button className="pf-bio-edit" onClick={() => { setDraft(bio || ""); setEditing(true); }}>
-          {bio ? "edit" : "+ add"}
+          {bio ? "Edit" : "+ Add"}
         </button>
       </div>
     );
@@ -231,8 +224,8 @@ function BioEditor({ bio, onSave }) {
         onChange={(e) => setDraft(e.target.value)}
       />
       <div className="pf-bio-actions">
-        <button className="btn ghost" onClick={() => setEditing(false)} disabled={busy}>cancel</button>
-        <button className="btn brass" onClick={save} disabled={busy}>{busy ? "saving…" : "save"}</button>
+        <button className="btn ghost" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
+        <button className="btn brass" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</button>
       </div>
     </div>
   );
@@ -294,7 +287,7 @@ export default function ProfilePage() {
         <div className="empty-state">
           <div className="empty-glyph">◈</div>
           <div className="empty-title">Profile unavailable</div>
-          <button className="btn" style={{ marginTop: 16 }} onClick={() => navigate("/")}>back to shelf</button>
+          <button className="btn" style={{ marginTop: 16 }} onClick={() => navigate("/")}>Back to shelf</button>
         </div>
       </div>
     );
@@ -318,7 +311,6 @@ export default function ProfilePage() {
   // The year straight off the ISO string. `new Date("2026-01-01")` is UTC
   // midnight, and its local getFullYear() west of UTC is 2025 (fix brief #23).
   const sinceYear = /^(\d{4})-/.exec(sinceRaw || "")?.[1];
-  const sinceRoman = sinceYear ? romanYear(Number(sinceYear)) : null;
 
   // Day one. Every section below is computed from entries, so they all correctly
   // render nothing — which is exactly why the page needs to say so itself.
@@ -406,7 +398,7 @@ export default function ProfilePage() {
           +{Math.min(MARGINS_STEP, margins.length - marginsShown.length)} more from your margins →
         </button>
       ) : marginsCount > CAP.margins ? (
-        <button className="pf-more" onClick={() => setMarginsCount(CAP.margins)}>← show fewer</button>
+        <button className="pf-more" onClick={() => setMarginsCount(CAP.margins)}>← Show fewer</button>
       ) : null}
     </section>
   );
@@ -433,7 +425,7 @@ export default function ProfilePage() {
       {signature ? (
         <DNACard card={signature}>
           <div className="dnacard-actions">
-            <button type="button" className="dnacard-share" onClick={() => setSharing(true)}>
+            <button type="button" className="btn primary dnacard-share" onClick={() => setSharing(true)}>
               Share my card
             </button>
           </div>
@@ -449,23 +441,20 @@ export default function ProfilePage() {
   return (
     <div className="pf-page">
       <div className="pf-topbar">
-        <button className="btn ghost" onClick={() => navigate("/")}>← back to shelf</button>
-        <button className="btn ghost" onClick={() => navigate("/settings")}>edit profile</button>
+        <button className="btn secondary" onClick={() => navigate("/settings")}>Edit profile</button>
       </div>
 
-      {/* ── Masthead: a decorative band, the avatar straddling its edge, then an
-          identity row — figures on one side, name in the middle, the way into
-          the full reading on the other. On a phone the band drops away and this
+      {/* ── Masthead: an identity row — figures on one side, avatar and name in
+          the middle, the way into the full reading on the other. On a phone it
           becomes a centred avatar + name + a bordered stat row. ── */}
       <header className="pf-masthead">
-        <div className="pf-band" aria-hidden="true" />
         <div className="pf-mast-row">
           {!empty ? (
             <div className="pf-mast-figures">
               <Figure value={bookCount} label={bookCount === 1 ? "volume" : "volumes"} />
               <Figure value={profile.registers_felt} label="registers felt" />
               <Figure value={profile.avg_intensity} label="avg intensity" />
-              <Figure value={profile.set_down} label="set down" quiet />
+              <Figure value={profile.set_down} label="set down" quiet tip="didn’t finish" />
             </div>
           ) : <div />}
 
@@ -475,13 +464,13 @@ export default function ProfilePage() {
             {disposition && <div className="pf-disposition">{disposition}</div>}
             <div className="pf-handle">
               <span>@{profile.handle}</span>
-              {sinceRoman && <span> · reading since {sinceRoman}</span>}
+              {sinceYear && <span> · Reading since {sinceYear}</span>}
             </div>
           </div>
 
           <div className="pf-mast-actions">
             <button className="pf-says-link" onClick={() => navigate("/?view=dna")}>
-              read the full DNA →
+              Read the full DNA →
             </button>
           </div>
         </div>
@@ -534,7 +523,7 @@ export default function ProfilePage() {
 
       <footer className="pf-footer">
         <span>bibliome.app</span>
-        <span>your study · @{profile.handle}</span>
+        <span>Profile · @{profile.handle}</span>
       </footer>
       {sharing && (
         <ShareSheet

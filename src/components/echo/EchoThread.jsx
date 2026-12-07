@@ -5,6 +5,7 @@ import { inkOf } from "../../services/contrast";
 import { getEchoThread, postReply, reactToEcho } from "../../services/api";
 import "./EchoThread.css";
 import { titleCase } from "../../utils/titleCase";
+import { feedDate, dateTimeTitle } from "../../services/dates";
 
 /**
  * Echo thread: the echo + its replies + a reply box. [F3.4 / B3.4]
@@ -21,10 +22,6 @@ const REACTIONS = [
 
 const MAX_REPLY = 500;
 
-function fmtDate(iso) {
-  try { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
-  catch { return ""; }
-}
 
 export default function EchoThread({ echoId, onReport, onClose }) {
   const [thread, setThread] = useState(null);
@@ -106,7 +103,7 @@ export default function EchoThread({ echoId, onReport, onClose }) {
             ? <Link className="et-book" to={`/book/${echo.entry_id}`}>{titleCase(echo.book_title)}</Link>
             : <span className="et-book">{titleCase(echo.book_title)}</span>)}
           <span className="et-handle">@{echo.handle}</span>
-          <span className="et-date">{fmtDate(echo.created_at)}</span>
+          <span className="et-date" title={dateTimeTitle(echo.created_at)}>{feedDate(echo.created_at)}</span>
         </div>
         {!isMine && (
           <div className="et-reactions" role="group" aria-label="Private reactions">
@@ -141,7 +138,7 @@ export default function EchoThread({ echoId, onReport, onClose }) {
               <li key={r.id} className="et-reply">
                 <div className="et-reply-head">
                   <span className="et-handle">@{r.handle}</span>
-                  <span className="et-date">{fmtDate(r.created_at)}</span>
+                  <span className="et-date" title={dateTimeTitle(r.created_at)}>{feedDate(r.created_at)}</span>
                   {onReport && (
                     <button className="et-reply-report" onClick={() => onReport(r)}>report</button>
                   )}
@@ -168,7 +165,7 @@ export default function EchoThread({ echoId, onReport, onClose }) {
         <div className="et-replybox-foot">
           <span className="et-count">{reply.length} / {MAX_REPLY}</span>
           <button className="btn brass" onClick={submitReply} disabled={!reply.trim() || posting}>
-            {posting ? "posting…" : "reply"}
+            {posting ? "Posting…" : "Reply"}
           </button>
         </div>
       </div>

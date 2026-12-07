@@ -92,7 +92,7 @@ export default function EchoComposer({ onPosted, onClose, book = null }) {
           Something in this tripped the filter. A human will look at it, and it lands in
           your feed once it clears.
         </p>
-        <div className="ec-footer"><button className="btn brass" onClick={onClose}>okay</button></div>
+        <div className="ec-footer"><button className="btn brass" onClick={onClose}>Okay</button></div>
       </div>
     );
   }
@@ -184,7 +184,7 @@ export default function EchoComposer({ onPosted, onClose, book = null }) {
         <div className="ec-footer">
           <button className="ec-cancel" onClick={onClose} disabled={busy}>cancel</button>
           <button className="btn brass" onClick={submit} disabled={!body.trim() || busy}>
-            {busy ? "posting…" : "post echo"}
+            {busy ? "Posting…" : "Post echo"}
           </button>
         </div>
       </div>

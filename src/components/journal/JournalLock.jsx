@@ -44,6 +44,7 @@ export default function JournalLock() {
       {staleWrap ? (
         <>
           <h2>Your journal is locked to your old password.</h2>
+          <p className="jr-e2e">Your journal is end-to-end encrypted.</p>
           <p>
             Your password changed without the journal moving with it — a password
             reset does this. The old wrapping is dead and we never had a copy of
@@ -54,6 +55,7 @@ export default function JournalLock() {
       ) : (
         <>
           <h2>it's locked.</h2>
+          <p className="jr-e2e">Your journal is end-to-end encrypted.</p>
           <p>even we can't read it, that's the whole deal. password pls.</p>
         </>
       )}

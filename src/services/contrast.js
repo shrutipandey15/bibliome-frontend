@@ -33,13 +33,20 @@ export function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** The colour, moved toward black or white only as far as AA on every `surfaces`. */
+// A chip fills itself with 8% of its feeling's colour (.chip in styles/global.css),
+// so its text has to clear AA on that tint too, not only on the bare surface.
+export const CHIP_TINT = 0.08;
+const tint = (hex, bg, a) => toHex(rgb(hex).map((v, i) => v * a + rgb(bg)[i] * (1 - a)));
+
+/** The colour, moved toward black or white only as far as AA on every `surfaces`
+ *  and on every surface under a chip's tint of the colour. */
 export function readable(hex, surfaces) {
   const toward = lum(surfaces[0]) > 0.5 ? [0, 0, 0] : [255, 255, 255];
   const from = rgb(hex);
+  const under = surfaces.flatMap((bg) => [bg, tint(hex, bg, CHIP_TINT)]);
   for (let t = 0; t <= 1.0001; t += 0.02) {
     const c = toHex(from.map((v, i) => v + (toward[i] - v) * t));
-    if (surfaces.every((bg) => contrast(c, bg) >= AA)) return c;
+    if (under.every((bg) => contrast(c, bg) >= AA)) return c;
   }
   return toHex(toward);
 }

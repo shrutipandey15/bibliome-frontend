@@ -21,7 +21,7 @@ export default function EmptyShelf({ onAddClick, onImport }) {
         <div className="es-primary">
           <div className="es-glyph" aria-hidden="true"><span /><span /><span /></div>
 
-          <div className="label es-eyebrow">· your shelf is empty ·</div>
+          <div className="label es-eyebrow">your shelf is empty</div>
           <h1 className="es-h1">Nothing on the shelf yet.</h1>
           <p className="es-dek">
             Start with the last book you finished.<br />

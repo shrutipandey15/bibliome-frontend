@@ -76,10 +76,10 @@ export default function ChatImage({ url, alt = "" }) {
                 browser its own object URL under a real filename — no second
                 fetch, and nothing to fail. */}
             <a className="chat-lightbox-btn" href={img.src} download={filename}>
-              <Download size={15} aria-hidden="true" /> save
+              <Download size={15} aria-hidden="true" /> Save
             </a>
             <button type="button" className="chat-lightbox-btn" onClick={() => setOpen(false)}>
-              <X size={15} aria-hidden="true" /> close
+              <X size={15} aria-hidden="true" /> Close
             </button>
           </div>
         </Modal>

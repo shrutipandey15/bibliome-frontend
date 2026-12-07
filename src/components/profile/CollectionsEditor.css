@@ -1,6 +1,6 @@
 /* Collections [F2.8 / §Feature 2] — display cards on the study, editing in a drawer. */
 .cols { display: flex; flex-direction: column; gap: 16px; }
-.cols-empty { font-family: var(--font-display); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--ink-quiet); margin: 0; }
+.cols-empty { font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.5; color: var(--ink-quiet); margin: 0; }
 
 .cols-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
@@ -8,41 +8,41 @@
 .col-card {
   min-width: 0; display: flex; flex-direction: column; gap: 0;
   padding: 18px 18px 16px; text-align: left; cursor: pointer;
-  border: 1px solid var(--rule); border-radius: 2px; background: var(--bg-card);
+  border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-card);
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 .col-card:hover { border-color: var(--brass); transform: translateY(-1px); }
-.col-card:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.col-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .col-spines { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
-.col-spine { width: 9px; border-radius: 1px; }
+.col-spine { width: 9px; border-radius: var(--radius-control); }
 .col-spines-empty { flex: 1; height: 1px; border-bottom: 1px dashed var(--rule); }
 
-.col-title { font-family: var(--font-display); font-size: 21px; font-style: italic; color: var(--ink); margin-top: 16px; line-height: 1.2; }
+.col-title { font-family: var(--font-display); font-size: 20px; font-style: italic; color: var(--ink); margin-top: 16px; line-height: 1.2; }
 .col-desc {
   font-family: var(--font-display); font-size: 14px; color: var(--ink-quiet); margin-top: 4px; line-height: 1.4;
   overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 .col-foot {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 9px;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint);
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-faint);
 }
 
-.col-vis { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid transparent; color: var(--ink-faint); }
-.col-vis--private { border-color: var(--rule); color: var(--brass); }
-.col-vis--public { color: var(--brass); border-color: var(--brass); }
+.col-vis { font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; padding: 3px 8px; border-radius: var(--radius-control); border: 1px solid transparent; color: var(--ink-faint); }
+.col-vis--private { border-color: var(--rule); color: var(--brass-ink); }
+.col-vis--public { color: var(--brass-ink); border-color: var(--brass); }
 
 .cols-new-card {
   min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px;
   padding: 18px; text-align: left; cursor: pointer;
-  border: 1px dashed var(--rule); border-radius: 2px; background: none; color: var(--ink-quiet);
+  border: 1px dashed var(--rule); border-radius: var(--radius-control); background: none; color: var(--ink-quiet);
 }
 .cols-new-card:hover { border-color: var(--brass); color: var(--ink); }
-.cols-new-card:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-.cols-new-card-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass); }
-.cols-new-card-blurb { font-family: var(--font-display); font-size: 15.5px; font-style: italic; line-height: 1.45; }
+.cols-new-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cols-new-card-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--brass-ink); }
+.cols-new-card-blurb { font-family: var(--font-display); font-size: 16px; font-style: italic; line-height: 1.45; }
 
-.cols-more { align-self: flex-start; border: none; background: none; cursor: pointer; padding: 4px 0; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass); }
+.cols-more { align-self: flex-start; border: none; background: none; cursor: pointer; padding: 4px 0; font-family: var(--font-body); font-size: 14px; letter-spacing: normal; color: var(--brass-ink); }
 .cols-more:hover { text-decoration: underline; }
 
 /* ── The drawer: everything that changes a collection ── */
@@ -58,11 +58,11 @@
    dialog you already cannot scroll past. */
 .col-books { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
 .col-book { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule-soft); }
-.col-book-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.col-book-title { font-family: var(--font-display); font-size: 15px; color: var(--ink); }
-.col-book-author { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-quiet); }
+.col-book-cover { width: 32px; flex-shrink: 0; }
+.col-book-title { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
+.col-book-author { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
 .col-book-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.col-book-actions button { border: 1px solid var(--rule); background: var(--bg-vellum); cursor: pointer; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-quiet); border-radius: 2px; padding: 2px 6px; }
+.col-book-actions button { border: 1px solid var(--rule); background: var(--bg-vellum); cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); border-radius: var(--radius-control); padding: 2px 6px; }
 .col-book-actions button:hover:not(:disabled) { border-color: var(--brass); color: var(--ink); }
 .col-book-actions button:disabled { opacity: 0.35; cursor: default; }
 
@@ -73,15 +73,15 @@
 .col-picker-trigger {
   display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 8px 10px; cursor: pointer; text-align: left;
-  border: 1px solid var(--rule); border-radius: 2px; background: var(--bg-vellum);
+  border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-vellum);
   font-family: var(--font-display); font-size: 14px; color: var(--ink);
 }
 .col-picker-trigger.is-empty { color: var(--ink-quiet); }
 .col-picker-trigger:hover:not(:disabled) { border-color: var(--brass); }
-.col-picker-trigger:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+.col-picker-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .col-picker-trigger:disabled { cursor: default; color: var(--ink-faint); }
 .col-picker-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.col-picker-caret { flex: none; color: var(--ink-faint); font-size: 11px; }
+.col-picker-caret { flex: none; color: var(--ink-faint); font-size: 12px; }
 
 /* Absolute, so opening it does not shove the delete/done row down the drawer.
    It opens DOWNWARD and the drawer scrolls; anchoring upward would put the list
@@ -89,7 +89,7 @@
 .col-picker-pop {
   position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0;
   display: flex; flex-direction: column;
-  border: 1px solid var(--brass); border-radius: 2px; background: var(--bg-card);
+  border: 1px solid var(--brass); border-radius: var(--radius-control); background: var(--bg-card);
   box-shadow: var(--shadow-md, 0 10px 30px rgba(0, 0, 0, 0.45));
   overflow: hidden;
 }
@@ -101,7 +101,7 @@
   background: var(--bg-vellum);
   font-family: var(--font-display); font-size: 14px; color: var(--ink);
 }
-.col-picker-search:focus { outline: none; border-bottom-color: var(--brass); }
+.col-picker-search:focus { outline: none; border-bottom-color: var(--accent); }
 .col-picker-search::placeholder { color: var(--ink-faint); }
 
 .col-picker-list { list-style: none; margin: 0; padding: 4px 0; max-height: 240px; overflow-y: auto; }
@@ -110,11 +110,11 @@
   padding: 8px 11px; border: none; background: none; cursor: pointer; text-align: left;
   font-family: var(--font-display); font-size: 14px; color: var(--ink);
 }
-.col-picker-opt.is-active { background: var(--bg-vellum); color: var(--oxblood); }
-.col-picker-opt[aria-selected="true"] .col-picker-opt-title { color: var(--brass); }
+.col-picker-opt.is-active { background: var(--bg-vellum); color: var(--accent); }
+.col-picker-opt[aria-selected="true"] .col-picker-opt-title { color: var(--brass-ink); }
 .col-picker-opt-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .col-picker-opt-author { flex: none; font-size: 12px; color: var(--ink-quiet); }
-.col-picker-none { margin: 0; padding: 12px 11px; font-family: var(--font-display); font-style: italic; font-size: 13.5px; color: var(--ink-quiet); }
+.col-picker-none { margin: 0; padding: 12px 11px; font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--ink-quiet); }
 
 /* iOS focus zoom — see the note in App.css on .rr-sort-select. */
 @media (pointer: coarse) {
@@ -137,14 +137,13 @@
   background: var(--bg-card);
 }
 .col-drawer-warn { flex: 1; font-family: var(--font-display); font-size: 14px; color: var(--ink-quiet); }
-.col-del { border: none; background: none; cursor: pointer; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); padding: 4px 0; margin-right: auto; }
-.col-del:hover:not(:disabled) { color: var(--oxblood); }
+.col-del { margin-right: auto; } /* pushed to the far end from Done */
 
 .cols-new { display: flex; flex-direction: column; gap: 10px; }
-.cols-new-title { padding: 9px 12px; border: 1px solid var(--rule); border-radius: 2px; background: var(--bg-card); font-family: var(--font-display); font-size: 15px; color: var(--ink); }
-.cols-new-title:focus { border-color: var(--brass); outline: none; }
-.cols-new-vislabel { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-quiet); }
-.cols-new-vis { padding: 8px 10px; border: 1px solid var(--rule); border-radius: 2px; background: var(--bg-card); font-family: var(--font-display); font-size: 14px; color: var(--ink); }
+.cols-new-title { padding: 9px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-card); font-family: var(--font-display); font-size: 16px; color: var(--ink); }
+.cols-new-title:focus { border-color: var(--accent); outline: none; }
+.cols-new-vislabel { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-quiet); }
+.cols-new-vis { padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-card); font-family: var(--font-display); font-size: 14px; color: var(--ink); }
 
 @media (max-width: 900px) { .cols-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .cols-grid { grid-template-columns: minmax(0, 1fr); } }

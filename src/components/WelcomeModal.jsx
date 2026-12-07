@@ -10,7 +10,7 @@ import "./WelcomeModal.css";
 export default function WelcomeModal({ onBegin, onDismiss }) {
   return (
     <div className="wel">
-      <div className="label wel-eyebrow">· welcome ·</div>
+      <div className="label wel-eyebrow">welcome</div>
       <h2 className="wel-title">
         A slow ritual,<br /><em>one book at a time.</em>
       </h2>
@@ -25,7 +25,7 @@ export default function WelcomeModal({ onBegin, onDismiss }) {
       </p>
 
       <div className="wel-actions">
-        <button className="btn brass" onClick={onBegin}>begin with one book</button>
+        <button className="btn brass" onClick={onBegin}>Begin with one book</button>
         <button className="btn ghost" onClick={onDismiss}>I'll look around first</button>
       </div>
     </div>

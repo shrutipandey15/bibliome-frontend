@@ -41,7 +41,7 @@ export default function ReportModal({ onSubmit, onClose }) {
         <div className="rep-glyph" aria-hidden="true">✓</div>
         <h2 className="rep-title">Thank you.</h2>
         <p className="rep-sub">A moderator will take a look. You won't see this content flagged publicly — reports are private.</p>
-        <div className="rep-footer"><button className="btn brass" onClick={onClose}>done</button></div>
+        <div className="rep-footer"><button className="btn brass" onClick={onClose}>Done</button></div>
       </div>
     );
   }
@@ -59,7 +59,7 @@ export default function ReportModal({ onSubmit, onClose }) {
         ))}
       </div>
       {error && <div className="rep-error" role="alert" aria-live="assertive">{error}</div>}
-      <div className="rep-footer"><button className="btn ghost" onClick={onClose} disabled={busy}>cancel</button></div>
+      <div className="rep-footer"><button className="btn ghost" onClick={onClose} disabled={busy}>Cancel</button></div>
     </div>
   );
 }

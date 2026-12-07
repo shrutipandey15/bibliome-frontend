@@ -30,7 +30,7 @@ export default function CollectionsPicker({ entryId, onPendingChange }) {
 
   if (collections === null) return null;
   if (collections.length === 0) {
-    return <p className="em-collections-none"><Link to="/me?tab=lists">make a collection →</Link></p>;
+    return <p className="em-collections-none"><Link to="/collections">New collection →</Link></p>;
   }
 
   const toggle = async (id) => {

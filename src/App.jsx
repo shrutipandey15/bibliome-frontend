@@ -65,6 +65,7 @@ const JournalPage = lazy(() => import("./pages/JournalPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const JoinCollectionPage = lazy(() => import("./pages/JoinCollectionPage"));
 const CollectionChatPage = lazy(() => import("./pages/CollectionChatPage"));
+const CollectionsPage = lazy(() => import("./pages/CollectionsPage"));
 const DigestPage = lazy(() => import("./pages/DigestPage"));
 // The prerendered marketing routes. Lazy like the rest, but note these are the
 // one set of routes that also exist as standalone HTML files in dist/ — a cold
@@ -152,14 +153,10 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
               only control here that CREATES anything, and burying the one
               action that makes the app worth opening is how a reader ends up
               with an empty shelf. */}
-          <button className="btn ghost rr-add-btn rr-wide-only" onClick={onAddBook}>
-            <span className="rr-add-btn-label">+ ADD BOOK</span>
-          </button>
+          <button className="btn primary rr-wide-only" onClick={onAddBook}>Add book</button>
           {/* Shelving is a different act from logging a reading, so it gets its
               own control rather than a mode inside the add-book modal [B2.2]. */}
-          <button className="btn ghost rr-add-btn rr-wide-only" onClick={onShelveBook}>
-            <span className="rr-add-btn-label">+ TO READ</span>
-          </button>
+          <button className="btn secondary rr-wide-only" onClick={onShelveBook}>Add to read</button>
           {/* No "Read your DNA" here: the hero carries the one on this page. */}
           {/* Resonance's whole entry point. Renders NOTHING unless the reader
               has a match — no tab, no permanent affordance, no count. A reader
@@ -181,7 +178,7 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
           <button
             className="rr-theme-toggle rr-wide-only"
             onClick={() => navigate("/settings")}
-            title="Settings"
+            data-tip="Settings"
             aria-label="Settings"
           >
             <Settings size={17} />
@@ -189,8 +186,8 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
           <button
             className="rr-avatar rr-wide-only"
             onClick={() => navigate("/me")}
-            title="Your study — profile, collections and your signature"
-            aria-label="Your study"
+            data-tip="Profile"
+            aria-label="Profile"
           >
             {initial}
           </button>
@@ -257,7 +254,7 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
             </button>
             <button className="rr-sheet-item" onClick={fromSheet(() => navigate("/me"))}>
               <User size={18} />
-              <span>Your study</span>
+              <span>Profile</span>
             </button>
             <button className="rr-sheet-item" onClick={fromSheet(() => navigate("/settings"))}>
               <Settings size={18} />
@@ -318,8 +315,8 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
         )}
         <div className="rr-hero-cta">
           {canGenerate && (
-            <button className="btn brass" onClick={onRevealDNA} disabled={generating} style={{ fontSize: 13 }}>
-              <span style={{ fontStyle: "italic", fontFamily: "var(--font-display)" }}>Read</span> your DNA →
+            <button className="btn brass" onClick={onRevealDNA} disabled={generating} aria-label="Read your DNA" style={{ fontSize: 14 }}>
+              Read your DNA →
             </button>
           )}
         </div>
@@ -348,37 +345,19 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
   );
 }
 
-function ReadingRoomStatStrip({ stats }) {
-  const top = EMOTIONS[stats.topEmotion?.[0]] || { name: "—", color: "var(--ink-quiet)" };
-  // Four figures across four columns. There were three in a grid declared for
-  // six, so the strip crowded into the left half and left a bare rule hanging in
-  // the space where the missing ones would have been.
-  const items = [
-    { l: "volumes",        v: String(stats.total) },
-    { l: "registers felt", v: String(stats.registers ?? 0), suf: `/${EMO_LIST.length}` },
-    { l: "avg intensity",  v: stats.avg, suf: "/10" },
-    { l: "top emotion",    v: top.name, color: inkOf(top.color) },
-  ];
-  return (
-    <div className="rr-statstrip">
-      {items.map((s, i) => (
-        <div className="rr-stat" key={i}>
-          <div className="label-sm" style={{ marginBottom: 2 }}>{s.l}</div>
-          <div className="rr-stat-val" style={{ color: s.color || "var(--ink)" }}>
-            {s.v}{s.suf && <span className="rr-stat-suf">{s.suf}</span>}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, onView, search, onSearch }) {
   const presentEmotions = EMO_LIST.filter(([id]) => entries.some((e) => e.emotions?.some((em) => em.emotion_id === id)));
   const [sheetOpen, setSheetOpen] = useState(false);
   const activeEmotion = filter ? EMOTIONS[filter] : null;
 
   const countFor = (id) => entries.filter((b) => b.emotions?.some((em) => em.emotion_id === id)).length;
+  // Wide screens show the six most-used feelings and a "More" chip (ui brief 4);
+  // the active filter always stays visible. The phone sheet still shows them all.
+  const CHIP_CAP = 6;
+  const [allChips, setAllChips] = useState(false);
+  const ranked = [...presentEmotions].sort((a, b) => countFor(b[0]) - countFor(a[0]));
+  const rowChips = allChips ? ranked
+    : ranked.filter(([id], i) => i < CHIP_CAP || id === filter);
 
   // One chip, rendered into both the desktop row and the mobile sheet, so the
   // two can't drift in appearance or in what a tap does. `id === null` is the
@@ -416,7 +395,6 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
       </label>
       {/* The way into collections from the shelf — they were reachable only
           from /me (fix brief #20). */}
-      <Link className="rr-collections-link" to="/me?tab=lists">collections →</Link>
       <div className="label rr-filter-label">filter by feeling</div>
       {/* `display: contents` on wide screens, so these stay direct flex children
           of .rr-filterbar and wrap with it. Every feeling on the shelf gets a
@@ -426,7 +404,12 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
           640, where the trigger and the sheet below take over. */}
       <div className="rr-chiprow">
         {chip(null, "all", "var(--ink)")}
-        {presentEmotions.map(([id, e]) => chip(id, e.name, e.color))}
+        {rowChips.map(([id, e]) => chip(id, e.name, e.color))}
+        {ranked.length > CHIP_CAP && (
+          <button type="button" className="chip rr-chip-more" aria-expanded={allChips} onClick={() => setAllChips((v) => !v)}>
+            {allChips ? "Fewer" : `More (${ranked.length - CHIP_CAP})`}
+          </button>
+        )}
       </div>
 
       {/* Mobile only. A horizontal scroll row was the wrong shape for this: it
@@ -490,7 +473,7 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
             aria-pressed={view === v}
           >
             <Icon size={15} aria-hidden="true" />
-            <span className="rr-view-toggle-word">{v}</span>
+            <span className="rr-view-toggle-word">{v === "cover" ? "Cover" : "Spine"}</span>
           </button>
         ))}
       </div>
@@ -550,7 +533,7 @@ const STACK_COPY = {
   pile: {
     title: "To Read",
     unit: "waiting",
-    empty: "Nothing waiting. Add one with “+ TO READ”.",
+    empty: "Nothing waiting. Add one with “Add to read”.",
     noMatch: "Nothing in To Read matches",
     other: "The Stacks",
   },
@@ -628,6 +611,9 @@ export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick,
             TBR{pileTotal > 0 && <span className="rr-stacks-title-n">{pileTotal}</span>}
           </button>
         </h2>
+        {/* The way into collections from the shelf (fix brief #20), beside the
+            stacks it sorts rather than inside the feeling filters. */}
+        <Link className="rr-collections-link" to="/collections">Collections →</Link>
       </div>
       {tab === "pile" && pileEntries.length > 0 && (
         <p className="rr-stacks-note">
@@ -674,7 +660,7 @@ export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick,
       {remaining > 0 && (
         <div className="rr-stacks-more">
           <button className="btn ghost rr-stacks-more-btn" onClick={() => setShown((n) => n + STACK_STEP)}>
-            show {Math.min(remaining, STACK_STEP)} more ↓
+            Show {Math.min(remaining, STACK_STEP)} more ↓
           </button>
           <div className="label">{remaining} more {remaining === 1 ? "book" : "books"} here</div>
         </div>
@@ -875,7 +861,7 @@ function Dashboard() {
   const closeEntryModal = () => confirmDiscard(entryDirty.current, () => {
     entryDirty.current = false;
     setModal(null);
-  });
+  }, modal === "new");
 
   const handleSaveEntry = async (data, existingId, { traceArc = false, collections = [] } = {}) => {
     const editing = existingId && !String(existingId).startsWith("temp-");
@@ -977,7 +963,6 @@ function Dashboard() {
                   canGenerate={canGenerate}
                   generating={generating}
                 />
-                <ReadingRoomStatStrip stats={stats} />
                 <MirrorCard />
                 {!canGenerate && (
                   <div className="progress-wrap">
@@ -1195,25 +1180,70 @@ function Dashboard() {
   );
 }
 
+/* Add book / Add to read, opened over whatever page the reader is on (ui brief 3)
+   rather than sending them to the shelf first. A new book still lands on its own
+   page, exactly as from the shelf. */
+function AddInPlace({ kind, onClose }) {
+  const { entries, addEntry } = useJournal();
+  const navigate = useNavigate();
+  const [error, setError] = useState(null);
+  const dirty = useRef(false);
+  const setDirty = useCallback((d) => { dirty.current = d; }, []);
+  const close = () => confirmDiscard(dirty.current, () => { dirty.current = false; onClose(); }, true);
+  const findDuplicate = useCallback((fields) => findDuplicateEntry(entries, fields, { excludeId: null }), [entries]);
+  const save = async (data, _id, { traceArc = false, collections = [] } = {}) => {
+    let saved;
+    try { saved = await addEntry(data); } catch { setError("Couldn’t save that book. Try again."); return; }
+    collections.forEach((c) => addCollectionItem(c, saved.id).catch(() => {}));
+    onClose();
+    if (saved?.id && !String(saved.id).startsWith("temp-")) {
+      navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(null, data) } });
+    }
+  };
+  if (kind === "tbr") {
+    return (
+      <Modal onClose={onClose} ariaLabel="Add to reading list" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
+        <TbrQuickAdd onClose={onClose} />
+      </Modal>
+    );
+  }
+  return (
+    <Modal onClose={close} ariaLabel="Log a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
+      <EntryModal
+        entry={null}
+        onSave={save}
+        onClose={close}
+        onDirtyChange={setDirty}
+        findDuplicate={findDuplicate}
+        onOpenExisting={(existing) => { onClose(); navigate(`/book/${existing.id}`); }}
+      />
+      {error && <div className="toast toast-error" role="alert" onClick={() => setError(null)}>{error}</div>}
+    </Modal>
+  );
+}
+
 /* The header on every signed-in route that isn't the Dashboard (which draws its
-   own): the same logo, Add Book / To Read, bell, settings and study as the shelf.
-   These pages used to get only the tab ribbon, so the header changed from page
-   to page (fix brief #21). Add Book and To Read open on the shelf, where those
-   forms live. The tabs stay desktop-only here — phones get the fixed bottom bar
-   from each page. */
+   own): the same logo, Add Book / To Read, bell, settings and profile as the
+   shelf (fix brief #21). The tabs stay desktop-only here — phones get the fixed
+   bottom bar from each page. */
 export function RouteRibbon() {
   const { pathname } = useLocation();
   const { entries } = useJournal();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [adding, setAdding] = useState(null);
   if (pathname === "/") return null;
-  const active = pathname.startsWith("/echoes") ? "echoes" : pathname.startsWith("/journal") ? "journal" : null;
+  // The book page (and its edit form) is part of the shelf, so Shelf stays lit.
+  const active = pathname.startsWith("/echoes") ? "echoes"
+    : pathname.startsWith("/journal") ? "journal"
+    : pathname.startsWith("/book/") ? "shelf" : null;
   return (
+    <>
     <ReadingRoomHeader
       user={user}
       tab={active}
-      onAddBook={() => navigate("/?add=book")}
-      onShelveBook={() => navigate("/?add=tbr")}
+      onAddBook={() => setAdding("book")}
+      onShelveBook={() => setAdding("tbr")}
       canGenerate={false}
       navigate={navigate}
       // Books read, the same figure the shelf header prints — not every row,
@@ -1221,6 +1251,8 @@ export function RouteRibbon() {
       entriesCount={readingFigures(entries).booksRead}
       ribbonOnly
     />
+    {adding && <AddInPlace kind={adding} onClose={() => setAdding(null)} />}
+    </>
   );
 }
 
@@ -1362,6 +1394,7 @@ export default function App() {
           <Route path="book/:entryId" element={<BookPage />} />
           <Route path="echoes" element={<EchoesPage />} />
           <Route path="resonance" element={<ResonancePage />} />
+          <Route path="resonance/:threadId" element={<ResonancePage />} />
           <Route path="journal" element={<JournalPage />} />
           <Route path="me" element={<ProfilePage />} />
           {/* Authed, not top-level: /profile/{handle} requires a signed-in
@@ -1372,6 +1405,7 @@ export default function App() {
           {/* The discussion is a PAGE, not a panel inside the collection
               drawer: a conversation grows, and the drawer is a fold in a modal
               on the profile page. [#6] */}
+          <Route path="collections" element={<CollectionsPage />} />
           <Route path="collections/:collectionId/discussion" element={<CollectionChatPage />} />
           <Route path="collections/:collectionId/discussion/:bookId" element={<CollectionChatPage />} />
           <Route path="settings" element={<SettingsPage />} />

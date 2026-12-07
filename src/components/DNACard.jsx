@@ -52,9 +52,9 @@ export default function DNACard({ card, children = null, headingLevel = 2 }) {
               : `Now in ${article(c.season)} ${displayName(c.season.name)} season`}
             >
               {c.season.home ? (
-                <><span>in my</span><em>element</em></>
+                <><span>In my</span><em>element</em></>
               ) : (
-                <><span>now in {article(c.season)}</span><em>{displayName(c.season.name)}</em><span>season</span></>
+                <><span>Now in {article(c.season)}</span><em>{displayName(c.season.name)}</em><span>season</span></>
               )}
             </div>
           )}

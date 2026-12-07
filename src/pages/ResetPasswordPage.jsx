@@ -21,7 +21,7 @@ function Triptych({ activeIdx, children }) {
       <div className="rp-card">
         <div className="rp-card-head">
           <Wordmark />
-          <div className="label">· reset password ·</div>
+          <div className="label">reset password</div>
         </div>
         <div className="rule-dbl" style={{ marginBottom: 28 }} />
         <div className="rp-triptych">
@@ -76,7 +76,7 @@ function ForgotForm() {
         <p className="rp-success-text">
           If that email is in our ledger, a reset link is on its way.
         </p>
-        <Link to="/" className="btn ghost rp-back">back to login</Link>
+        <Link to="/" className="btn ghost rp-back">Back to login</Link>
       </Triptych>
     );
   }
@@ -99,7 +99,7 @@ function ForgotForm() {
           <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 16 }}>
             {loading ? "Sending" : "Send"}
           </span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.18em" }}>RESET LINK</span>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "var(--track-caps)" }}>RESET LINK</span>
         </button>
         <Link to="/" className="rp-link-italic">← back to login</Link>
       </form>
@@ -160,7 +160,7 @@ function ResetForm({ token }) {
         )}
         <Link to="/" className="btn brass rp-submit">
           <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 16 }}>Sign</span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.18em" }}>IN</span>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "var(--track-caps)" }}>IN</span>
         </Link>
       </Triptych>
     );
@@ -201,7 +201,7 @@ function ResetForm({ token }) {
           <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 16 }}>
             {loading ? "Writing" : "Write"}
           </span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.18em" }}>NEW KEY</span>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, letterSpacing: "var(--track-caps)" }}>NEW KEY</span>
         </button>
       </form>
     </Triptych>

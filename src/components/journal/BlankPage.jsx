@@ -86,7 +86,7 @@ export default function BlankPage({ prompt = null, onNameDay }) {
           <span className="jr-words">{words} {words === 1 ? "word" : "words"}</span>
           {existing && (
             <button type="button" className="jr-link" onClick={() => onNameDay?.(existing)}>
-              name this day
+              Name this day
             </button>
           )}
         </div>

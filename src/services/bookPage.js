@@ -1,25 +1,26 @@
 // Pure rules for the book page (read mode). Kept out of the components so each
 // can be tested without rendering.
 
+import { fullDate } from "./dates";
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-12-02" → "2 Dec 2026". */
-export const dayLabel = (iso) =>
-  iso ? `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : null;
+export const dayLabel = (iso) => fullDate(iso) || null;
 
 /** "2026-12-02" → "Dec 2026". */
 export const monthYear = (iso) =>
   iso ? `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : null;
 
-/** The kept line steps down as it gets longer: 34px, then 24 past 120 characters,
- *  then 20 past 300. */
+/** The kept line steps down as it gets longer, on the app type scale:
+ *  28px, then 20 past 120 characters, then 16 past 300. */
 export const lineSizePx = (text) => {
   const n = [...(text || "")].length;
-  return n > 300 ? 20 : n > 120 ? 24 : 34;
+  return n > 300 ? 16 : n > 120 ? 20 : 28;
 };
 
-/** Title: 34px, 28px past ~14 characters. */
-export const titleSizePx = (title) => ([...(title || "")].length > 14 ? 28 : 34);
+/** Title: 40px, 28px past ~14 characters. */
+export const titleSizePx = (title) => ([...(title || "")].length > 14 ? 28 : 40);
 
 /** Real paragraphs on blank lines; a single newline stays a line break (render
  *  with `white-space: pre-line`). Nothing is cut. */

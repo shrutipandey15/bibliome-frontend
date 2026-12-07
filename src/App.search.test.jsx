@@ -1,7 +1,10 @@
 // Shelf search (fix brief 2, #34/#35): accents, case, and what a search that
 // finds nothing says.
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+// The stacks carry the Collections link, so they render inside a router.
+const render = (ui, o) => rtlRender(ui, { wrapper: MemoryRouter, ...o });
 import userEvent from "@testing-library/user-event";
 import { filterShelf, ReadingRoomStacks } from "./App";
 

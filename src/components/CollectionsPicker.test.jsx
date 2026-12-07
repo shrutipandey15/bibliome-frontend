@@ -44,7 +44,7 @@ describe("CollectionsPicker", () => {
   it("points to where collections are made when there are none", async () => {
     getMyProfile.mockResolvedValue({ collections: [] });
     wrap(<CollectionsPicker entryId="e1" />);
-    await waitFor(() => expect(screen.getByRole("link", { name: /make a collection/i }))
-      .toHaveAttribute("href", "/me?tab=lists"));
+    await waitFor(() => expect(screen.getByRole("link", { name: /new collection/i }))
+      .toHaveAttribute("href", "/collections"));
   });
 });

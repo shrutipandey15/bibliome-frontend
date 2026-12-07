@@ -7,7 +7,7 @@
   background-image: var(--paper-grain);
   background-blend-mode: multiply;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   box-shadow: var(--shadow-lg);
   padding: 18px;
   width: 560px;
@@ -26,7 +26,7 @@
   border: none;
   border-bottom: 1px solid var(--rule);
   padding: 8px 2px;
-  font-size: 1.05rem;
+  font-size: 16px;
   font-family: inherit;
   color: inherit;
 }
@@ -38,7 +38,7 @@
 .tbr-quick-close {
   background: none;
   border: none;
-  font-size: 1.4rem;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
   color: var(--ink-faint);
@@ -48,7 +48,7 @@
 
 .tbr-quick-hint {
   margin: 14px 2px 4px;
-  font-size: 0.86rem;
+  font-size: 14px;
   color: var(--ink-faint);
 }
 
@@ -98,7 +98,7 @@
   white-space: nowrap;
 }
 .tbr-quick-author {
-  font-size: 0.84rem;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -107,8 +107,8 @@
 
 .tbr-quick-state {
   flex: none;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: normal;
   text-transform: uppercase;
   color: var(--ink-faint);
 }

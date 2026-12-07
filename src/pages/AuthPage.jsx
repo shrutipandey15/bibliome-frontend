@@ -15,7 +15,7 @@ function passwordStrength(pw) {
   if (/[^a-zA-Z0-9]/.test(pw)) score++;
   const levels = [
     { label: "", color: "var(--rule)" },
-    { label: "kindling", color: "var(--oxblood)" },
+    { label: "kindling", color: "var(--accent)" },
     { label: "fair", color: "#c47a3a" },
     { label: "good", color: "var(--brass)" },
     { label: "solid as oak", color: "var(--moss)" },
@@ -140,7 +140,7 @@ export default function AuthPage() {
 
       <div className="auth-rr-right">
         <div className="auth-rr-form">
-          <div className="label auth-rr-eyebrow">{isLogin ? "· return to your shelf ·" : "· begin your shelf ·"}</div>
+          <div className="label auth-rr-eyebrow">{isLogin ? "return to your shelf" : "begin your shelf"}</div>
           <h2 className="auth-rr-h2">
             {isLogin ? <>Sign <em>in</em>.</> : <>Create <em>account</em>.</>}
           </h2>
