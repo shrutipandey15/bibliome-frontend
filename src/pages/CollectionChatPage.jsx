@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
 import CollectionChat from "../components/profile/CollectionChat";
 import PushPrompt from "../components/PushPrompt";
@@ -17,9 +18,21 @@ import "./CollectionChatPage.css";
 export default function CollectionChatPage() {
   const { collectionId } = useParams();
   const { state } = useLocation();
+  const shell = useRef(null);
+
+  // The app header sits above this shell, so a 100dvh shell ran that far past
+  // the window and pushed the composer off the bottom (UI audit §15). Measure
+  // where the shell starts and fill only what is left.
+  useLayoutEffect(() => {
+    const el = shell.current;
+    const fit = () => el.style.setProperty("--ccp-top", `${el.getBoundingClientRect().top + window.scrollY}px`);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   return (
-    <div className="ccp">
+    <div className="ccp" ref={shell}>
       <div className="ccp-head">
         <Link to="/collections" className="ccp-back">← Collections</Link>
         {/* The title rides in on router state. A deep link or a refresh has

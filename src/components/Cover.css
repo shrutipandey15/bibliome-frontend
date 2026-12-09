@@ -19,12 +19,12 @@
   color: #f5ecd2;
 }
 .cover-type::before { content: ""; position: absolute; inset: 6cqi; border: 1px solid rgba(245, 236, 210, 0.18); }
-/* Miniature type on a drawn object, exempt from the UI type scale like the
-   spines: it repeats the title and author printed beside every cover. */
+/* The author is decorative mono caps (11px allowed); it repeats the caption
+   printed beside every cover. Hidden on covers too narrow to hold it. */
 .cover-author {
   position: relative;
   font-family: var(--font-mono);
-  font-size: max(7px, 6.6cqi);
+  font-size: 11px;
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
   opacity: 0.75;
@@ -32,7 +32,7 @@
 .cover-title {
   position: relative;
   font-family: var(--font-display);
-  font-size: max(9px, 11cqi);
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -40,9 +40,14 @@
 .cover-glyph {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   font-family: var(--font-display); font-style: italic; font-weight: 300;
-  font-size: 40cqi; opacity: 0.12;
+  font-size: 40px; opacity: 0.12;
 }
+/* Type steps with the cover's width, on the UI scale (12/14/16/20 · 40/56). */
+@container (min-width: 140px) { .cover-title { font-size: 16px; } .cover-glyph { font-size: 56px; } }
+@container (min-width: 200px) { .cover-title { font-size: 20px; } .cover-author { font-size: 12px; } }
+@container (max-width: 110px) { .cover-author { display: none; } }
 @container (max-width: 72px) {
   .cover-author, .cover-title { display: none; }
+  .cover-glyph { font-size: 28px; }
   .cover-glyph { opacity: 0.3; }
 }

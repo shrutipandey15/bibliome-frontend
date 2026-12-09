@@ -164,7 +164,7 @@ export default function ResonancePage() {
       </header>
 
       {loading ? (
-        <div className="rp-loading">listening…</div>
+        <div className="rp-loading" role="status">Loading your letters…</div>
       ) : error ? (
         <div className="rp-empty">
           <div className="rp-empty-glyph" aria-hidden="true">◌</div>

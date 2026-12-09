@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useId } from "react";
 
 /**
  * Accessible modal baseline. [F1.7 / P5-9]
@@ -101,13 +101,26 @@ export default function Modal({
     return unlockScroll;
   }, []);
 
-  // Keyboard: Esc closes, Tab is trapped within the dialog.
+  // Esc closes from anywhere, not only while focus is inside the card: a
+  // button that disables or unmounts on click (a collection's "remove") drops
+  // focus to <body>, and a card-level listener then never heard the key.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // Only the top dialog closes: the last one in document order, which is the
+  // innermost of a nested pair and the later of two siblings.
+  useEffect(() => {
+    const onEsc = (e) => {
+      if (e.key !== "Escape") return;
+      const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (open[open.length - 1] !== cardRef.current) return;
+      closeRef.current?.();
+    };
+    document.addEventListener("keydown", onEsc);
+    return () => document.removeEventListener("keydown", onEsc);
+  }, []);
+
+  // Tab is trapped within the dialog.
   const onKeyDown = (e) => {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      onClose?.();
-      return;
-    }
     if (e.key !== "Tab") return;
 
     const els = focusables();
@@ -128,7 +141,8 @@ export default function Modal({
     }
   };
 
-  const titleId = title ? "modal-title" : undefined;
+  const uid = useId();
+  const titleId = title ? `modal-title-${uid}` : undefined;
 
   return (
     <div

@@ -261,6 +261,7 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
       <div className="col-drawer-head">
         <span className={`col-vis col-vis--${collection.visibility}`}>{collection.visibility}</span>
         {collection.description && <span className="col-drawer-desc">{collection.description}</span>}
+        <button type="button" className="btn quiet col-drawer-close" onClick={onClose}>Close</button>
       </div>
 
       {books.length > 0 ? (

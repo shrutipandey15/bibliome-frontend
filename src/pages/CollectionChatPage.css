@@ -26,10 +26,10 @@
      with `dvh` alone it falls back to auto height and the composer floats
      mid-page. On a phone browser `vh` includes the address bar, which is why
      `dvh` is worth having on top. */
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100vh;
-  max-height: 100dvh;
+  height: calc(100vh - var(--ccp-top, 0px));
+  height: calc(100dvh - var(--ccp-top, 0px));
+  max-height: calc(100vh - var(--ccp-top, 0px));
+  max-height: calc(100dvh - var(--ccp-top, 0px));
   display: flex;
   flex-direction: column;
   max-width: 780px;
@@ -48,7 +48,7 @@
 }
 /* Older Safari has no dvh; -webkit-fill-available is the equivalent there. */
 @supports (-webkit-touch-callout: none) {
-  .ccp { height: -webkit-fill-available; }
+  .ccp { height: calc(-webkit-fill-available - var(--ccp-top, 0px)); }
 }
 
 .ccp-head {

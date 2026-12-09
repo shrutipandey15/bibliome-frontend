@@ -26,6 +26,27 @@ describe("Modal accessible baseline [F1.7 / P5-9]", () => {
     expect(screen.getByLabelText("title-field")).toHaveFocus();
   });
 
+  it("closes on Escape even after focus fell out of the dialog", async () => {
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    document.activeElement.blur(); // what a button that disables on click does
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes only the top dialog of a stack", async () => {
+    const outer = vi.fn();
+    const inner = vi.fn();
+    render(
+      <Modal onClose={outer} title="Outer">
+        <Modal onClose={inner} title="Inner"><button>ok</button></Modal>
+      </Modal>
+    );
+    await userEvent.keyboard("{Escape}");
+    expect(inner).toHaveBeenCalledTimes(1);
+    expect(outer).not.toHaveBeenCalled();
+  });
+
   it("closes on Escape", async () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} />);

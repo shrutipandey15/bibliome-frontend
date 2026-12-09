@@ -39,7 +39,7 @@
 }
 .cols-new-card:hover { border-color: var(--brass); color: var(--ink); }
 .cols-new-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cols-new-card-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--brass-ink); }
+.cols-new-card-label { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--brass-ink); }
 .cols-new-card-blurb { font-family: var(--font-display); font-size: 16px; font-style: italic; line-height: 1.45; }
 
 .cols-more { align-self: flex-start; border: none; background: none; cursor: pointer; padding: 4px 0; font-family: var(--font-body); font-size: 14px; letter-spacing: normal; color: var(--brass-ink); }
@@ -52,6 +52,7 @@
    real overlay, its text would otherwise sit flush against the screen edge. */
 .col-drawer { max-width: 560px; width: 100%; padding: 24px; }
 .col-drawer-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.col-drawer-close { margin-left: auto; }
 .col-drawer-desc { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--ink-quiet); }
 
 /* The one place an inner scrollbar earns its keep: a bounded list inside a
@@ -62,7 +63,8 @@
 .col-book-title { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
 .col-book-author { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
 .col-book-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.col-book-actions button { border: 1px solid var(--rule); background: var(--bg-vellum); cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); border-radius: var(--radius-control); padding: 2px 6px; }
+.col-book-actions button { border: 1px solid var(--rule); background: var(--bg-vellum); cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); border-radius: var(--radius-control); padding: 0 10px; min-height: 36px; min-width: 36px; }
+@media (pointer: coarse) { .col-book-actions button { min-height: 44px; min-width: 44px; } }
 .col-book-actions button:hover:not(:disabled) { border-color: var(--brass); color: var(--ink); }
 .col-book-actions button:disabled { opacity: 0.35; cursor: default; }
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { EMOTIONS, EMO_LIST } from "../../services/emotions";
+import { inkOf } from "../../services/contrast";
 import DNACard from "../DNACard";
 import BasisLine from "../card/BasisLine";
 import ShareSheet from "../card/ShareSheet";
@@ -100,7 +101,7 @@ function Portrait({ counts, current, blindSpots = [] }) {
               <span
                 className="dna-portrait-mark"
                 aria-hidden="true"
-                style={untouched ? undefined : { color: emoColor(r.slug) }}
+                style={untouched ? undefined : { color: inkOf(emoColor(r.slug)) }}
               >
                 {untouched ? "◇" : "◆"}
               </span>

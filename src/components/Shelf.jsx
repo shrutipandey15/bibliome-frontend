@@ -47,7 +47,7 @@ export function SpineBook({ entry, onClick, lean = null, hideTitle = false, inde
         </>
       )}
       {!hideTitle && w >= 14 && (
-        <div className="spine-title" style={{ fontSize: w < 22 ? 9 : w < 30 ? 10 : 11.5 }}>
+        <div className="spine-title">
           {titleCase(entry.title)}
         </div>
       )}
