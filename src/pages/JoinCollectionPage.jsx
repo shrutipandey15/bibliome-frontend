@@ -63,7 +63,6 @@ export default function JoinCollectionPage() {
     return (
       <div className="join-page">
         <div className="join-card">
-          <div className="join-glyph">◈</div>
           <h1 className="join-title">This link isn’t live</h1>
           <p className="join-sub">
             {error || "It may have expired, been used up, or been revoked. Ask whoever shared it for a new one."}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
 import { chipStyle, inkOf } from "./services/contrast";
-import { Settings, MoreHorizontal, Sun, Moon, User, Sparkles, Plus, ChevronDown, LayoutGrid, Rows3 } from "lucide-react";
+import { Settings, MoreHorizontal, Sun, Moon, User, Sparkles, Plus, ChevronDown, LayoutGrid, Rows3, Search } from "lucide-react";
 import { Routes, Route, Link, useNavigate, Navigate, Outlet, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
 import { useJournal, JournalProvider } from "./contexts/JournalContext";
@@ -129,7 +129,7 @@ function avatarInitial(user) {
 // `ribbonOnly`: on routes other than the Dashboard, which draw their own phone
 // tab bar — the header's tabs then stay the desktop ribbon, so a phone never
 // gets two bottom bars.
-export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onRevealDNA, canGenerate, generating, navigate, entriesCount, fabHidden, ribbonOnly = false }) {
+export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onRevealDNA, canGenerate, generating, navigate, fabHidden, ribbonOnly = false }) {
   const initial = avatarInitial(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -206,7 +206,6 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
       </div>
       <TabBar
         active={tab}
-        shelfCount={entriesCount}
         ribbonOnly={ribbonOnly}
         fab={ribbonOnly ? null : 
           /* Mobile's add-book affordance, replacing the header `+` below 640 —
@@ -275,7 +274,13 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
 }
 
 function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGenerate, generating }) {
-  const featured = entries.slice(0, 5);
+  // "Reading now" is what's open; with nothing open, the latest finishes. It
+  // used to be the last five logged under a "◈ in rotation" label (handoff §5).
+  const reading = entries.filter((e) => e.status === "reading");
+  const featured = (reading.length ? reading : entries
+    .filter((e) => e.status === "finished" && e.finished_at)
+    .sort((a, b) => b.finished_at.localeCompare(a.finished_at))).slice(0, 5);
+  const shelfLabel = reading.length ? "Reading now" : "Recently finished";
   const top = EMOTIONS[stats.topEmotion?.[0]];
   const topCount = stats.topEmotion?.[1] ?? 0;
   const total = stats.total;
@@ -286,7 +291,6 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
   return (
     <div className="rr-hero">
       <div>
-        <div className="label" style={{ marginBottom: 16 }}>currently shelving · entry no. {String(number).padStart(3, "0")}</div>
         <h1>
           {number > 0
             ? <>{number} book{number === 1 ? "" : "s"} in and <em>you're still not okay</em> about it.</>
@@ -301,11 +305,11 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
         {top ? (
           <div className="rr-hero-figure" style={{ "--emo-c": inkOf(top.color) }}>
             <div className="rr-hero-figure-n">
-              {topCount}<span className="rr-hero-figure-of">/{total}</span>
+              {topCount}<span className="rr-hero-figure-of"> of {total}</span>
             </div>
             <p className="rr-hero-figure-cap">
-              pulled <span style={{ color: inkOf(top.color), fontWeight: 600 }}>{top.name}</span> —
-              the feeling your shelf reaches for most.
+              books are tagged <span style={{ color: inkOf(top.color), fontWeight: 600 }}>{top.name}</span>.
+              It's the feeling your shelf reaches for most.
             </p>
           </div>
         ) : (
@@ -321,14 +325,10 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
           )}
         </div>
         <FactSlip fact={fact} />
-        <div className="rr-hero-aside">
-          <span className="quote">“</span>
-          <span className="aside-text">these books did things to you. we have receipts. we saw everything.</span>
-        </div>
       </div>
 
       <div className="rr-hero-shelf-wrap">
-        <div className="label-sm rr-hero-shelf-label">◈ in rotation</div>
+        <div className="label-sm rr-hero-shelf-label">{shelfLabel}</div>
         {featured.length > 0 ? (
           <Shelf
             entries={featured}
@@ -339,7 +339,6 @@ function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGe
         ) : (
           <Shelf entries={[]} decoration={<ShelfDecoration kind="bust" />} />
         )}
-        {featured.length > 0 && <div className="rr-hero-click">↑ click any spine</div>}
       </div>
     </div>
   );
@@ -383,7 +382,7 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
       {/* A label, so a tap anywhere on the pill (its edge, the glyph) focuses the
           field, which alone was 42px (390px pass, fix brief 2). */}
       <label className="rr-search">
-        <span className="rr-search-glyph" aria-hidden="true">⌕</span>
+        <Search size={14} className="rr-search-glyph" aria-hidden="true" />
         <input
           className="rr-search-input"
           type="search"
@@ -523,7 +522,6 @@ const STACK_STEP = 48;
 const STACK_COPY = {
   read: {
     title: "The Stacks",
-    unit: "on display",
     // Reachable with a shelf of nothing but to-read books: different from an
     // empty shelf, and it shouldn't read as one.
     empty: "Nothing read yet. Open To Read and fill one in.",
@@ -532,7 +530,6 @@ const STACK_COPY = {
   },
   pile: {
     title: "To Read",
-    unit: "waiting",
     empty: "Nothing waiting. Add one with “Add to read”.",
     noMatch: "Nothing in To Read matches",
     other: "The Stacks",
@@ -646,15 +643,6 @@ export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick,
             // Identical to the old behaviour for the first 48.
             <BookCard key={entry.id} entry={entry} index={i % STACK_STEP} width={150} onClick={() => onBookClick(entry)} />
           ))}
-        </div>
-      )}
-      {/* Below the books: it describes what you just looked at. */}
-      {visible.length > 0 && (
-        <div className="rr-stacks-count">
-          · {visible.length} {copy.unit}
-          {(tab === "pile" ? pileTotal : totalCount) > visible.length && (
-            <span className="rr-stacks-count-of"> of {tab === "pile" ? pileTotal : totalCount}</span>
-          )}
         </div>
       )}
       {remaining > 0 && (
@@ -906,7 +894,7 @@ function Dashboard() {
   const handleFinishBook = async (id, data) => {
     const saved = await finishBook(id, data);
     // The echo says more than "finished" when the book carries feelings.
-    showEchoFor(id).then((shown) => { if (!shown) showToast("Book finished ✦", "success"); });
+    showEchoFor(id).then((shown) => { if (!shown) showToast("Book finished", "success"); });
     return saved;
   };
   const handleGenerateDNA = async () => {
@@ -922,7 +910,7 @@ function Dashboard() {
   };
   const skipReadFor = () => { markReadForAsked(); setShowReadFor(false); };
 
-  if (loading) return <div className="loading-screen"><div className="loading-glyph">◈</div><div className="loading-text">Loading library...</div></div>;
+  if (loading) return <div className="loading-screen"><div className="loading-text">Loading library...</div></div>;
 
   // The DNA gate counts books the reader opened, not rows on the shelf. A
   // want_to_read is excluded from DNA server-side, so counting it here would
@@ -941,7 +929,6 @@ function Dashboard() {
         canGenerate={canGenerate}
         generating={generating}
         navigate={navigate}
-        entriesCount={openedCount}
         fabHidden={fabHidden}
       />
 
@@ -994,10 +981,6 @@ function Dashboard() {
                   pileTotal={pileTotal}
                   filtering={searchQuery.trim() || (filterEmotion && EMOTIONS[filterEmotion]?.name) || null}
                 />
-                <div className="rr-footer">
-                  <span>Bibliome · personal edition · printed for one</span>
-                  <span>fin —</span>
-                </div>
               </>
             )}
           </ErrorBoundary>
@@ -1062,7 +1045,7 @@ function Dashboard() {
               <ErrorBoundary name="Patterns">
                 <div className="dna-tab-panel">
                   {stale.stats || stale.heatmap
-                    ? <div className="loading-screen"><div className="loading-glyph">◈</div><div className="loading-text">Reading your patterns...</div></div>
+                    ? <div className="loading-screen"><div className="loading-text">Reading your patterns...</div></div>
                     : <Patterns stats={analytics.stats} heatmap={analytics.heatmap} embedded hideMasthead />}
                 </div>
               </ErrorBoundary>
@@ -1228,7 +1211,6 @@ function AddInPlace({ kind, onClose }) {
    bottom bar from each page. */
 export function RouteRibbon() {
   const { pathname } = useLocation();
-  const { entries } = useJournal();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [adding, setAdding] = useState(null);
@@ -1246,9 +1228,6 @@ export function RouteRibbon() {
       onShelveBook={() => setAdding("tbr")}
       canGenerate={false}
       navigate={navigate}
-      // Books read, the same figure the shelf header prints — not every row,
-      // which counted the To Read pile ("Shelf 43" beside "29 volumes", #2).
-      entriesCount={readingFigures(entries).booksRead}
       ribbonOnly
     />
     {adding && <AddInPlace kind={adding} onClose={() => setAdding(null)} />}
@@ -1317,11 +1296,7 @@ function AuthedLayout() {
   );
 }
 
-const RouteLoader = () => (
-  <div className="loading-screen">
-    <div className="loading-glyph">◈</div>
-  </div>
-);
+const RouteLoader = () => <div className="loading-screen" aria-busy="true" />;
 
 // A React SPA answers every URL with 200, so an unknown path silently rendered
 // nothing. `noindex` is what keeps those soft-404s out of the index for any
@@ -1330,7 +1305,6 @@ function NotFound() {
   useHead({ robots: "noindex, nofollow", title: "Not found — Bibliome" });
   return (
     <div className="loading-screen" style={{ flexDirection: "column", gap: 16 }}>
-      <div className="loading-glyph">◈</div>
       <p>That page doesn't exist.</p>
       <Link to="/">Back to Bibliome</Link>
     </div>

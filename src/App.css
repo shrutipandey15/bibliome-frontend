@@ -7,13 +7,6 @@
   background: var(--bg-page);
   color: var(--ink-quiet);
 }
-.loading-glyph {
-  font-size: 40px;
-  font-family: var(--font-display);
-  color: var(--brass-ink);
-  animation: bd-pulse 2s ease infinite;
-  margin-bottom: 16px;
-}
 .loading-text {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -242,14 +235,6 @@
   color: var(--ink);
   font-weight: 600;
 }
-.rr-tab-count {
-  margin-left: 7px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-faint);
-  letter-spacing: var(--track-caps);
-}
-.rr-tab.active .rr-tab-count { color: var(--accent); }
 /* Mobile-only. The ribbon reads as folder tabs on paper and doesn't need
    glyphs; a bottom bar does. */
 .rr-tab-icon { display: none; }
@@ -309,37 +294,12 @@
   max-width: 30ch;
 }
 .rr-hero-cta { display: flex; gap: 14px; align-items: center; }
-.rr-hero-aside {
-  margin-top: 32px;
-  display: flex; align-items: center; gap: 14px;
-  color: var(--ink-faint);
-}
-.rr-hero-aside .quote {
-  font-family: var(--font-display); font-style: italic;
-  font-size: 20px;
-  color: var(--brass-ink);
-}
-.rr-hero-aside .aside-text {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 16px;
-  color: var(--ink-quiet);
-}
 .rr-hero-shelf-wrap { position: relative; }
 .rr-hero-shelf-label {
   position: absolute;
   top: -22px; left: 4px;
   color: var(--brass-ink);
 }
-.rr-hero-click {
-  position: absolute;
-  bottom: -34px; right: 12px;
-  font-family: var(--font-hand);
-  font-size: 20px;
-  color: var(--ink-quiet);
-  transform: rotate(-2deg);
-}
-
 /* ---------- Filter bar ---------- */
 .rr-filterbar {
   padding: 18px var(--gutter-wide);
@@ -529,14 +489,6 @@
 .rr-stacks-head .rr-collections-link { margin-bottom: 10px; }
 
 /* Under the books, reporting on what is on screen. */
-.rr-stacks-count {
-  margin-top: 26px;
-  font-size: 20px;
-  font-style: italic;
-  color: var(--ink-faint);
-}
-.rr-stacks-count-of { font-style: normal; font-size: 16px; }
-
 .rr-stacks-note {
   margin: -12px 0 22px;
   font-size: 14px;
@@ -559,17 +511,6 @@
 }
 
 /* ---------- Footer ---------- */
-.rr-footer {
-  padding: 24px var(--gutter-wide) 40px;
-  border-top: 1px solid var(--rule);
-  display: flex; justify-content: space-between;
-  color: var(--ink-faint);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-}
-
 /* ---------- DNA reveal ---------- */
 .dna-section { padding: 56px; }
 .dna-reveal-label {
@@ -597,12 +538,6 @@
 .empty-state-full {
   min-height: 100vh;
   min-height: 100dvh;
-}
-.empty-glyph {
-  font-family: var(--font-display);
-  font-size: 56px;
-  color: var(--brass-ink);
-  margin-bottom: 16px;
 }
 .empty-title {
   font-family: var(--font-display);
@@ -874,7 +809,6 @@
   .rr-tabs-ribbon { display: none; }
   /* The count is desktop inventory detail; the bar marks the active tab with
      colour. */
-  .rr-tab-count { display: none; }
 
   /* ── The fixed bottom stack ──
      Three fixed things now share the bottom edge, so they are measured off one
@@ -934,10 +868,6 @@
   }
 
 
-  /* ── Hero trims ──
-     The aside is atmosphere and "browse the stacks ↓" is a button whose entire
-     job is to scroll down, which is the one thing a phone does for free. */
-  .rr-hero-aside { display: none; }
   .rr-hero-figure { margin-bottom: 20px; }
   .rr-hero-figure-n { font-size: 40px; }
   .rr-hero { padding-top: 26px; padding-bottom: 24px; gap: 0; }
@@ -945,9 +875,7 @@
 
   /* The "in rotation" shelf is a desktop flourish. On a phone it is decorative
      height competing with content for the first screen, and every book on it
-     already appears in The Stacks below — so nothing is lost by dropping it.
-     `.rr-hero-click` ("↑ click any spine") goes with it; it points at nothing
-     now, and "click" was never the right verb on touch anyway. */
+     already appears in The Stacks below — so nothing is lost by dropping it. */
   .rr-hero-shelf-wrap { display: none; }
 
   .rr-stacks { padding-top: 26px; }

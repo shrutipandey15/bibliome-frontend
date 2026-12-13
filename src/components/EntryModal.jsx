@@ -35,7 +35,7 @@ export const STATUS_OPTIONS = [
   { value: "want_to_read", label: "Want to read" },
   { value: "reading",      label: "Reading" },
   { value: "paused",       label: "Paused" },
-  { value: "abandoned",    label: "Gave up" },
+  { value: "abandoned",    label: "Set down" },
   { value: "finished",     label: "Finished" },
   { value: "reread",       label: "Reread" },
 ];
@@ -928,24 +928,24 @@ export default function EntryModal({
           <div className="em-footer-actions">
             {isEdit && onCheckin && entry?.status === "reading" && (
               <button className="btn ghost em-checkin" onClick={() => onCheckin(entry)}>
-                ◐ Check in
+                Check in
               </button>
             )}
             {isEdit && onFinish && !closed.includes(entry?.status) && (
               <button className="btn ghost em-finish" onClick={() => onFinish(entry)}>
-                ✦ Finish this book
+                Finish this book
               </button>
             )}
             {isEdit && canTraceArc && closed.includes(entry?.status) && (
               <button className="btn ghost em-finish" onClick={() => onFinish(entry)}>
-                ✦ Trace its arc
+                Add how it changed as you read
               </button>
             )}
             <button className="btn ghost" onClick={onClose}>Cancel</button>
             {!isEdit && canTraceArc && closed.includes(status) && (
               <button className="btn ghost em-finish" onClick={() => handleSave({ traceArc: true })}
                 disabled={!title.trim()}>
-                Shelve it &amp; trace its arc
+                Save and add how it changed
               </button>
             )}
             {/* The label carries the warning, so the click doesn't have to be

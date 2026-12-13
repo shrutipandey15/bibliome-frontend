@@ -9,12 +9,17 @@
  */
 // Which books `n` counts (the backend's GATE_POPULATION): said outright, so
 // "from 27 books" can't read as a miscount beside "29 volumes" (UI brief).
-const BASIS = {
+export const BASIS = {
   arc: "finished through the three-beat flow",
   dnf_reason: "set down with a reason",
 };
 
-export default function Insight({ insight, headline = false, statedFor = [] }) {
+/** "27|with feelings logged": two insights with the same key share one basis line. */
+export const basisKey = (i) => `${i?.n}|${BASIS[i?.category] || "with feelings logged"}`;
+
+// `showBasis` false drops "from N books…" when the headline already said it
+// (handoff §5: once only); "you told me" still shows.
+export default function Insight({ insight, headline = false, statedFor = [], showBasis = true }) {
   if (!insight) return null;
   const n = insight.n;
   // The headline also names what the reader SAID they read for, because the
@@ -25,11 +30,11 @@ export default function Insight({ insight, headline = false, statedFor = [] }) {
   return (
     <div className={`insight ${headline ? "insight--headline" : ""}`}>
       <p className="insight-text">{insight.text}</p>
-      {n != null && (
+      {((n != null && showBasis) || stated) && (
         <div className="insight-foot">
           <span className="insight-basis">
-            from {n} {n === 1 ? "book" : "books"} {BASIS[insight.category] || "with feelings logged"}
-            {stated && ` · you told me: ${stated}`}
+            {n != null && showBasis && <>from {n} {n === 1 ? "book" : "books"} {BASIS[insight.category] || "with feelings logged"}</>}
+            {stated && `${n != null && showBasis ? " · " : ""}you told me: ${stated}`}
           </span>
         </div>
       )}

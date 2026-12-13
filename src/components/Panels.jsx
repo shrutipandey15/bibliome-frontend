@@ -98,7 +98,6 @@ export function Heatmap({ data }) {
   if (!data || data.total_books < 2) {
     return (
       <div className="empty-state">
-        <div className="empty-glyph">◐</div>
         <div className="empty-title">Add at least 2 books to see your heatmap</div>
         <div className="empty-sub">The matrix needs a little gravity.</div>
       </div>
@@ -126,7 +125,7 @@ export function Heatmap({ data }) {
     <div className="hm-page paper">
       <div className="hm-masthead">
         <div>
-          <h1 className="page-h1 hm-h1">The <em>Patterns</em>.</h1>
+          <h1 className="page-h1 hm-h1">Patterns</h1>
           {/* Was "Every book × every emotion you assigned to it" — no longer
               true once the matrix draws a window, and the corner caption saying
               "your last 24 of 69" directly under a promise of "every book" is
@@ -134,7 +133,7 @@ export function Heatmap({ data }) {
           {/* Rows and columns swap with the layout: books run down on a phone,
               across on a wide screen (see CompactMatrix). */}
           <p className="page-dek hm-dek">
-            dark rows = books that ruined your week. tall columns = your type. yes you have a type. no you can&apos;t deny it.
+            One square for each book and feeling. Deeper colour, stronger feeling. Yes, you have a type.
           </p>
         </div>
         <div className="label hm-corner">
@@ -211,7 +210,6 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
     if (embedded) return null;
     return (
       <div className="empty-state">
-        <div className="empty-glyph">№</div>
         <div className="empty-title">Not enough yet</div>
         <div className="empty-sub">Shelve a few books and your patterns will appear here.</div>
       </div>
@@ -242,8 +240,8 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
             <div>
               <div className="label" style={{ marginBottom: 14 }}>fig. 03 · the patterns</div>
               {embedded
-                ? <h2 className="page-h1 st-h1">Your <em>Patterns</em>.</h2>
-                : <h1 className="page-h1 st-h1">Your <em>Patterns</em>.</h1>}
+                ? <h2 className="page-h1 st-h1">Patterns</h2>
+                : <h1 className="page-h1 st-h1">Patterns</h1>}
             </div>
             <div className="label">your shelf · in aggregate</div>
           </div>

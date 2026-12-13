@@ -74,18 +74,6 @@ body:has(.resonance-page) { background: #f3ede2; }
   margin-top: 14px;
   max-width: 56ch;
 }
-.rp-head-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; flex: none; }
-/* The three promises, standing where a follower count would be on any other
-   product. Saying them plainly is cheaper than being asked. */
-.rp-promises {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  line-height: 2;
-  text-align: right;
-}
 
 .rp-loading {
   font-family: var(--font-display);
@@ -105,12 +93,6 @@ body:has(.resonance-page) { background: #f3ede2; }
   background-blend-mode: multiply;
   border: 1px solid var(--rule);
   border-radius: var(--radius-control);
-}
-.rp-empty-glyph {
-  font-family: var(--font-display);
-  font-size: 40px;
-  color: var(--res-accent);
-  opacity: 0.7;
 }
 .rp-empty-line {
   font-family: var(--font-display);
@@ -834,8 +816,6 @@ body:has(.resonance-page) { background: #f3ede2; }
   .resonance-page { padding: calc(40px + env(safe-area-inset-top, 0px)) var(--gutter-wide) 80px; }
   .rp-h1 { font-size: 40px; }
   .rp-masthead { flex-direction: column; align-items: flex-start; gap: 20px; }
-  .rp-head-actions { align-items: flex-start; }
-  .rp-promises { text-align: left; }
 }
 @media (max-width: 640px) {
   .resonance-page { padding: calc(26px + env(safe-area-inset-top, 0px)) var(--gutter-wide) 56px; }
@@ -902,9 +882,6 @@ body:has(.resonance-page) { background: #f3ede2; }
   /* Says the same thing as the dek immediately below it. */
   .rt-facts { display: none; }
 
-  /* The three promises are atmosphere on a phone, and they sit directly above
-     the rule that closes the masthead. Removed with it. */
-  .rp-promises { display: none; }
   .rp-masthead { border-bottom: 0; padding-bottom: 8px; }
 
   /* ── The compose footer ──

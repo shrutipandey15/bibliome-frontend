@@ -164,7 +164,7 @@
 
 .reg-row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 15px;
   align-items: start;
   padding: 14px 0;
@@ -173,8 +173,6 @@
 .reg-row:last-child { border-bottom: none; }
 .reg-row--ahead { color: var(--ink-faint); }
 
-.reg-glyph { font-size: 14px; line-height: 1.55; color: var(--brass-ink); }
-.reg-row--ahead .reg-glyph { color: var(--ink-faint); }
 
 .reg-body { min-width: 0; }
 .reg-name {
@@ -237,9 +235,9 @@
 @media (max-width: 640px) {
   .reg-fold-h { font-size: 20px; }
   .reg-row {
-    grid-template-columns: 16px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
-  .reg-status { grid-column: 2; text-align: left; padding-top: 6px; }
+  .reg-status { grid-column: 1; text-align: left; padding-top: 6px; }
   .reg-measure--end { align-items: flex-start; }
   .reg-track { width: 60vw; max-width: 220px; }
   .reg-next-row { flex-direction: column; gap: 3px; }

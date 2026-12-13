@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import "./EmptyShelf.css";
 
 const SEED_SHELVES = [
@@ -29,7 +30,7 @@ export default function EmptyShelf({ onAddClick, onImport }) {
           </p>
           <div className="es-actions">
             <button className="es-search" onClick={onAddClick}>
-              <span className="es-search-glyph">⌕</span>
+              <Search size={20} className="es-search-glyph" aria-hidden="true" />
               <span className="es-search-text">Shelve a book</span>
               <span className="es-kbd">⌘ K</span>
             </button>

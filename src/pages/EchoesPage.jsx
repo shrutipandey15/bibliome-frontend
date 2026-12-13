@@ -138,11 +138,10 @@ export default function EchoesPage() {
       <div className="ep-main">
         <header className="ep-masthead">
           <div>
-            <div className="label">the one public room</div>
-            <h1 className="page-h1 ep-h1">The <em>Echoes</em>.</h1>
+            <div className="label-plain">The one public room</div>
+            <h1 className="page-h1 ep-h1">Echoes</h1>
             <p className="page-dek ep-dek">
-              people being normal about books (they are not being normal). no
-              followers. no likes. it ends when it ends.
+              No followers. No likes. Just what books did to people.
             </p>
           </div>
         </header>
@@ -204,9 +203,8 @@ export default function EchoesPage() {
         )}
 
         {loading ? (
-          <div className="ep-loading">
-            <div className="ep-loading-glyph" aria-hidden="true">◈</div>
-            <div className="ep-loading-text">listening for echoes</div>
+          <div className="ep-skeleton" role="status" aria-label="Loading echoes">
+            {[0, 1, 2].map((i) => <div key={i} className="ep-skel" />)}
           </div>
         ) : error ? (
           <div className="ep-notice error" role="alert">
@@ -217,7 +215,6 @@ export default function EchoesPage() {
           </div>
         ) : echoes.length === 0 ? (
           <div className="ep-notice ep-notice--empty">
-            <div className="ep-notice-glyph" aria-hidden="true">✦</div>
             <h2>
               {mine
                 ? (emotion ? "You haven't echoed this feeling." : "You haven't said anything yet.")
@@ -387,7 +384,7 @@ function FeelingRail({ emotion, onEmotion, onCompose }) {
             <span>Write an echo</span>
             <span className="ep-rail-write-mark" aria-hidden="true">↵</span>
           </button>
-          <p className="ep-rail-friction">ok say it. what did it do to you. no one's grading this.</p>
+          <p className="ep-rail-friction">What did it do to you? No one's grading this.</p>
         </div>
 
         <div className="ep-rail-rule" />

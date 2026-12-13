@@ -411,14 +411,14 @@ describe("reaching the three-beat arc", () => {
     const onFinish = vi.fn();
     const entry = { id: "f", title: "Done", status: "finished", emotions: [] };
     render(<EntryModal entry={entry} onSave={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} onFinish={onFinish} />);
-    await userEvent.click(screen.getByRole("button", { name: /trace its arc/i }));
+    await userEvent.click(screen.getByRole("button", { name: /add how it changed as you read/i }));
     expect(onFinish).toHaveBeenCalledWith(entry);
   });
 
   it("doesn't offer it again once the book has an arc", () => {
     const entry = { id: "f", title: "Done", status: "finished", emotions: [], arc_start_emotion_id: "grief" };
     render(<EntryModal entry={entry} onSave={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} onFinish={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /trace its arc/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /add how it changed as you read/i })).toBeNull();
   });
 
   it("lets Add Book shelve a finished book straight into its arc", async () => {
@@ -426,7 +426,7 @@ describe("reaching the three-beat arc", () => {
     render(<EntryModal entry={null} onSave={onSave} onDelete={vi.fn()} onClose={vi.fn()} onFinish={vi.fn()} />);
     await userEvent.type(screen.getByPlaceholderText(/search for a book/i), "Circe");
     await userEvent.click(screen.getByRole("radio", { name: "Finished" }));   // a new book starts as Reading
-    await userEvent.click(screen.getByRole("button", { name: /shelve it & trace its arc/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save and add how it changed/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][2]).toEqual({ traceArc: true });
   });

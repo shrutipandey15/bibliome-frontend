@@ -100,7 +100,7 @@ function UnlockedJournal() {
   return (
     <div className="jr-shell">
       <nav className="jr-bar">
-        <Link to="/" className="jr-icon-btn" aria-label="Back to the reading room">
+        <Link to="/" className="jr-icon-btn" aria-label="Shelf">
           <ArrowLeft size={16} />
         </Link>
         <div className="jr-wordmark">The <em>Journal</em></div>

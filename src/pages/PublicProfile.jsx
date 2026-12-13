@@ -52,7 +52,7 @@ export default function PublicProfile() {
   }, [username]);
 
   if (status === "loading") {
-    return <div className="loading-screen"><div className="loading-glyph">◈</div><div className="loading-text">finding @{username}…</div></div>;
+    return <div className="loading-screen"><div className="loading-text">finding @{username}…</div></div>;
   }
 
   if (status === "notfound") {
@@ -60,7 +60,6 @@ export default function PublicProfile() {
     return (
       <div className="pf-page">
         <div className="empty-state" style={{ minHeight: "70vh" }}>
-          <div className="empty-glyph">?</div>
           <div className="empty-title">No such profile</div>
           <div className="empty-sub">It may be private, or it may not exist.</div>
           <Link to="/" className="btn" style={{ marginTop: 16 }}>Go home</Link>
@@ -95,7 +94,6 @@ export default function PublicProfile() {
       {profile.restricted ? (
         <section className="pf-section">
           <div className="empty-state">
-            <div className="empty-glyph">◐</div>
             <div className="empty-title">This profile is private</div>
             <div className="empty-sub">Only the reader can see what's on their shelf.</div>
           </div>
@@ -144,7 +142,7 @@ export default function PublicProfile() {
               <div className="label pf-section-label">milestones</div>
               <ul className="pf-milestones">
                 {milestones.map((m) => (
-                  <li key={m.kind} className="pf-milestone"><span className="pf-milestone-glyph" aria-hidden="true">✦</span>{m.label}</li>
+                  <li key={m.kind} className="pf-milestone">{m.label}</li>
                 ))}
               </ul>
             </section>

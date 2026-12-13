@@ -61,8 +61,8 @@ describe("landBadge", () => {
     expect(landBadge({ land: "not_for_me" })).toEqual({ text: "Not for me", filled: false });
     expect(landBadge({ land: null, status: "finished" })).toBeNull();
   });
-  it("a set-down book with no land says Gave up", () => {
-    expect(landBadge({ land: null, status: "abandoned" })).toEqual({ text: "Gave up", filled: false });
+  it("a set-down book with no land says Set down", () => {
+    expect(landBadge({ land: null, status: "abandoned" })).toEqual({ text: "Set down", filled: false });
   });
 });
 

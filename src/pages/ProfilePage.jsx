@@ -279,13 +279,12 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return <div className="loading-screen"><div className="loading-glyph">◈</div><div className="loading-text">composing your profile…</div></div>;
+    return <div className="loading-screen"><div className="loading-text">composing your profile…</div></div>;
   }
   if (!profile) {
     return (
       <div className="pf-page">
         <div className="empty-state">
-          <div className="empty-glyph">◈</div>
           <div className="empty-title">Profile unavailable</div>
           <button className="btn" style={{ marginTop: 16 }} onClick={() => navigate("/")}>Back to shelf</button>
         </div>
@@ -524,10 +523,6 @@ export default function ProfilePage() {
         </>
       )}
 
-      <footer className="pf-footer">
-        <span>bibliome.app</span>
-        <span>Profile · @{profile.handle}</span>
-      </footer>
       {sharing && (
         <ShareSheet
           card={signature}

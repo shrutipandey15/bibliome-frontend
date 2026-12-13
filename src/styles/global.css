@@ -123,7 +123,6 @@ body {
   --font-display: "Newsreader Variable", "Newsreader", Georgia, serif;
   --font-body:    "DM Sans Variable", "DM Sans", -apple-system, Helvetica, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, monospace;
-  --font-hand:    "Caveat Variable", "Caveat", cursive;
 
   --track-tight: -0.02em;
   --track-caps:  0.14em;
@@ -259,6 +258,12 @@ button, a, [role="button"] { touch-action: manipulation; }
   font-size: 12px;
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
+  color: var(--ink-quiet);
+}
+/* The sentence-case label (handoff §5): caps-mono stays for numbers and `.label`. */
+.label-plain {
+  font-family: var(--font-body);
+  font-size: 14px;
   color: var(--ink-quiet);
 }
 .label-sm {

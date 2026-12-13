@@ -282,8 +282,7 @@ export default function SettingsPage() {
       <TabBar active={null} barOnly />
       <div className="set-header">
         <div className="set-header-title">
-          <div className="label" style={{ marginBottom: 6 }}>housekeeping</div>
-          <h1 className="page-h1 set-h1">The <em>Drawer</em>.</h1>
+          <h1 className="page-h1 set-h1">Settings</h1>
         </div>
         <div className="set-header-stat">
           <div className="label-sm">member since</div>
@@ -315,7 +314,7 @@ export default function SettingsPage() {
           backdropClassName="rr-modal-backdrop"
         >
           <div className="set-sec-sheet">
-            <div className="label rr-sheet-head">the drawer</div>
+            <div className="label rr-sheet-head">settings</div>
             {railItems.map((item) => (
               <button
                 key={item.id}
@@ -349,7 +348,7 @@ export default function SettingsPage() {
           {section === "profile" && (
             <div className="card editorial set-card">
               <div className="label" style={{ marginBottom: 12 }}>profile</div>
-              <h3 className="set-card-h">what the internet gets to call you.</h3>
+              <h3 className="set-card-h">Your name and handle</h3>
               <div className="set-field">
                 <div className="label-sm set-field-label">display name</div>
                 <input
@@ -378,8 +377,8 @@ export default function SettingsPage() {
                   aria-label="Public handle"
                 />
                 <p className="set-card-d" style={{ marginTop: 8, fontSize: 14 }}>
-                  The only name others see on your echoes. Changing it is rate-limited; your old
-                  handle keeps resolving for a short "previously known as" grace window.
+                  The only name others see on your echoes. You can change it occasionally; your
+                  old handle keeps working for a while.
                 </p>
               </div>
               <button className="btn secondary" onClick={handleChangeHandle} disabled={savingHandle || !handle.trim() || handle.trim() === savedHandle}>
@@ -401,7 +400,7 @@ export default function SettingsPage() {
           {section === "visibility" && (
             <div className="card editorial set-card">
               <div className="label" style={{ marginBottom: 12 }}>visibility</div>
-              <h3 className="set-card-h">who gets to perceive you.</h3>
+              <h3 className="set-card-h">Who can see your profile</h3>
               <p className="set-card-d">
                 Your journal is <em>always</em> private. This decides who can see your profile page:
                 what you&rsquo;re reading now, your recent books, your figures and your DNA card.
@@ -467,7 +466,6 @@ export default function SettingsPage() {
           {section === "notifications" && (
             <div className="card editorial set-card">
               <div className="label" style={{ marginBottom: 12 }}>notifications</div>
-              <h3 className="set-card-h">we won't spam you. we're not that app.</h3>
               {/* This used to read "nothing per-event", which was not what the
                   server does: replies and resonance notices are written the
                   moment they happen. What it actually does is collapse REPEAT
@@ -613,7 +611,7 @@ export default function SettingsPage() {
               )}
               <Field label="reading personality" value={user?.personality_type || "not generated yet"} />
 
-              <h3 className="set-card-h" style={{ marginTop: 32 }}>Close the drawer.</h3>
+              <h3 className="set-card-h" style={{ marginTop: 32 }}>Sign out</h3>
               <p className="set-card-d">Signing out clears your local cache.</p>
               <button className="btn secondary" onClick={handleLogout}>Sign out</button>
             </div>
@@ -622,7 +620,7 @@ export default function SettingsPage() {
           {section === "security" && (
             <div className="card editorial set-card">
               <div className="label" style={{ marginBottom: 12 }}>change password</div>
-              <h3 className="set-card-h">new password. make it unhinged. (but also remember it.)</h3>
+              <h3 className="set-card-h">Choose a new password.</h3>
               <div className="set-field">
                 <div className="label-sm set-field-label">current password</div>
                 <PasswordField className="set-input" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} placeholder="your current key" />

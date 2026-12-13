@@ -51,7 +51,6 @@ function Row({ row }) {
   const earned = row.achieved;
   return (
     <li className={`reg-row${earned ? "" : " reg-row--ahead"}`}>
-      <span className="reg-glyph" aria-hidden="true">{earned ? "✦" : "✧"}</span>
       <div className="reg-body">
         <div className="reg-name">{row.label}</div>
         {row.sub && <div className="reg-sub">{row.sub}</div>}

@@ -6,7 +6,7 @@ import BasisLine from "../card/BasisLine";
 import ShareSheet from "../card/ShareSheet";
 import { applyChoices, seasonJustTurned } from "../card/cardModel";
 import DNAGate from "./DNAGate";
-import Insight from "./Insight";
+import Insight, { basisKey } from "./Insight";
 import EvolutionView from "./EvolutionView";
 import Moments from "./Moments";
 import ShiftCard from "./ShiftCard";
@@ -253,12 +253,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
         </span>
       </header>
 
-      {readFor.length > 0 ? (
-        <p className="dna-readfor-line">
-          you said you read for {readFor.map(emoLabel).join(" and ")}
-          {onEditReadFor && <button className="dna-readfor-edit" onClick={onEditReadFor}>Edit</button>}
-        </p>
-      ) : onEditReadFor && (
+      {readFor.length === 0 && onEditReadFor && (
         <p className="dna-readfor-line">
           <button className="dna-readfor-edit" onClick={onEditReadFor}>Tell us what you read for →</button>
         </p>
@@ -284,11 +279,8 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
           {contradiction && (
             <section className="dna-contradiction" aria-labelledby="dna-contra-title">
               <h2 id="dna-contra-title" className="dna-section-label">Your contradiction</h2>
-              <p className="dna-contradiction-frame">
-                What you say you read for and what your shelf keeps choosing pull different
-                ways. Both are true; this is the reading between them.
-              </p>
-              <Insight insight={contradiction} statedFor={readFor.map(emoLabel)} />
+              <Insight insight={contradiction} statedFor={readFor.map(emoLabel)} showBasis={basisKey(contradiction) !== basisKey(headline)} />
+              {onEditReadFor && <button className="dna-readfor-edit" onClick={onEditReadFor}>Edit what you read for</button>}
             </section>
           )}
 
@@ -301,7 +293,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
               <h2 id="dna-more-title" className="dna-section-label">Other findings</h2>
               <ul className="dna-more-list">
                 {rest.map((i) => (
-                  <li key={`${i.category}-${i.variant}`}><Insight insight={i} /></li>
+                  <li key={`${i.category}-${i.variant}`}><Insight insight={i} showBasis={basisKey(i) !== basisKey(headline)} /></li>
                 ))}
               </ul>
             </section>

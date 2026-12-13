@@ -31,7 +31,6 @@ export default function ShelfError({ error, onRetry }) {
 
   return (
     <div className="empty-state" role="alert" aria-live="assertive">
-      <div className="empty-glyph">⚠</div>
       <div className="empty-title">{title}</div>
       <div className="empty-sub">{sub}</div>
       {error?.status ? (

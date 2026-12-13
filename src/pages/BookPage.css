@@ -67,6 +67,11 @@
 .bk-bar { height: 6px; border-radius: var(--radius-control); background: var(--rule); }
 .bk-bar-fill { height: 6px; border-radius: var(--radius-control); }
 .bk-feeling-sub { font-size: 12px; color: var(--ink-quiet); }
+/* Family and name on hover or tap only (handoff §5); still read by screen readers. */
+.bk-feeling { outline-offset: 4px; }
+.bk-feeling:not(:hover):not(:focus-within) .bk-feeling-sub {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 
 /* The kept line, between its rules */
 .bk-line { margin: 40px 0 0; padding: 28px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); gap: 12px; }
@@ -94,7 +99,6 @@
 /* Firsts */
 .bk-first { display: flex; gap: 12px; align-items: baseline; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
 .bk-first-read { color: var(--ink-quiet); font-size: 14px; }
-.bk-star { color: var(--bk-brass-text); }
 
 /* Read switcher */
 .bk-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 24px 0 0; padding: 4px; border-radius: var(--radius-pill); background: var(--bg-card); border: 1px solid var(--rule); }

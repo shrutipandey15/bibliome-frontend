@@ -184,8 +184,8 @@ const READING_LABELS = {
   drift: { label: "Drift", opens: "how the shape of your reading has moved over time" },
   intensity_signature: { label: "Intensity signature", opens: "how you use the 1–10 scale — all-or-nothing, or careful" },
   pairing: { label: "Pairing", opens: "which feelings travel together on your shelf" },
-  abandonment: { label: "Abandonment", opens: "what a book tends to be doing when you put it down" },
-  dnf_reason: { label: "DNF reason", opens: "the reason your unfinished books have in common" },
+  abandonment: { label: "Set down", opens: "what a book tends to be doing when you put it down" },
+  dnf_reason: { label: "Why you set books down", opens: "the reason your unfinished books have in common" },
   range: { label: "Range", opens: "how wide across the vocabulary your reading reaches" },
   arc: { label: "Arc", opens: "where your books start and where they leave you" },
 };

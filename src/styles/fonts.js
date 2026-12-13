@@ -18,5 +18,3 @@ import "@fontsource-variable/dm-sans/opsz.css";
 // Labels.
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
-// Handwriting: only the "click any spine" flourish on the shelf.
-import "@fontsource-variable/caveat/wght.css";

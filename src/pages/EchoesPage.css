@@ -116,20 +116,14 @@
 .ep-feed { display: flex; flex-direction: column; }
 
 /* ── states ── */
-.ep-loading { padding: 110px 0; text-align: center; }
-.ep-loading-glyph {
-  font-family: var(--font-display);
-  font-size: 40px;
-  color: var(--brass-ink);
-  animation: bd-pulse 2.2s ease-in-out infinite;
+.ep-skeleton { display: flex; flex-direction: column; gap: 18px; margin-top: 44px; }
+.ep-skel {
+  height: 132px;
+  border-radius: var(--radius-control);
+  background: var(--bg-sunken);
+  animation: bd-pulse 1.6s ease-in-out infinite;
 }
-.ep-loading-text {
-  font-family: var(--font-mono);
-  font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-top: 18px;
-}
-@keyframes bd-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ep-skel { animation: none; } }
 
 .ep-notice {
   margin-top: 44px;
@@ -147,7 +141,6 @@
   font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase;
   color: var(--accent);
 }
-.ep-notice-glyph { font-family: var(--font-display); font-size: 28px; color: var(--brass-ink); opacity: 0.7; }
 .ep-notice h2 {
   font-family: var(--font-display);
   font-size: 28px; font-weight: 400;

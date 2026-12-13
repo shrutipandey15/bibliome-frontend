@@ -173,13 +173,13 @@ describe("DNAView — anti-horoscope guards [F7.1 / F7.8]", () => {
     expect(document.querySelector(".insight")).toBeNull();
   });
 
-  it("renders the basis ('from N books') on EVERY insight", async () => {
+  it("states each basis ('from N books') once: the headline's, then only ones that differ", async () => {
     await renderView({ profile: fullProfile, username: "alice" });
     const insights = document.querySelectorAll(".insight");
-    const bases = document.querySelectorAll(".insight-basis");
     expect(insights.length).toBe(fullProfile.insights.length);
-    expect(bases.length).toBe(fullProfile.insights.length);
-    bases.forEach((b) => expect(b.textContent).toMatch(/from \d+ books?/));
+    expect(document.querySelector(".insight--headline .insight-basis").textContent).toMatch(/from \d+ books?/);
+    const bases = [...document.querySelectorAll(".insight-basis")].map((b) => b.textContent.match(/from \d+ books?[^·]*/)?.[0].trim()).filter(Boolean);
+    expect(new Set(bases).size).toBe(bases.length);
   });
 
   it("leads with the strongest insight and DEMOTES the archetype below it [F7.2]", async () => {
@@ -332,18 +332,17 @@ describe("DNAView — the counts ledger and blind spots (mockup pass)", () => {
   it("frames the contradiction as its own reading, with what the reader said", async () => {
     // Fix brief #30: "you read for comfort" beside "Soft Masochist" read as the
     // page disagreeing with itself. The contradiction now says what it is.
-    await renderView({ profile: counted, username: "alice", stats });
+    await renderView({ profile: counted, username: "alice", stats, onEditReadFor: () => {} });
     const section = screen.getByRole("heading", { name: "Your contradiction" }).closest("section");
-    expect(section.textContent).toMatch(/Both are true/);
-    expect(section.querySelector(".insight-basis").textContent).toMatch(/from 47 books with feelings logged · you told me: comfort/);
-    expect(screen.getByText(/you said you read for/)).toBeInTheDocument();
-    // Everywhere else keeps its basis without the stated-for clause.
-    const others = [...document.querySelectorAll(".insight-basis")].filter((o) => !section.contains(o));
-    expect(others.length).toBeGreaterThan(0);
-    others.forEach((o) => {
-      expect(o.textContent).toMatch(/from \d+ books?/);
-      expect(o.textContent).not.toMatch(/you told me/);
-    });
+    // Handoff §5: no explanatory frame and no "you said you read for" line at the
+    // top; Edit lives here instead.
+    expect(section.textContent).not.toMatch(/Both are true/);
+    expect(section.querySelector(".insight-basis").textContent).toMatch(/you told me: comfort/);
+    expect(screen.queryByText(/you said you read for/)).toBeNull();
+    expect(section.querySelector(".dna-readfor-edit")).not.toBeNull();
+    // Everywhere else goes without the stated-for clause.
+    [...document.querySelectorAll(".insight-basis")].filter((o) => !section.contains(o))
+      .forEach((o) => expect(o.textContent).not.toMatch(/you told me/));
   });
 });
 

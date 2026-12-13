@@ -54,9 +54,9 @@ export default function JournalLock() {
         </>
       ) : (
         <>
-          <h2>it's locked.</h2>
+          <h2>Your journal is locked.</h2>
           <p className="jr-e2e">Your journal is end-to-end encrypted.</p>
-          <p>even we can't read it, that's the whole deal. password pls.</p>
+          <p>Even we can't read it — that's the whole deal. Enter your journal password.</p>
         </>
       )}
 

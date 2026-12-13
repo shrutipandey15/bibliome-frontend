@@ -30,10 +30,10 @@ export const notesParagraphs = (notes) =>
 const LAND = { loved: "Loved it", liked: "Liked it", mixed: "Mixed", not_for_me: "Not for me" };
 
 /** The pill under the author: "Loved it" is filled, the rest outline. A set-down
- *  book with no land says "Gave up". Nothing when land isn't set. */
+ *  book with no land says "Set down". Nothing when land isn't set. */
 export function landBadge(read) {
   if (read.land) return { text: LAND[read.land], filled: read.land === "loved" };
-  if (read.status === "abandoned") return { text: "Gave up", filled: false };
+  if (read.status === "abandoned") return { text: "Set down", filled: false };
   return null;
 }
 

@@ -19,7 +19,6 @@ export default function DNAGate({ bookCount = 0, minBooks = MIN_BOOKS, message }
 
   return (
     <section className="dna-gate" aria-labelledby="dna-gate-title">
-      <div className="dna-gate-glyph" aria-hidden="true">◈</div>
       <h1 id="dna-gate-title" className="dna-gate-head">
         {cap(spell(bookCount))} {bookWord} in.
       </h1>

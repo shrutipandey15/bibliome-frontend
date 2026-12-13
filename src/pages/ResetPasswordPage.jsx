@@ -72,7 +72,6 @@ function ForgotForm() {
   if (sent) {
     return (
       <Triptych activeIdx={1}>
-        <div className="rp-success-glyph">✦</div>
         <p className="rp-success-text">
           If that email is in our ledger, a reset link is on its way.
         </p>
@@ -144,7 +143,6 @@ function ResetForm({ token }) {
   if (done) {
     return (
       <Triptych activeIdx={2}>
-        <div className="rp-success-glyph">◈</div>
         <p className="rp-success-text">Password rewritten. The shelf is yours again.</p>
         {/* The shelf came back; the journal did not, and saying so here is the
             whole point of the trade. The reset token proved control of an inbox,

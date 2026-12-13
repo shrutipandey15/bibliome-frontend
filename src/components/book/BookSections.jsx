@@ -114,10 +114,11 @@ export function FeelingsList({ read, reread, onAdd }) {
         </>
       ) : (
         read.feelings.map((f) => (
-          <div className="bk-feeling" key={f.slug}>
+          // Family and name show on hover or tap (focus) only; handoff §5.
+          <div className="bk-feeling" key={f.slug} tabIndex={0}>
             <div className="bk-feeling-top">
               <div className="bk-feeling-phrase">{f.phrase}</div>
-              <div className="bk-feeling-n">{f.intensity} / 10</div>
+              <div className="bk-feeling-n">{f.intensity}/10</div>
             </div>
             <div className="bk-bar" role="img" aria-label={`${f.phrase}, ${f.intensity} out of 10`}>
               <div className="bk-bar-fill" style={{ width: `${f.intensity * 10}%`, background: inkOf(f.color) || "var(--ink-faint)" }} />
@@ -226,7 +227,6 @@ export function Firsts({ firsts, selectedRead }) {
       <Label id="bk-firsts-h">Firsts this book gave you</Label>
       {firsts.map((f) => (
         <div className="bk-first" key={`${f.slug}-${f.read_number}`}>
-          <span className="bk-star" aria-hidden="true">✦</span>
           <div>Your first &ldquo;{f.phrase}&rdquo;{selectedRead && f.read_number !== selectedRead && <span className="bk-first-read"> · on Read {f.read_number}</span>}</div>
         </div>
       ))}

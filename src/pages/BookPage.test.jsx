@@ -70,7 +70,7 @@ describe("a full entry", () => {
                      "What you said in public", "Firsts this book gave you"]) {
       expect(screen.getByRole("heading", { level: 2, name: h })).toBeInTheDocument();
     }
-    expect(screen.getByText("9 / 10")).toBeInTheDocument();
+    expect(screen.getByText("9/10")).toBeInTheDocument();
     expect(screen.getByText("it broke me · heartbreak")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "it broke my heart, 7 out of 10" })).toBeInTheDocument();
     expect(screen.getByText("“Ignorance is strength.”")).toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("empty states", () => {
     }));
     open();
     expect(await screen.findByText("Set down · Oct 2026")).toBeInTheDocument();
-    expect(screen.getByText("Gave up")).toBeInTheDocument();
+    expect(screen.getByText("Set down")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Why you put it down" })).toBeInTheDocument();
     expect(screen.getByText("I got lost")).toBeInTheDocument();
     expect(screen.getByText("Stopped around p. 140")).toBeInTheDocument();

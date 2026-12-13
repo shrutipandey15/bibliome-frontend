@@ -1,6 +1,6 @@
 import { EMOTIONS } from "../../services/emotions";
 import { inkOf } from "../../services/contrast";
-import { shortName, spanLabel } from "./aliveCopy";
+import { monthLabel, shortName, spanLabel } from "./aliveCopy";
 
 /**
  * The evolution view — the return mechanic. [F7.3]
@@ -102,6 +102,7 @@ export default function EvolutionView({ profiles, drift = 0, snapshotCount = nul
   const fromTop = topSlug(enduring);
   const toTop = topSlug(current);
   const moved = drift >= DRIFT_VISIBLE && fromTop && toTop && fromTop !== toTop;
+  const spans = [...(seasons || []), ...(eras || [])];
   // null = we never looked; only a real count of <2 means "no history".
   const noHistory = snapshotCount != null && snapshotCount < 2;
 
@@ -140,14 +141,20 @@ export default function EvolutionView({ profiles, drift = 0, snapshotCount = nul
         </div>
       ) : (
         <p className="evo-drift-summary">
-          {toTop ? <>Your top feeling hasn't moved, all time or lately: still {emoLabel(toTop)}. still choosing violence.</> : "Not enough movement to read yet."}
+          {toTop ? <>Your top feeling hasn't moved, all time or lately: still {emoLabel(toTop)}.</> : "Not enough movement to read yet."}
         </p>
       )}
 
       {/* Seasons and eras, when the payload carries them: what changed, dated,
           instead of two weightings of today's shelf. A payload from before the
           aliveness layer falls back to the then / now columns below. */}
-      {(seasons?.length || eras?.length) ? (
+      {spans.length && spans.every((x) => x.id === spans[0].id) ? (
+        // One archetype in every season and era: one line, not two identical cards (handoff §5).
+        <p className="evo-drift-summary">
+          {shortName(spans[0])}, lately and all along — nothing has shifted since{" "}
+          {monthLabel(spans.map((x) => x.from).filter(Boolean).sort()[0])}.
+        </p>
+      ) : spans.length ? (
         <div className="evo-lists">
           <SpanList title="Seasons · lately, six books at a time" items={seasons} suffix="season" />
           <SpanList title="Eras · the long run" items={eras} suffix="" />

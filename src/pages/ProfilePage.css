@@ -205,12 +205,6 @@
 }
 .pf-says-link:hover { text-decoration: underline; }
 
-.pf-footer {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
-  margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule);
-  font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-faint);
-}
-
 /* ── Phone: a tabbed profile ──
    Below 640 the two columns don't shrink into one ribbon of six stacked
    sections — the content sections go behind a segmented control (see
@@ -347,7 +341,6 @@
   }
 
   .pf-section { margin-top: 28px; }
-  .pf-footer { margin-top: 40px; flex-wrap: wrap; gap: 6px 20px; }
   .pf-head { font-size: 12px; letter-spacing: var(--track-caps); }
 
   .pf-open { padding: 16px 0; }

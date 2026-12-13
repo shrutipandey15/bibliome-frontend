@@ -258,7 +258,7 @@ export default function LandingPage({ onGetStarted }) {
           <div>
             <div className="lrr-hero-eyebrow">
               <div className="rule" style={{ width: 40 }} />
-              <div className="label">a private journal for readers who feel too much</div>
+              <div className="label">a private place to log what books do to you</div>
             </div>
             <h1 className="lrr-h1">
               The emotional <em>fingerprint</em> of your reading life.
@@ -421,7 +421,7 @@ export default function LandingPage({ onGetStarted }) {
         <div className="lrr-manifesto-grid">
           <div>
             <div className="label" style={{ marginBottom: 16 }}>manifesto</div>
-            <h2 className="lrr-h2" style={{ marginBottom: 18 }}>What it <em>isn't</em>.</h2>
+            <h2 className="lrr-h2" style={{ marginBottom: 18 }}>What it costs, and what it doesn&apos;t do</h2>
             <p className="lrr-manifesto-dek">
               Most of what a reading app usually does, this one deliberately doesn't.
               Everything private unless you say otherwise.

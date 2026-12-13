@@ -32,7 +32,7 @@ const TABS = [
   { id: "journal", label: "Journal", Icon: NotebookPen,   to: "/journal" },
 ];
 
-export default function TabBar({ active, shelfCount, barOnly = false, ribbonOnly = false, fab = null }) {
+export default function TabBar({ active, barOnly = false, ribbonOnly = false, fab = null }) {
   return (
     <nav className={`rr-tabs ${barOnly ? "rr-tabs-baronly" : ""} ${ribbonOnly ? "rr-tabs-ribbon" : ""}`} aria-label="Sections">
       {fab}
@@ -47,9 +47,6 @@ export default function TabBar({ active, shelfCount, barOnly = false, ribbonOnly
           >
             <t.Icon size={19} className="rr-tab-icon" aria-hidden="true" />
             {t.label}
-            {t.id === "shelf" && shelfCount !== undefined && (
-              <span className="rr-tab-count">{String(shelfCount).padStart(2, "0")}</span>
-            )}
           </Link>
         );
       })}

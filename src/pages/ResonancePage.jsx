@@ -21,7 +21,6 @@ import "./ResonancePage.css";
  */
 
 const EMPTY_COPY = {
-  glyph: "❋",
   line: "Nobody.",
   sub: "This is rare on purpose. Most books don't land on two people the same way, and the ones that do take a while to find each other.",
 };
@@ -151,34 +150,24 @@ export default function ResonancePage() {
       <TabBar active={null} barOnly />
       <header className="rp-masthead">
         <div>
-          <div className="label">one reader at a time</div>
-          <h1 className="page-h1 rp-h1"><em>Resonance</em>.</h1>
+          <h1 className="page-h1 rp-h1">Resonance</h1>
           <p className="page-dek rp-dek">
-            someone out there felt the exact same thing about the exact same book. you
-            don't know who. yet. names only show up if you both say yes.
+            Someone out there felt the exact same thing about the exact same book. You
+            don't know who. Yet. Names only show up if you both say yes.
           </p>
-        </div>
-        <div className="rp-head-actions">
-          {/* The rules of the room, stated where every other product puts a
-              follower count. */}
-          <div className="rp-promises">
-            nothing public<br />nothing counted<br />no next page
-          </div>
         </div>
       </header>
 
-      {loading && loaded && <div className="label rp-listening" role="status">listening…</div>}
+      {loading && loaded && <div className="label-plain rp-listening" role="status">Checking for new matches…</div>}
       {loading && !loaded ? (
         <div className="rp-loading" role="status">Loading your letters…</div>
       ) : error ? (
         <div className="rp-empty">
-          <div className="rp-empty-glyph" aria-hidden="true">◌</div>
           <div className="rp-empty-line">This page couldn't be reached.</div>
           <button className="btn ghost" onClick={load} style={{ marginTop: 16 }}>Try again</button>
         </div>
       ) : matches.length === 0 ? (
         <div className="rp-empty">
-          <div className="rp-empty-glyph" aria-hidden="true">{EMPTY_COPY.glyph}</div>
           <div className="rp-empty-line">{EMPTY_COPY.line}</div>
           <p className="rp-empty-sub">{EMPTY_COPY.sub}</p>
         </div>

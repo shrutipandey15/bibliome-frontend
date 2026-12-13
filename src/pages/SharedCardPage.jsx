@@ -43,7 +43,6 @@ export default function SharedCardPage() {
   if (card === undefined) {
     return (
       <div className="loading-screen">
-        <div className="loading-glyph">◈</div>
         <div className="loading-text">Opening the card…</div>
       </div>
     );
