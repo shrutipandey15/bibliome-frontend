@@ -437,7 +437,7 @@
 .lrr-stickycta { display: none; }
 
 /* responsive */
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   .lrr-hero, .lrr-how, .lrr-arch, .lrr-res, .lrr-manifesto, .lrr-faq, .lrr-final { padding-left: 28px; padding-right: 28px; }
   .lrr-nav { padding-left: 28px; padding-right: 28px; }
   .lrr-hero-grid { grid-template-columns: 1fr; gap: 50px; }
@@ -452,7 +452,7 @@
    their place, leaving a 9-section page with no jump nav. The nav wraps to two
    rows now: wordmark + actions, then a horizontally-scrollable row of section
    chips. No drawer, no overlay, no JS. */
-@media (max-width: 1000px) {
+@media (max-width: 1024px) {
   .lrr-nav { flex-wrap: wrap; gap: 10px 16px; }
   .lrr-nav-actions { margin-left: auto; }
   .lrr-nav-sections {
@@ -486,7 +486,7 @@
    one word per line down a 90px column beside an equally starved paragraph.
    Stacked here rather than at 640 because they are already tight at tablet
    widths, where the heading is 40px. */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .lrr-how-head, .lrr-arch-head {
     flex-direction: column;
     align-items: flex-start;

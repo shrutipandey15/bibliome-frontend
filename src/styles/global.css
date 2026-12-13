@@ -131,6 +131,18 @@ body {
   --radius-card:    8px;
   --radius-pill:    999px;
 
+  /* Page widths (handoff §4). Three columns, one side padding. A page root sets
+     `padding-inline: var(--gutter-wide)` (or -standard / -reading): that centres
+     a column of the token's width while borders and backgrounds stay full-bleed,
+     the same as the header. 100% resolves on the element that uses the gutter. */
+  --page-wide:     1240px;
+  --page-standard: 1000px;
+  --page-reading:  720px;
+  --page-pad:      56px;
+  --gutter-wide:     max(var(--page-pad), calc((100% - var(--page-wide)) / 2));
+  --gutter-standard: max(var(--page-pad), calc((100% - var(--page-standard)) / 2));
+  --gutter-reading:  max(var(--page-pad), calc((100% - var(--page-reading)) / 2));
+
   --foil:      linear-gradient(135deg, #ddb877 0%, #f7e3a8 18%, #c9962f 38%, #f3dc94 60%, #a87523 82%, #e9c97a 100%);
   --foil-cool: linear-gradient(135deg, #c5cdd9 0%, #f2f0e8 22%, #8893a8 50%, #efeae0 78%, #7b8597 100%);
 
@@ -138,6 +150,10 @@ body {
   --shadow-md: 0 6px 22px -8px rgba(20,8,0,.32), 0 2px 6px rgba(20,8,0,.12);
   --shadow-lg: 0 24px 60px -20px rgba(20,8,0,.45), 0 8px 22px rgba(20,8,0,.18);
 }
+
+/* Three tiers everywhere: phone ≤640, tablet 641–1024, desktop >1024. */
+@media (max-width: 1024px) { :root, [data-theme="light"] { --page-pad: 24px; } }
+@media (max-width: 640px)  { :root, [data-theme="light"] { --page-pad: 16px; } }
 
 /* ---------- TOKENS — Lamplight (dark) ---------- */
 [data-theme="dark"] {

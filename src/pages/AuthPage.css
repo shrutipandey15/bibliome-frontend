@@ -195,7 +195,7 @@
 }
 
 /* responsive */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .auth-rr { grid-template-columns: 1fr; }
   /* `justify-content: space-between` distributes nothing once the panel is
      content-height, so the wordmark sat flush against the headline with no

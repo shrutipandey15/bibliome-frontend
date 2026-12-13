@@ -233,7 +233,7 @@
 .ec-held .ec-footer { justify-content: center; }
 
 /* ── Responsive: the panes stack, writing first. ── */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .ec-modal-card { width: 100%; }
   .ec { grid-template-columns: 1fr; }
   .ec-write { border-right: 0; border-bottom: 1px solid var(--rule); padding: 26px 24px 20px; }

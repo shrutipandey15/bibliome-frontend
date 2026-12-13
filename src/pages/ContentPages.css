@@ -79,7 +79,7 @@
   color: var(--text-muted);
 }
 .cp-dl dd { margin: 0 0 0.75rem; }
-@media (min-width: 40rem) {
+@media (min-width: 641px) {
   .cp-dl { grid-template-columns: 12rem 1fr; align-items: baseline; }
   .cp-dl dt { padding-top: 0.2rem; }
   .cp-dl dd { margin-bottom: 0; }
@@ -105,7 +105,7 @@
 
 /* Archetype cards on /archetypes */
 .cp-cards { list-style: none; padding: 0; margin: 0 0 3rem; display: grid; gap: 1rem; }
-@media (min-width: 40rem) { .cp-cards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 641px) { .cp-cards { grid-template-columns: 1fr 1fr; } }
 .cp-cards li {
   border: 1px solid var(--border);
   border-left: 3px solid var(--cp-accent, var(--moss));

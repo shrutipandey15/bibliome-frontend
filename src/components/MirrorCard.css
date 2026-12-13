@@ -5,7 +5,8 @@
   border-radius: var(--radius-control);
   background: var(--bg-vellum);
   padding: 12px 20px;
-  margin: 0 0 24px;
+  /* In the Shelf's --page-wide column, not edge to edge. */
+  margin: 0 var(--gutter-wide) 24px;
   display: flex;
   align-items: baseline;
   gap: 16px;

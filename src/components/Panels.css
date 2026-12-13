@@ -201,7 +201,7 @@
 
 .empty-state { background: var(--bg-page); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   .hm-page, .st-page { padding: 28px 28px 48px; }
   .hm-h1, .st-h1 { font-size: 40px; }
   .st-bottom { grid-template-columns: 1fr; }

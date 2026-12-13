@@ -42,7 +42,7 @@
 @media (max-width: 640px) {
   .echo-card { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .echo-card { grid-template-columns: auto 1fr; }
   .echo-actions { grid-column: 1 / -1; justify-content: flex-end; }
 }

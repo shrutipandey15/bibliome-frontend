@@ -341,7 +341,7 @@
 .em-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
 
 /* responsive */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .em-card { grid-template-columns: minmax(0, 1fr); }
   /* Stacked above the form, the book is a strip: small cover, title, author. */
   .em-left { display: grid; grid-template-columns: 64px 1fr; column-gap: 16px; align-content: center;

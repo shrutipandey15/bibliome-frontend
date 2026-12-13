@@ -28,13 +28,16 @@
   --shadow-md: 0 24px 48px -32px rgba(60,45,25,.45);
   background: var(--bg-page);
   min-height: 100vh; min-height: 100dvh;
-  padding: calc(56px + env(safe-area-inset-top, 0px)) 56px 120px;
-  max-width: 1240px;
-  /* Centred. Pinned left, the leftover width on a wide monitor reads as the
-     page having failed to load the other half. */
-  margin-inline: auto;
+  /* --page-wide, like the header. The palette's ground now runs full-bleed
+     instead of stopping in a 1240px panel with the app's ground either side. */
+  padding: calc(56px + env(safe-area-inset-top, 0px)) var(--gutter-wide) 120px;
+  overflow-x: clip; /* the letters' glow overhangs .rt-main by 6% a side */
   color: var(--ink);
 }
+/* The header shows the body through, so it takes this page's paper too:
+   otherwise it reads as a separate band above the full-bleed page. */
+body:has(.resonance-page) { background: #f3ede2; }
+[data-theme="dark"] body:has(.resonance-page) { background: #18120c; }
 [data-theme="dark"] .resonance-page {
   --res-accent: #d68a63;
   --res-accent-soft: color-mix(in srgb, #d68a63 16%, transparent);
@@ -808,7 +811,7 @@
 }
 
 /* ── responsive ── */
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   /* Below this, the list can't sit beside the thread without squeezing both —
      same tier `.rt` itself already collapses at. The old single-pane behavior
      (thread only, its own back button) takes over unchanged. */
@@ -828,14 +831,14 @@
      were standardised — the two rule sets touch disjoint selectors (.rt* vs
      .rp*), so the only change is that this padding now also applies across
      981–1080px, which is the tier it belonged in anyway. */
-  .resonance-page { padding: calc(40px + env(safe-area-inset-top, 0px)) 32px 80px; }
+  .resonance-page { padding: calc(40px + env(safe-area-inset-top, 0px)) var(--gutter-wide) 80px; }
   .rp-h1 { font-size: 40px; }
   .rp-masthead { flex-direction: column; align-items: flex-start; gap: 20px; }
   .rp-head-actions { align-items: flex-start; }
   .rp-promises { text-align: left; }
 }
 @media (max-width: 640px) {
-  .resonance-page { padding: calc(26px + env(safe-area-inset-top, 0px)) 18px 56px; }
+  .resonance-page { padding: calc(26px + env(safe-area-inset-top, 0px)) var(--gutter-wide) 56px; }
   .rp-h1 { font-size: 40px; }
   .rp-dek { font-size: 16px; }
   .rp-empty { padding: 32px 24px; margin-top: 36px; }

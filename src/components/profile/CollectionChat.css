@@ -524,7 +524,7 @@
 }
 .cc-report-btn:hover { border-color: var(--oxblood); color: var(--oxblood); }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   /* "Enter to send" is a keyboard fact; on a phone the key is Return/newline. */
   .cc-hint { display: none; }
   /* ...but `.cc-hint` was also what carried the `margin-left: auto` holding

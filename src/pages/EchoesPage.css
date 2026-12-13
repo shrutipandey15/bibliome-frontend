@@ -12,18 +12,16 @@
   color: var(--ink);
   display: flex;
   align-items: flex-start;
-  /* Centred, not pinned left. The column has a measure it shouldn't exceed, so
-     on a wide monitor the leftover width has to go somewhere — split evenly it
-     reads as a margin; all on one side it reads as a broken layout. */
-  justify-content: center;
-  gap: 0;
+  /* The page sits in --page-wide like the header, so the masthead shares the
+     logo's left edge. */
+  padding-inline: var(--gutter-wide);
+  gap: 56px;
 }
 
 .ep-main {
   flex: 1;
   min-width: 0;
-  max-width: 1000px;
-  padding: 56px 56px 120px;
+  padding: 56px 0 120px;
 }
 
 /* ── masthead ── */
@@ -224,7 +222,7 @@
   position: sticky;
   top: var(--rail-top, 0px);
   align-self: flex-start;
-  padding: 56px 48px 56px 0;
+  padding: 56px 0;
 }
 .ep-rail-write {
   width: 100%;
@@ -298,17 +296,17 @@
    RESPONSIVE — the rail folds above the feed, its filter list
    becoming a horizontal scroller rather than a wall of rows.
    ============================================================ */
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   /* Stacked, so `center` would now centre vertically — reset it. */
-  .echoes-page { flex-direction: column; justify-content: flex-start; }
-  .ep-main { max-width: none; width: 100%; padding: calc(40px + env(safe-area-inset-top, 0px)) 40px 90px; order: 2; }
+  .echoes-page { flex-direction: column; gap: 0; }
+  .ep-main { width: 100%; padding: 28px 0 64px; order: 2; }
   .ep-rail {
     order: 1;
     position: static;
     width: 100%;
     max-height: none;
     overflow: visible;
-    padding: 40px 40px 0;
+    padding: 26px 0 0;
   }
   .ep-rail-inner { display: flex; align-items: flex-start; gap: 32px; flex-wrap: wrap; }
   .ep-rail-write { width: auto; min-width: 260px; }
@@ -323,9 +321,7 @@
   }
   .ep-fam { margin-top: 0; min-width: 148px; }
 }
-@media (max-width: 900px) {
-  .ep-main { padding: 28px 20px 64px; }
-  .ep-rail { padding: 26px 20px 0; }
+@media (max-width: 1024px) {
   .ep-h1 { font-size: 40px; }
   .ep-dek { font-size: 16px; }
   .ep-masthead { flex-direction: column; gap: 18px; }
@@ -356,7 +352,7 @@
      "tendernes" and "amuseme" sliced mid-word, which reads as a broken layout
      rather than as a scroll affordance.) */
   .ep-rail { display: none; }
-  .ep-main { order: 0; padding: 22px 18px 0; }
+  .ep-main { order: 0; padding: 22px 0 0; }
   .ep-masthead { display: none; }
   .ep-phone-head {
     position: sticky;
@@ -366,8 +362,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 -18px 18px;
-    padding: 14px 18px;
+    margin: 0 calc(-1 * var(--page-pad)) 18px;
+    padding: 14px var(--page-pad);
     padding-top: calc(14px + env(safe-area-inset-top, 0px));
     background: var(--bg-page);
     border-bottom: 1px solid var(--rule);

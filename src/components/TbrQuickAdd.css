@@ -116,7 +116,7 @@
 .tbr-quick-row.is-already .tbr-quick-state { color: var(--ink-faint); }
 .tbr-quick-row.is-error .tbr-quick-state { color: var(--danger, #b3261e); opacity: 1; }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .tbr-quick { width: 100%; padding: 14px; }
 }
 

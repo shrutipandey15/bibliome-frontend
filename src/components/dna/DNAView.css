@@ -338,11 +338,11 @@
 .readfor-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
 
 /* The rail folds under the argument; the plate stops following. */
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   .dna-body { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .dna-aside { position: static; max-width: 420px; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .dna-view { padding: 8px 18px 64px; }
   .dna-readfor-line { font-size: 20px; }
   .dna-portrait-list { column-count: 1; }

@@ -32,11 +32,17 @@
   max-height: calc(100dvh - var(--ccp-top, 0px));
   display: flex;
   flex-direction: column;
-  max-width: 780px;
-  margin: 0 auto;
-  padding: 0 20px;
+  /* --page-reading: the room's ground runs full-bleed, the column is 720. */
+  padding: 0 var(--gutter-reading);
+  /* The room's glow overhangs its column by 6% a side; the shell is the screen
+     edge now, so clip here rather than per breakpoint (19px scroll at 768). */
+  overflow-x: clip;
   box-sizing: border-box;
 }
+/* The header shows the body through, so it takes this page's paper too:
+   otherwise it reads as a separate band above the full-bleed page. */
+body:has(.ccp) { background: #f3ede2; }
+[data-theme="dark"] body:has(.ccp) { background: #18120c; }
 [data-theme="dark"] .ccp {
   --res-accent: #d68a63;
   --brass: #d68a63;
@@ -83,8 +89,7 @@
   flex-direction: column;
 }
 
-@media (max-width: 560px) {
-  .ccp { padding: 0 14px; }
+@media (max-width: 640px) {
   .ccp-head { padding: 14px 0 10px; }
   .ccp-title { font-size: 20px; }
 }

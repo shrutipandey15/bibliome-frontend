@@ -27,7 +27,7 @@ export default function CollectionsPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="pf-page">
+    <div className="pf-page pf-page--wide">
       <h1 className="page-h1">Collections</h1>
       {failed ? (
         <p className="page-dek" role="alert">Couldn’t load your collections. Try again in a moment.</p>

@@ -2,7 +2,8 @@
 .set-page {
   background: var(--bg-page);
   min-height: 100vh; min-height: 100dvh;
-  padding: 40px 56px 60px;
+  /* Header, menu and form are one --page-standard block (handoff §4). */
+  padding: 40px var(--gutter-standard) 60px;
   color: var(--ink);
 }
 
@@ -136,8 +137,8 @@
 .set-sec-sheet-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .set-sec-sheet-item.is-here { background: var(--bg-vellum); font-weight: 600; }
 
-@media (max-width: 900px) {
-  .set-page { padding: 28px 22px; }
+@media (max-width: 1024px) {
+  .set-page { padding-top: 28px; padding-bottom: 28px; }
   .set-header { grid-template-columns: 1fr; gap: 16px; }
   .set-h1 { font-size: 40px; }
   .set-grid { grid-template-columns: 1fr; gap: 22px; }
@@ -151,7 +152,7 @@
 @media (max-width: 640px) {
   /* Clears the fixed bottom tab bar (56px) and the home-indicator inset. */
   .set-page {
-    padding: 18px 18px 32px;
+    padding-top: 18px;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -181,8 +182,8 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    margin: 0 -18px 16px;
-    padding: 8px 18px 10px;
+    margin: 0 calc(-1 * var(--page-pad)) 16px;
+    padding: 8px var(--page-pad) 10px;
     padding-top: calc(8px + env(safe-area-inset-top, 0px));
     background: var(--bg-page);
     border-bottom: 1px solid var(--rule);
@@ -273,7 +274,7 @@
 .set-share-out .set-input { flex: 1; font-size: 14px; font-family: var(--font-mono, monospace); }
 .set-share-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .set-share-out { flex-direction: column; align-items: stretch; }
 }
 

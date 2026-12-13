@@ -16,9 +16,7 @@
 /* Safe areas: in the installed app the page runs under the notch and above
    the home indicator. */
 .dg-page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  padding: calc(14px + env(safe-area-inset-top, 0px)) var(--gutter-reading) calc(96px + env(safe-area-inset-bottom, 0px));
   color: var(--ink);
 }
 .dg-center { text-align: center; padding-top: 64px; }
@@ -350,11 +348,11 @@ a.dg-action-label::after { content: ""; position: absolute; inset: 0; border-rad
 .dg-settings { font-size: 12px; color: var(--ink-faint); }
 
 /* ---------- wider screens: a two-up desk ---------- */
-@media (min-width: 720px) {
+@media (min-width: 641px) {
   .dg-desk { grid-template-columns: 1fr 1fr; align-items: start; }
   .dg-desk > .dg-specimen:only-child, .dg-desk > :first-child:nth-last-child(1) { grid-column: 1 / -1; }
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .dg-cover-grid { grid-template-columns: 1fr; }
   .dg-cover-art { order: -1; justify-items: end; margin-bottom: -40px; }
   .dg-art-book, .dg-art-blur { width: 110px; }
