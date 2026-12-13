@@ -449,9 +449,9 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
       <label className="rr-filter-sort">
         <span className="rr-field-label">sort</span>
         <select className="rr-sort-select" value={sort} onChange={(e) => onSort(e.target.value)}>
-          <option value="date">most recent</option>
-          <option value="intensity">most intense</option>
-          <option value="title">alphabetical</option>
+          <option value="date">Most recent</option>
+          <option value="intensity">Most intense</option>
+          <option value="title">A–Z</option>
         </select>
       </label>
       {/* A sibling of the sort field rather than its child, so the phone grid can
@@ -1074,7 +1074,7 @@ function Dashboard() {
       {modal && (
         <Modal
           onClose={closeEntryModal}
-          ariaLabel={modal === "new" ? "Log a book" : "Edit book"}
+          ariaLabel={modal === "new" ? "Add a book" : "Edit book"}
           className="rr-modal-card"
           backdropClassName="rr-modal-backdrop"
         >
@@ -1208,7 +1208,7 @@ function AddInPlace({ kind, onClose }) {
     );
   }
   return (
-    <Modal onClose={close} ariaLabel="Log a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
+    <Modal onClose={close} ariaLabel="Add a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
       <EntryModal
         entry={null}
         onSave={save}

@@ -37,15 +37,13 @@ describe("NotificationCenter [F4.1 / F4.2 / F3.8]", () => {
     expect(screen.getByRole("button", { name: /3 unread/i })).toBeInTheDocument();
   });
 
-  it("keeps Today in books in its own section, after what's personal (UI brief)", async () => {
+  it("holds only personal activity: no Today in books (13 Dec #11)", async () => {
     getNotifications.mockResolvedValue(data);
     render(<NotificationCenter />);
     await userEvent.click(await screen.findByRole("button", { name: /notifications/i }));
-    const facts = await screen.findByRole("region", { name: "Today in books" });
-    expect(facts).toHaveTextContent(/Tsundoku/);
-    expect(facts).not.toHaveTextContent(/Piranesi/);
-    const reply = screen.getByText(/replied to your echo/);
-    expect(reply.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(await screen.findByText(/replied to your echo/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tsundoku/)).toBeNull();
+    expect(screen.queryByRole("region", { name: "Today in books" })).toBeNull();
   });
 
   it("renders batched reply notices and the weekly digest [F3.8 / F4.2]", async () => {
@@ -57,8 +55,6 @@ describe("NotificationCenter [F4.1 / F4.2 / F3.8]", () => {
     expect(screen.getByText(/@quiet_reader/)).toBeInTheDocument();
     expect(screen.getByText(/your week/i)).toBeInTheDocument();
     expect(screen.getByText("Something you wrote six weeks ago")).toBeInTheDocument();
-    expect(screen.getByText(/tsundoku is buying books/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /source/i })).toHaveAttribute("href", "https://en.wikipedia.org/wiki/Tsundoku");
   });
 
   it("names the reactor and the reaction when exactly one person reacted", async () => {

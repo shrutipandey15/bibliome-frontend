@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { OPERATOR } from "./legalContent";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Modal from "../components/Modal";
@@ -26,8 +25,10 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const fmtHour = (h) => `${String(h).padStart(2, "0")}:00`;
 
-// The profile_visibility control [F2.8 / B2.1]. Shelf, journal, and DNA are
-// ALWAYS private — this governs only the profile page.
+// The profile_visibility control [F2.8 / B2.1]. Only the journal is always
+// private. The profile this governs shows now-reading, the 12 most recent
+// books, the figures and the DNA card (profile_service.compose_profile), so
+// the copy below says so rather than calling the shelf private (13 Dec #4).
 //
 // "Public — anyone on the web; indexable and shareable" is gone: it was never
 // any of those things. `GET /profile/{handle}` requires a signed-in user, and
@@ -36,6 +37,10 @@ const fmtHour = (h) => `${String(h).padStart(2, "0")}:00`;
 // same audience as Community while promising the open web. An account already
 // set to public is still described honestly below rather than silently rewritten
 // — changing someone's privacy setting for them is not ours to do.
+// Support address from build config. Unset → the change-email line is hidden
+// rather than shipping a placeholder (fix brief 13 Dec #1).
+const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
+
 const VISIBILITY_OPTIONS = [
   { value: "private",   title: "Private",   desc: "Only you. Your profile page is visible to no one else." },
   { value: "community", title: "Community", desc: "Any signed-in reader who visits your handle can see your profile. Nobody outside Bibliome can." },
@@ -398,7 +403,8 @@ export default function SettingsPage() {
               <div className="label" style={{ marginBottom: 12 }}>visibility</div>
               <h3 className="set-card-h">who gets to perceive you.</h3>
               <p className="set-card-d">
-                Your shelf, journal, and DNA are <em>always</em> private. This governs only your profile page.
+                Your journal is <em>always</em> private. This decides who can see your profile page:
+                what you&rsquo;re reading now, your recent books, your figures and your DNA card.
               </p>
 
               <div className="set-vis" role="radiogroup" aria-label="Profile visibility">
@@ -599,10 +605,12 @@ export default function SettingsPage() {
               <h3 className="set-card-h">The boring particulars.</h3>
               <Field label="username" value={user?.username || "—"} />
               <Field label="email"    value={user?.email || "—"} />
-              <p className="set-card-d set-email-how">
-                Changing your email isn&rsquo;t in the app yet. Write to{" "}
-                <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> from this address and it&rsquo;ll be moved for you.
-              </p>
+              {SUPPORT_EMAIL && (
+                <p className="set-card-d set-email-how">
+                  Changing your email isn&rsquo;t in the app yet. Write to{" "}
+                  <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from this address and it&rsquo;ll be moved for you.
+                </p>
+              )}
               <Field label="reading personality" value={user?.personality_type || "not generated yet"} />
 
               <h3 className="set-card-h" style={{ marginTop: 32 }}>Close the drawer.</h3>

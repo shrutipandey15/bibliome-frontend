@@ -59,9 +59,11 @@ export default function LegalPage() {
           </section>
         ))}
 
-        <footer className="legal-footer">
-          Questions, or a request about your data: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
-        </footer>
+        {OPERATOR.email && (
+          <footer className="legal-footer">
+            Questions, or a request about your data: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+          </footer>
+        )}
       </article>
     </div>
   );

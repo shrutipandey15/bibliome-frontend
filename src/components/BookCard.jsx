@@ -71,7 +71,14 @@ export default function BookCard({ entry, index = 0, onClick, width = 144, showC
               return <span key={e.emotion_id} className="bc-dot" style={{ background: em.color }} />;
             })}
             {unread ? null : (
-              <span className="bc-int" title={intensity != null ? undefined : entry.felt_fine ? "You said it was fine — not scored" : "No feelings logged yet"}>{intensity ?? "–"}/10</span>
+              intensity != null ? (
+                <span className="bc-int">{intensity}/10</span>
+              ) : (
+                <span className="bc-int bc-int--none" title={entry.felt_fine ? "You said it was fine — not scored" : undefined}>
+                  <span aria-hidden="true">no score</span>
+                  <span className="sr-only">No intensity logged</span>
+                </span>
+              )
             )}
           </div>
         </div>

@@ -34,6 +34,9 @@ export default function ResonancePage() {
   const [matches, setMatches] = useState([]);
   const [reachesLeft, setReachesLeft] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Once a list has arrived it stays on screen; a later reload (after a thread
+  // ends) only shows "listening…" while it checks for new matches (13 Dec #16).
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
@@ -50,6 +53,7 @@ export default function ResonancePage() {
       const list = data?.matches || [];
       setMatches(list);
       setReachesLeft(data?.reaches_left_today ?? null);
+      setLoaded(true);
       // Opening the page IS the acknowledgement — no "mark all read" button.
       markSeen(list);
     } catch (err) {
@@ -163,7 +167,8 @@ export default function ResonancePage() {
         </div>
       </header>
 
-      {loading ? (
+      {loading && loaded && <div className="label rp-listening" role="status">listening…</div>}
+      {loading && !loaded ? (
         <div className="rp-loading" role="status">Loading your letters…</div>
       ) : error ? (
         <div className="rp-empty">

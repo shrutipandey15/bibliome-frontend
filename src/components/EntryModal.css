@@ -12,7 +12,10 @@
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 0;
-  overflow: hidden;
+  /* clip, not hidden: hidden makes the card a scroll container, and the sticky
+     footer would then stick to the card (where it already is) instead of to
+     .modal-card, the element that scrolls. */
+  overflow: clip;
 }
 
 /* LEFT panel — the book as it stands: cover, title, author, status, dates. */
@@ -62,6 +65,10 @@
   cursor: pointer;
 }
 .em-close:hover { color: var(--oxblood); }
+/* The "…" sits left of the ×, on the same line. */
+.em-menu { position: absolute; top: 15px; right: 60px; }
+.em-menu .chat-menu { z-index: 10; }
+.em-menu ~ .em-h { padding-right: 72px; }
 
 .em-h {
   font-size: 28px;
@@ -318,22 +325,20 @@
 .em-tap.active { background: var(--brass); color: #fff; border-color: var(--brass); }
 .em-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* footer */
+/* footer — sticky at every width (13 Dec #6): Save stays in reach while the
+   form scrolls under it. .modal-card is the scroll container. */
 .em-footer {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding-top: 16px;
+  padding: 16px 0;
   border-top: 1px solid var(--rule);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--bg-card);
 }
 .em-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
-/* Set apart from Save by a rule, so the destructive action is never the
-   neighbour you hit by accident. */
-.em-remove { margin-left: 8px; position: relative; }
-.em-remove::before {
-  content: ""; position: absolute; left: -9px; top: 6px; bottom: 6px;
-  border-left: 1px solid var(--rule);
-}
 
 /* responsive */
 @media (max-width: 900px) {
@@ -364,6 +369,7 @@
      .modal-card, the element that actually scrolls. Nothing to clip anyway once
      .em-left is gone. */
   .em-card { overflow: visible; }
+  .em-menu { top: 11px; right: 56px; }
 
   /* ── Dates ──
      Side by side, two date fields on a phone are each ~45% of a 360px screen.
@@ -425,7 +431,6 @@
      and the × 12x22. The × keeps its centre where it was (top 22 + 11,
      right 24 + 6) and grows its box around it. */
   .em-input { min-height: 44px; }
-  .em-remove { min-height: 44px; }
   .em-close {
     top: 11px; right: 8px;
     min-width: 44px; min-height: 44px;

@@ -304,13 +304,16 @@ export default function ProfilePage() {
   // switches applied — exactly what a stranger opening this profile sees.
   const signature = cardArchetype(profile.signature) ? profile.signature : null;
 
-  // The earliest date the shelf can evidence, not the signup date — an imported
-  // decade of reading must not sit under "since 2026". Falls back to the join
-  // date for a payload cached before the field existed.
+  // When logging began: the earlier of the join date and the first entry's
+  // created_at, computed server-side (fix brief 13 Dec #5). Falls back to the
+  // join date for a payload cached before the field existed.
   const sinceRaw = profile.shelf_since || profile.member_since;
-  // The year straight off the ISO string. `new Date("2026-01-01")` is UTC
-  // midnight, and its local getFullYear() west of UTC is 2025 (fix brief #23).
-  const sinceYear = /^(\d{4})-/.exec(sinceRaw || "")?.[1];
+  // Month and year straight off the ISO string. `new Date("2026-01-01")` is UTC
+  // midnight, and its local month/year west of UTC is Dec 2025 (fix brief #23).
+  const sinceMatch = /^(\d{4})-(\d{2})/.exec(sinceRaw || "");
+  const sinceLabel = sinceMatch
+    ? `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+sinceMatch[2] - 1]} ${sinceMatch[1]}`
+    : null;
 
   // Day one. Every section below is computed from entries, so they all correctly
   // render nothing — which is exactly why the page needs to say so itself.
@@ -464,7 +467,7 @@ export default function ProfilePage() {
             {disposition && <div className="pf-disposition">{disposition}</div>}
             <div className="pf-handle">
               <span>@{profile.handle}</span>
-              {sinceYear && <span> · Reading since {sinceYear}</span>}
+              {sinceLabel && <span> · Logging since {sinceLabel}</span>}
             </div>
           </div>
 

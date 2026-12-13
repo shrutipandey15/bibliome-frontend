@@ -174,8 +174,8 @@ describe("ProfilePage self-view [F2.8]", () => {
   });
 });
 
-describe("reading since (fix brief #23)", () => {
-  it("takes the year from the date itself, not from local midnight of a UTC parse", async () => {
+describe("logging since (fix brief #23, 13 Dec #5)", () => {
+  it("takes month and year from the date itself, not from local midnight of a UTC parse", async () => {
     // new Date("2026-01-01") is UTC midnight: west of UTC, getFullYear() said 2025.
     const tz = process.env.TZ;
     process.env.TZ = "America/New_York";
@@ -183,7 +183,7 @@ describe("reading since (fix brief #23)", () => {
       getInsight.mockResolvedValue(null);
       getMyProfile.mockResolvedValue({ ...profile, shelf_since: "2026-01-01" });
       render(<ProfilePage />);
-      await waitFor(() => expect(screen.getByText(/Reading since 2026\b/)).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText(/Logging since Jan 2026\b/)).toBeInTheDocument());
     } finally {
       process.env.TZ = tz;
     }

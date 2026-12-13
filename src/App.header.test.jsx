@@ -40,7 +40,7 @@ describe("the header on every page", () => {
   it("Add Book opens the form in place, without leaving the page (ui brief 3)", async () => {
     at("/journal");
     await userEvent.click(screen.getByRole("button", { name: /^add book$/i }));
-    expect(screen.getByRole("dialog", { name: "Log a book" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Add a book" })).toBeInTheDocument();
     expect(screen.getByTestId("where")).toHaveTextContent("/journal");
   });
 

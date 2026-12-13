@@ -8,6 +8,7 @@ import useIsNarrow from "../hooks/useIsNarrow";
 import "./EntryModal.css";
 import { fullDate } from "../services/dates";
 import Cover from "./Cover";
+import { OverflowMenu } from "./chat/ChatMessage";
 
 // A strength slider filled, up to its value, in the feeling's own colour.
 const sliderStyle = (color, v) => ({ "--fill": inkOf(color) || "var(--ink-soft)", "--pct": `${((v - 1) / 9) * 100}%` });
@@ -436,6 +437,12 @@ export default function EntryModal({
 
       <div className="em-right">
         {!wizard && <button className="em-close" onClick={onClose} aria-label="Close">×</button>}
+        {/* Destructive, so in the header's "…" rather than beside Save. */}
+        {!wizard && isEdit && (
+          <div className="em-menu">
+            <OverflowMenu label="More actions" items={[{ label: "Remove from shelf", danger: true, onSelect: handleDelete }]} />
+          </div>
+        )}
 
         {wizard ? (
           <>
@@ -947,10 +954,6 @@ export default function EntryModal({
             <button className="btn brass" onClick={() => handleSave()} disabled={!title.trim()}>
               {isEdit ? "Save changes" : duplicate ? "Shelve it again" : "Shelve it"}
             </button>
-            {/* Destructive, so last in the row and set apart from Save. */}
-            {isEdit && (
-              <button className="btn danger quiet em-remove" onClick={handleDelete}>Remove from shelf</button>
-            )}
           </div>
         </div>
         )}

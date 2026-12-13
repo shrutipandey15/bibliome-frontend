@@ -23,8 +23,10 @@ export function AuthProvider({ children }) {
   const loadUser = useCallback(async () => {
     setLoading(true);
     try {
-      await refreshOnce();
-      const userData = await getMe();
+      // /refresh returns the /auth/me user too: one round trip on a cold load,
+      // not two. getMe() covers a server that doesn't send it yet.
+      const refreshed = await refreshOnce();
+      const userData = refreshed?.user ?? await getMe();
       if (userData) {
         setUser(userData);
         setAuthed(true);

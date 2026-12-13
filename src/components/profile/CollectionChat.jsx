@@ -526,6 +526,17 @@ export default function CollectionChat({ collectionId, collection }) {
 
       {crisis && <CrisisInterstitial crisis={crisis} onClose={() => setCrisis(null)} />}
 
+      {/* Above the composer: nothing sits below it (13 Dec #8). */}
+      {refusal && <p className="cc-refusal" role="alert">{refusal}</p>}
+
+      {reported && (
+        <div className="cc-room-foot">
+          <span className="cc-quiet">
+            Reported. A moderator will look. Nothing here changes for anyone else —
+            block someone if you don’t want to see them.
+          </span>
+        </div>
+      )}
       {/* Textarea first, controls beneath. A select + textarea + button on one
           row has no good phone layout — it either squeezes the box you type in
           or wraps into something ragged. */}
@@ -645,16 +656,6 @@ export default function CollectionChat({ collectionId, collection }) {
         </div>
       </form>
 
-      {refusal && <p className="cc-refusal" role="alert">{refusal}</p>}
-
-      {reported && (
-        <div className="cc-room-foot">
-          <span className="cc-quiet">
-            Reported. A moderator will look. Nothing here changes for anyone else —
-            block someone if you don’t want to see them.
-          </span>
-        </div>
-      )}
     </div>
 
     {reporting && (

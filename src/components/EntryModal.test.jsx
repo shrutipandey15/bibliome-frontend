@@ -499,7 +499,8 @@ describe("Remove from shelf asks first (ui brief 2.1)", () => {
     const onDelete = vi.fn();
     const spy = vi.spyOn(window, "confirm").mockReturnValue(answer);
     render(<EntryModal entry={entry} onSave={vi.fn()} onDelete={onDelete} onClose={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Remove from shelf" }));
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Remove from shelf" }));
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("Piranesi"));
     expect(onDelete).toHaveBeenCalledTimes(calls);
     spy.mockRestore();

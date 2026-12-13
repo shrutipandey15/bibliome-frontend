@@ -22,8 +22,7 @@
   color: var(--ink);
 }
 .dg-center { text-align: center; padding-top: 64px; }
-.dg-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.dg-back { font-size: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.dg-bar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 14px; }
 .dg-stale { margin: 0 0 10px; font: 500 12px var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-quiet); text-align: center; }
 .dg-quiet { color: var(--ink-quiet); }
 .dg { display: grid; gap: 22px; }

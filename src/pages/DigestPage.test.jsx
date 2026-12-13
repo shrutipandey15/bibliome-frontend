@@ -101,10 +101,11 @@ describe("DigestPage", () => {
 describe("DigestPage in the installed app", () => {
   beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
 
-  it("always offers a way back to the shelf", async () => {
+  it("has no per-page back link: the app shell's nav is the way out (13 Dec #9)", async () => {
     getDigest.mockResolvedValue(DIGEST);
     renderAt("/digest/2026-41", <DigestPage />, "/digest/:period");
-    expect(await screen.findByRole("link", { name: /back to shelf/i })).toHaveAttribute("href", "/");
+    await screen.findByText("the statues in the rain");
+    expect(screen.queryByRole("link", { name: /back to shelf/i })).toBeNull();
   });
 
   it("offline, shows the copy it kept from last time and says so", async () => {

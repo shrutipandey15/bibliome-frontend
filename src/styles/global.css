@@ -275,6 +275,8 @@ button, a, [role="button"] { touch-action: manipulation; }
   white-space: nowrap; pointer-events: none; z-index: 50;
 }
 @media (hover: none) { [data-tip]:hover::after { content: none; } }
+/* An open menu covers the same spot; its trigger's tooltip would sit on top of it. */
+[data-tip][aria-expanded="true"]::after { content: none; }
 
 /* ---------- PAGE HEADER (ui brief 2.2) ----------
    One title recipe for every top-level page, plus an optional one-line dek.
@@ -674,6 +676,7 @@ button, a, [role="button"] { touch-action: manipulation; }
   color: var(--ink-faint);
   letter-spacing: var(--track-caps);
 }
+.book-caption .bc-int--none { color: var(--ink-quiet); letter-spacing: normal; }
 
 /* ============================================================
    BOOKSHELF

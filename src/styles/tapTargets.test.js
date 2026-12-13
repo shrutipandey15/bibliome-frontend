@@ -38,7 +38,9 @@ const TARGETS = [
   ["pages/LegalPage.css", ".legal-nav a", "overlay"],
   ["pages/ContentPages.css", ".cp-crumb a"],
   ["components/EntryModal.css", ".em-input"],
-  ["components/EntryModal.css", ".em-remove"],
+  // "Remove from shelf" moved into the header's "…" menu (13 Dec #6).
+  ["components/chat/chat.css", ".chat-menu button"],
+  ["components/profile/CollectionsEditor.css", ".col-drawer-x"],
   ["components/EntryModal.css", ".em-close"],
   ["components/TbrQuickAdd.css", ".tbr-quick-input"],
   ["components/TbrQuickAdd.css", ".tbr-quick-close"],

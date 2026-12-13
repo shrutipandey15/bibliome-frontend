@@ -50,9 +50,37 @@
    .em-card each carry their own). It never needed any while this rendered as a
    block in the page flow, inheriting the section's margins — now that it is a
    real overlay, its text would otherwise sit flush against the screen edge. */
-.col-drawer { max-width: 560px; width: 100%; padding: 24px; }
+/* (0,2,0) so it beats `.modal-card { width: fit-content }`, which shrank the
+   drawer to its narrowest content (310px) and squashed every button in it. */
+.modal-card.col-drawer { width: 560px; max-width: 100%; padding: 24px; }
+@media (max-width: 640px) {
+  .modal-card.col-drawer { width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .modal-backdrop:has(> .col-drawer) { padding: 0; }
+}
+/* The title band stays at the top while the drawer scrolls, so rows pass under
+   it rather than under the ×. Negative margins reach the card's 24px padding;
+   the right padding keeps the title clear of the ×. */
+.col-drawer .modal-title {
+  position: sticky; top: -24px; z-index: 2;
+  margin-top: -24px; margin-left: -24px; margin-right: -24px;
+  padding: 24px 68px 12px 24px;
+  background: var(--bg-card);
+}
+/* Sticky, not absolute: an absolute × scrolled away with a long collection.
+   Floated and pulled up beside the title (which Modal renders first), then
+   held at the top of the card, which is the scroll container. */
+.col-drawer-x {
+  position: sticky; top: 0; float: right; z-index: 3;
+  margin: -48px -12px 0 0;
+  background: var(--bg-card);
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border: none; border-radius: var(--radius-control); cursor: pointer;
+  font-size: 24px; line-height: 1; color: var(--ink-soft);
+}
+.col-drawer-x:hover { background: var(--bg-sunken); color: var(--ink); }
+@media (pointer: coarse) { .col-drawer-x { width: 44px; height: 44px; margin-top: -52px; } }
+.col-drawer .btn { flex-shrink: 0; white-space: nowrap; }
 .col-drawer-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.col-drawer-close { margin-left: auto; }
 .col-drawer-desc { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--ink-quiet); }
 
 /* The one place an inner scrollbar earns its keep: a bounded list inside a
@@ -62,7 +90,7 @@
 .col-book-cover { width: 32px; flex-shrink: 0; }
 .col-book-title { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
 .col-book-author { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
-.col-book-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.col-book-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .col-book-actions button { border: 1px solid var(--rule); background: var(--bg-vellum); cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); border-radius: var(--radius-control); padding: 0 10px; min-height: 36px; min-width: 36px; }
 @media (pointer: coarse) { .col-book-actions button { min-height: 44px; min-width: 44px; } }
 .col-book-actions button:hover:not(:disabled) { border-color: var(--brass); color: var(--ink); }

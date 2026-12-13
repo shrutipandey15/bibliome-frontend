@@ -11,6 +11,7 @@ import { EMOTIONS } from "../services/emotions";
 import { useAuth } from "../contexts/AuthContext";
 import { useJournal } from "../contexts/JournalContext";
 import BookCard from "../components/BookCard";
+import { titleCase } from "../utils/titleCase";
 import "./DigestPage.css";
 
 /**
@@ -60,9 +61,7 @@ export default function DigestPage() {
 
   return (
     <div className="dg-page">
-      {/* The installed app has no browser back button: this is the way out. */}
       <div className="dg-bar">
-        <Link className="btn ghost dg-back" to="/">← Back to shelf</Link>
         <ThemeToggle className="rr-theme-toggle" />
       </div>
       {state === "loading" && <p className="dg-quiet dg-center">Opening this week's issue…</p>}
@@ -540,7 +539,7 @@ function AnswerForm({ s, mine, track }) {
         <span className="label-sm">a book</span>
         <select className="dg-q-input" value={entryId} onChange={(e) => setEntryId(e.target.value)}>
           <option value="">{shelf.length ? "Pick from your shelf…" : "Type one below"}</option>
-          {shelf.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
+          {shelf.map((e) => <option key={e.id} value={e.id}>{titleCase(e.title)}</option>)}
         </select>
       </label>
       {!entryId && (

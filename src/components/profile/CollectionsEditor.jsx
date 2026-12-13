@@ -8,6 +8,7 @@ import {
   addCollectionBook, removeCollectionBook,
 } from "../../services/api";
 import Cover, { authorCase } from "../Cover";
+import { confirmDiscard } from "../EntryModal";
 import "./CollectionsEditor.css";
 
 /**
@@ -256,12 +257,16 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
     onClose();
   };
 
+  // × and Escape both land here. Every edit saves as it is made, so the only
+  // thing that can be lost is a book picked but not yet added: ask about that.
+  const close = () => confirmDiscard(editing && !!pick, onClose);
+
   return (
-    <Modal title={collection.title} onClose={onClose} className="col-drawer">
+    <Modal title={collection.title} onClose={close} className="col-drawer">
+      <button type="button" className="col-drawer-x" onClick={close} aria-label="Close">×</button>
       <div className="col-drawer-head">
         <span className={`col-vis col-vis--${collection.visibility}`}>{collection.visibility}</span>
         {collection.description && <span className="col-drawer-desc">{collection.description}</span>}
-        <button type="button" className="btn quiet col-drawer-close" onClick={onClose}>Close</button>
       </div>
 
       {books.length > 0 ? (
@@ -326,14 +331,14 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
           <button className="btn" onClick={() => setEditing(true)}>Edit</button>
         ) : confirmDelete ? (
           <>
-            <span className="col-drawer-warn">Delete “{collection.title}”? The books stay on your shelf.</span>
+            <span className="col-drawer-warn">Delete “{collection.title}”? This can&rsquo;t be undone.</span>
             <button className="btn ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep it</button>
             <button className="btn danger" disabled={busy} onClick={remove}>Delete</button>
           </>
         ) : (
           <>
             {/* Apart from Done, on the other end of the row, and asks first. */}
-            <button className="btn danger quiet col-del" onClick={() => setConfirmDelete(true)}>Delete collection</button>
+            <button className="btn danger col-del" onClick={() => setConfirmDelete(true)}>Delete collection</button>
             <button className="btn" onClick={() => setEditing(false)}>Done</button>
           </>
         )}

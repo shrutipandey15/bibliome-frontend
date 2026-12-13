@@ -1184,8 +1184,11 @@ export async function previewDigests(limit = 10) {
 // → { matches: [MatchResponse], reaches_left_today }
 // Declined/expired matches are already gone server-side, so an absent card is
 // the only signal a decline ever produces — neither side is told.
-export async function getResonanceMatches() {
-  return apiGet("/resonance/matches");
+// The nav mark and the Resonance page ask on the same mount; one request
+// answers both (13 Dec #16).
+let matchesInflight = null;
+export function getResonanceMatches() {
+  return (matchesInflight ??= apiGet("/resonance/matches").finally(() => { matchesInflight = null; }));
 }
 
 // Leave the opening note. `suggested` → `pending` (or straight to `connected`

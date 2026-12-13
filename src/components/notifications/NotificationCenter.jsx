@@ -57,18 +57,6 @@ function DigestItem({ payload }) {
   );
 }
 
-function FactItem({ payload }) {
-  return (
-    <div className="nc-digest">
-      <div className="nc-digest-line">{payload?.text}</div>
-      {payload?.shelf_note && <div className="nc-digest-memory">{payload.shelf_note}</div>}
-      {payload?.source && (
-        <a className="nc-digest-memory" href={payload.source} target="_blank" rel="noopener noreferrer">Source ↗</a>
-      )}
-    </div>
-  );
-}
-
 function itemText(n) {
   const p = n.payload || {};
   if (n.kind === "echo_reply") {
@@ -189,7 +177,8 @@ export default function NotificationCenter() {
     } catch { /* keep state; a retry is harmless */ }
   };
 
-  const facts = items.filter((n) => n.kind === "daily_fact");
+  // The bell is personal activity only (13 Dec #11). The server no longer lists
+  // daily facts; this drops any a not-yet-updated server still sends.
   const activity = items.filter((n) => n.kind !== "daily_fact");
   const renderRow = (n) => {
     const to = notificationTarget(n);
@@ -199,9 +188,7 @@ export default function NotificationCenter() {
         <div className="nc-item-body">
           {n.kind === "weekly_digest"
             ? <DigestItem payload={n.payload} />
-            : n.kind === "daily_fact"
-              ? <FactItem payload={n.payload} />
-              : <div className="nc-item-text">{itemText(n)}</div>}
+            : <div className="nc-item-text">{itemText(n)}</div>}
           <div className="nc-item-time" title={dateTimeTitle(n.created_at)}>{feedDate(n.created_at)}</div>
         </div>
         {/* A quiet affordance, not a call to action. */}
@@ -251,20 +238,10 @@ export default function NotificationCenter() {
             <div className="nc-list" aria-live="polite">
               {loading ? (
                 <div className="nc-empty">loading…</div>
-              ) : items.length === 0 ? (
+              ) : activity.length === 0 ? (
                 <div className="nc-empty">You're all caught up. Nothing new.</div>
               ) : (
-                <>
-                  {/* "Today in books" is the app talking, not someone reaching
-                      you: its own section, below what's personal (UI brief). */}
-                  {activity.map(renderRow)}
-                  {facts.length > 0 && (
-                    <section className="nc-section" aria-label="Today in books">
-                      <div className="label nc-section-label">Today in books</div>
-                      {facts.map(renderRow)}
-                    </section>
-                  )}
-                </>
+                activity.map(renderRow)
               )}
             </div>
           </div>

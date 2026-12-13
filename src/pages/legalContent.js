@@ -10,20 +10,19 @@
  * privacy is worse than none; a policy that overclaims *permission* — the usual
  * boilerplate move — gives away protections the product actually offers.
  *
- * ⚠ THREE FACTS ONLY THE OPERATOR CAN SUPPLY are marked TODO below. Fill them
- * before linking these pages anywhere public. This is a careful draft, not
- * legal advice, and it has not been reviewed by a lawyer.
+ * The operator's facts below were supplied by the operator (13 Dec 2026). This
+ * is a careful draft, not legal advice, and it has not been reviewed by a lawyer.
  */
 
 export const OPERATOR = {
-  // TODO: the legal name you're operating under. If Bibliome is not a
-  // registered entity, your own name is the honest answer here.
-  name: "TODO_OPERATOR_NAME",
-  // TODO: a working contact address you actually read. Required in practice for
-  // GDPR/DPDP-style requests, and the address deletion questions will arrive at.
-  email: "TODO_CONTACT_EMAIL",
-  // TODO: the country/state whose law governs, normally where you live.
-  jurisdiction: "TODO_JURISDICTION",
+  // The legal name Bibliome operates under: not a registered entity, so the
+  // operator's own name.
+  name: "Shruti Pandey",
+  // The contact address, from VITE_SUPPORT_EMAIL (.env.production). The same
+  // value Settings shows, so there is one place to change it.
+  email: import.meta.env.VITE_SUPPORT_EMAIL || "",
+  // The country whose law governs: where the operator lives.
+  jurisdiction: "India",
 };
 
 const UPDATED = "9 August 2026";
