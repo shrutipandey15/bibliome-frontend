@@ -166,6 +166,8 @@
 .pf-shelf-cover { width: 100%; box-shadow: 0 10px 24px -12px var(--shelf-shadow); }
 .pf-shelf-title { font-family: var(--font-display); font-size: 16px; line-height: 1.28; color: var(--ink); margin-top: 10px; }
 .pf-shelf-author { font-family: var(--font-mono); font-size: 12px; letter-spacing: var(--track-caps); color: var(--ink-quiet); margin-top: 4px; }
+.pf-shelf-score { margin-left: auto; font-family: var(--font-mono); font-style: normal; font-size: 12px; color: var(--ink-soft); }
+.pf-shelf-score--none { color: var(--ink-quiet); }
 .pf-shelf-emo { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--ink-quiet); }
 
 /* ── From your margins ──

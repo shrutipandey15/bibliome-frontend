@@ -205,7 +205,7 @@ export function heatmapAggregates(heatmap) {
 // `embedded` renders it as the closing section of the DNA tab rather than a page
 // of its own: the heading drops to an h2 (the DNA view owns the h1) and the empty
 // state stays silent, since the DNA gate above it already says "not enough yet".
-export function Patterns({ stats, heatmap, embedded = false, hideMasthead = false }) {
+export function Patterns({ stats, heatmap, embedded = false, hideMasthead = false, onAddWithFeeling, blindSpots = [] }) {
   if (!stats || stats.total_books === 0) {
     if (embedded) return null;
     return (
@@ -357,13 +357,26 @@ export function Patterns({ stats, heatmap, embedded = false, hideMasthead = fals
             <div className="card editorial" style={{ borderTop: "3px solid var(--ink-faint)" }}>
               <div className="label" style={{ marginBottom: 10 }}>not tagged yet</div>
               <div className="hm-blind-list">
-                {untagged.map(([id, e]) => (
-                  <div className="hm-blind-row" key={id}>
-                    <span className="hm-blind-dot" style={{ background: e.color }} />
-                    <span className="hm-blind-name">{e.name}</span>
-                    <span className="hm-blind-count">0 / {heatBookCount}</span>
-                  </div>
-                ))}
+                {/* Each one opens Add book with that feeling already chosen
+                    (handoff D) — a blank is an invitation, not just a gap. */}
+                {untagged.map(([id, e]) => {
+                  const inner = (
+                    <>
+                      <span className="hm-blind-dot" style={{ background: e.color }} />
+                      <span className="hm-blind-name">{e.name}</span>
+                      {/* A blank the archetype itself names — moved here with the
+                          blanks from the read's portrait. */}
+                      {(blindSpots || []).includes(id) && <span className="hm-blind-flag">your type's blind spot</span>}
+                      <span className="hm-blind-count">0 / {heatBookCount}</span>
+                    </>
+                  );
+                  return onAddWithFeeling ? (
+                    <button type="button" className="hm-blind-row hm-blind-row--add" key={id}
+                      onClick={() => onAddWithFeeling(id)} aria-label={`Add a book that felt like ${e.name}`}>
+                      {inner}
+                    </button>
+                  ) : <div className="hm-blind-row" key={id}>{inner}</div>;
+                })}
               </div>
               <div className="hm-rail-aside">
                 {heatBookCount < 10

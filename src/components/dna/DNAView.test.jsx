@@ -39,7 +39,6 @@ vi.mock("../../services/api", () => ({
 
 import { MemoryRouter } from "react-router-dom";
 import DNAView from "./DNAView";
-import { EMO_LIST } from "../../services/emotions";
 
 // Renders through act() so any effect-driven update stays inside the test.
 async function renderView(props) {
@@ -225,25 +224,14 @@ describe("DNAView — anti-horoscope guards [F7.1 / F7.8]", () => {
 });
 
 describe("DNAView — the shape of you [F-DNA-3 / F-DNA-9]", () => {
-  it("lists EVERY canonical emotion, including ones never tagged", async () => {
-    await renderView({ profile: fullProfile, username: "alice" });
-    const rows = document.querySelectorAll(".dna-portrait-row");
-    // The vocabulary is the full served list, not just the three in `current`.
-    expect(rows.length).toBe(EMO_LIST.length);
-    expect(rows.length).toBeGreaterThan(fullProfile.profiles.current.length || 3);
-  });
-
-  it("renders never-tagged emotions as a blank, not omitted — the blind spot IS the gap", async () => {
-    await renderView({ profile: fullProfile, username: "alice" });
-    const names = [...document.querySelectorAll(".dna-portrait-name")].map((n) => n.textContent);
-    // `nostalgia` appears nowhere in the current vector, but must still be listed.
-    expect(names).toContain("nostalgia");
-
-    const blankRow = [...document.querySelectorAll(".dna-portrait-row")].find(
-      (r) => r.querySelector(".dna-portrait-name").textContent === "nostalgia"
-    );
-    expect(blankRow.className).toMatch(/dna-portrait-row--blank/);
-    expect(blankRow.querySelector(".dna-portrait-count").textContent).toBe("—");
+  it("shows only the top three, with the way to the full ledger on Patterns", async () => {
+    const onSeePatterns = vi.fn();
+    await renderView({ profile: fullProfile, username: "alice", onSeePatterns });
+    expect(document.querySelectorAll(".dna-portrait-row")).toHaveLength(3);
+    // No blanks here any more: they live on Patterns' "not tagged yet".
+    expect(document.querySelector(".dna-portrait-row--blank")).toBeNull();
+    act(() => screen.getByRole("button", { name: /see all in patterns/i }).click());
+    expect(onSeePatterns).toHaveBeenCalled();
   });
 
   it("prints the share as a figure and uses leader dots, never a progress bar", async () => {
@@ -272,50 +260,15 @@ describe("DNAView — the counts ledger and blind spots (mockup pass)", () => {
     emotion_counts: { shock: 16, catharsis: 11, dread: 11, comfort: 10, rage: 8 },
   };
 
-  it("prints BOOK COUNTS from the stats ledger, not shares of the weighted vector", async () => {
-    const { container } = await renderView({ profile: counted, username: "alice", stats });
-    const row = (name) =>
-      [...container.querySelectorAll(".dna-portrait-row")].find(
-        (r) => r.querySelector(".dna-portrait-name").textContent === name
-      );
-    expect(row("shock").querySelector(".dna-portrait-count").textContent).toBe("16");
-    expect(row("comfort").querySelector(".dna-portrait-count").textContent).toBe("10");
-    // `grief` (shown as "heartbreak") is in the weighted vector but absent from the ledger — a real blank.
-    expect(row("heartbreak").querySelector(".dna-portrait-count").textContent).toBe("—");
-  });
-
-  it("sorts by count, leaving the never-reached at the bottom", async () => {
+  it("prints BOOK COUNTS from the ledger, most first, ties in vocabulary order", async () => {
     const { container } = await renderView({ profile: counted, username: "alice", stats });
     const rows = [...container.querySelectorAll(".dna-portrait-row")];
     const names = rows.map((r) => r.querySelector(".dna-portrait-name").textContent);
-    expect(names[0]).toBe("shock");            // 16, the clear leader
-    // Ties keep vocabulary order (catharsis is declared before dread, shown as
-    // "tension"; both are 11).
-    expect(names.slice(1, 3)).toEqual(["catharsis", "tension"]);
-
-    // Counts never increase as you go down the column.
-    const figures = rows
-      .map((r) => r.querySelector(".dna-portrait-count").textContent)
-      .map((t) => (t === "—" ? 0 : Number(t)));
-    expect(figures).toEqual([...figures].sort((a, b) => b - a));
-
-    const blanks = rows.map((r) => r.className.includes("--blank"));
-    // Once the blanks start, they never stop — no reached row after a blank one.
-    expect(blanks.indexOf(true)).toBe(blanks.lastIndexOf(false) + 1);
-  });
-
-  it("marks a blank the archetype names as a blind spot", async () => {
-    const { container } = await renderView({ profile: counted, username: "alice", stats });
-    // fullProfile's archetype lists `beauty` as a blind spot; it is untagged.
-    const beauty = [...container.querySelectorAll(".dna-portrait-row")].find(
-      (r) => r.querySelector(".dna-portrait-name").textContent === "beauty"
-    );
-    expect(beauty.className).toMatch(/dna-portrait-row--flagged/);
-    // A blank that is NOT called out stays unflagged.
-    const joy = [...container.querySelectorAll(".dna-portrait-row")].find(
-      (r) => r.querySelector(".dna-portrait-name").textContent === "joy"
-    );
-    expect(joy.className).not.toMatch(/--flagged/);
+    const figures = rows.map((r) => r.querySelector(".dna-portrait-count").textContent);
+    // catharsis is declared before dread (shown as "tension"); both are 11.
+    expect(names).toEqual(["shock", "catharsis", "tension"]);
+    expect(figures).toEqual(["16", "11", "11"]);
+    expect(container.querySelector(".dna-portrait-note").textContent).toMatch(/^5 of \d+ reached for/);
   });
 
   it("puts volumes and avg intensity in the running head", async () => {

@@ -9,6 +9,7 @@ import {
 } from "../../services/api";
 import Cover, { authorCase } from "../Cover";
 import { confirmDiscard } from "../EntryModal";
+import { feedDate } from "../../services/dates";
 import "./CollectionsEditor.css";
 
 /**
@@ -37,8 +38,8 @@ const VIS = [
 // How many collections the study shows before it offers the rest. Past this the
 // grid stops being a shelf you can take in at a glance.
 const VISIBLE = 6;
-// The spine strip is a glance, not an inventory.
-const MAX_SPINES = 8;
+// The cover strip is a glance, not an inventory (handoff D: up to four).
+const COVER_PEEK = 4;
 
 function move(arr, from, to) {
   const next = arr.slice();
@@ -53,8 +54,8 @@ const emoColor = (slug) => (slug && EMOTIONS[slug]?.color) || "var(--ink-ghost)"
  *  whole card is one button, so there is no nested-interactive ambiguity. */
 function CollectionCard({ collection, onOpen }) {
   const books = collection.books || [];
-  const spines = books.slice(0, MAX_SPINES);
   const n = books.length;
+  const readers = collection.member_count || 0;
 
   return (
     <button
@@ -63,12 +64,15 @@ function CollectionCard({ collection, onOpen }) {
       onClick={onOpen}
       aria-label={`${collection.title} — ${n} ${n === 1 ? "volume" : "volumes"}, ${collection.visibility}. Open.`}
     >
-      <span className="col-spines" aria-hidden="true">
-        {spines.length > 0 ? spines.map((b, i) => (
-          <span
+      <span className="col-covers" aria-hidden="true">
+        {n > 0 ? books.slice(0, COVER_PEEK).map((b) => (
+          <Cover
             key={b.entry_id || b.book_id}
-            className="col-spine"
-            style={{ background: emoColor(b.dominant_emotion), height: `${72 + ((i * 37) % 29)}%` }}
+            className="col-cover"
+            url={b.cover_url}
+            title={b.title}
+            author={b.author}
+            color={emoColor(b.dominant_emotion)}
           />
         )) : <span className="col-spines-empty" />}
       </span>
@@ -77,7 +81,12 @@ function CollectionCard({ collection, onOpen }) {
       {collection.description && <span className="col-desc">{collection.description}</span>}
 
       <span className="col-foot">
-        <span>{n} {n === 1 ? "volume" : "volumes"}</span>
+        <span>
+          {n} {n === 1 ? "volume" : "volumes"}
+          {/* Only once it's shared: "1 reader" on a solo list is noise. */}
+          {readers > 1 && ` · ${readers} readers`}
+          {collection.last_activity && ` · active ${feedDate(collection.last_activity)}`}
+        </span>
         <span className={`col-vis col-vis--${collection.visibility}`}>{collection.visibility}</span>
       </span>
     </button>

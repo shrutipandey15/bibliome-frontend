@@ -207,9 +207,8 @@
 .evo-event-text em { font-style: normal; color: var(--ink); font-weight: 600; }
 
 /* ── Portrait (the fingerprint) ──
-   An index page: name, leader dots, figure. Every canonical emotion gets a row;
-   the ones never reached for keep their dots and print an em-dash, so the gap in
-   the column is as legible as the entries. */
+   An index page: name, leader dots, figure — the top three only; the full
+   ledger and its blanks are on Patterns. */
 .dna-portrait-note {
   font-family: var(--font-display); font-style: italic;
   font-size: 16px; color: var(--ink-faint);
@@ -218,14 +217,8 @@
   border-top: 1px solid var(--rule-soft);
   text-wrap: pretty;
 }
-/* Two columns. Twenty-one rows in one stack ran the section past a screen, which
-   buried the blanks at the bottom — and the blanks are the argument. */
-.dna-portrait-list {
-  list-style: none; margin: 0; padding: 0;
-  display: block;
-  column-count: 2;
-  column-gap: 46px;
-}
+/* Three rows, one column, at reading width. */
+.dna-portrait-list { list-style: none; margin: 0; padding: 0; max-width: 420px; }
 .dna-portrait-row {
   display: grid; grid-template-columns: auto auto 1fr auto;
   align-items: baseline; gap: 9px;
@@ -246,16 +239,6 @@
 }
 /* Rows past the leader are quieter than the leader itself. */
 .dna-portrait-row + .dna-portrait-row .dna-portrait-count { color: var(--ink-faint); }
-/* Never reached for: recessive and italic, but never hidden — and the dots stay,
-   so the blank reads as an empty slot rather than an absent row. */
-.dna-portrait-row--blank { color: var(--ink-faint); }
-.dna-portrait-row--blank .dna-portrait-name { color: inherit; font-family: var(--font-display); font-style: italic; }
-.dna-portrait-row--blank .dna-portrait-count { color: inherit; }
-.dna-portrait-row--blank .dna-portrait-leader { border-bottom-color: var(--rule-soft); }
-/* A blank the archetype specifically calls out. */
-.dna-portrait-row--flagged { color: var(--oxblood); }
-.dna-portrait-row--flagged .dna-portrait-count { color: var(--oxblood); }
-
 /* ── Archetype (demoted) ──
    A pulled quote against a rule in the archetype's own colour, not a badge. */
 .dna-arch-desc {
@@ -340,7 +323,6 @@
 @media (max-width: 1024px) {
   .dna-view { padding: 8px 18px 64px; }
   .dna-readfor-line { font-size: 20px; }
-  .dna-portrait-list { column-count: 1; }
   .dna-portrait-name { font-size: 16px; }
   .evo-gap { grid-template-columns: 1fr; }
   .evo-drift-arrow { font-size: 28px; }
@@ -365,24 +347,6 @@
   .insight--headline .insight-text::first-letter { all: unset; }
   .dna-arch-none { font-size: 14px; }
 
-  /* The section's own heading IS the disclosure control here (only rendered
-     this way when `narrow`, see DNAView.jsx) — no separate toggle row, just
-     the existing `.dna-section-label` with a chevron and a bigger hit area. */
-  .dna-portrait-fold-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 44px;
-    margin: 0 0 18px;
-    cursor: pointer;
-    list-style: none;
-  }
-  .dna-portrait-fold-summary::-webkit-details-marker { display: none; }
-  .dna-portrait-fold-summary .dna-section-label { margin: 0; }
-  .dna-portrait-fold-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .dna-portrait-fold-chev { flex: none; color: var(--brass-ink); font-size: 20px; transition: transform .2s ease; }
-  .dna-portrait-fold[open] .dna-portrait-fold-chev { transform: rotate(180deg); }
 }
 
 /* ── Aliveness: the shift card, moments, seasons and eras ── */

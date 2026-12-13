@@ -11,6 +11,7 @@ import JoinedCollections from "../components/profile/JoinedCollections";
 import { MIN_BOOKS } from "../components/dna/constants";
 import useIsNarrow from "../hooks/useIsNarrow";
 import Cover, { authorCase } from "../components/Cover";
+import { shownIntensity } from "../services/shelfFigures";
 import "./ProfilePage.css";
 
 /**
@@ -90,15 +91,21 @@ function MoreToggle({ open, onToggle, hidden, label }) {
 /** A book in the recently-shelved grid: cover, title, and what it pulled. */
 function ShelfBook({ book, onClick }) {
   const emo = book.dominant_emotion ? EMOTIONS[book.dominant_emotion] : null;
+  const unread = book.status === "want_to_read";
+  const score = shownIntensity(book);
   return (
     <button type="button" className="pf-shelf-book" onClick={onClick}>
       <Cover className="pf-shelf-cover" url={book.cover_url} title={book.title} author={book.author} color={emo?.color} glyph={emo?.glyph} />
       <span className="pf-shelf-title">{book.title}</span>
       {book.author && <span className="pf-shelf-author">{authorCase(book.author)}</span>}
-      {emo && (
+      {(emo || !unread) && (
         <span className="pf-shelf-emo">
-          <span className="pf-dot" style={{ background: emo.color }} />
-          {(emo.name || emo.label || "").toLowerCase()}
+          {emo && <span className="pf-dot" style={{ background: emo.color }} />}
+          {emo && (emo.name || emo.label || "").toLowerCase()}
+          {/* The Shelf card's caption, so a book reads the same on both (D6). */}
+          {!unread && (score != null
+            ? <span className="pf-shelf-score">{score}/10</span>
+            : <span className="pf-shelf-score pf-shelf-score--none">no score</span>)}
         </span>
       )}
     </button>

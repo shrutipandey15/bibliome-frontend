@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Patterns } from "./Panels";
 
@@ -52,5 +52,24 @@ describe("most intense read — ties (fix brief #24)", () => {
     render(<Patterns stats={stats} heatmap={null} />);
     expect(screen.getByText("Susanna Clarke · intensity 10/10")).toBeInTheDocument();
     expect(screen.queryByText(/most recent of/i)).toBeNull();
+  });
+});
+
+describe("not tagged yet — each feeling starts a book (handoff D)", () => {
+  const stats = { ...baseStats, emotion_counts: { grief: 6 } };
+  const heatmap = {
+    books: [{ entry_id: "b1", title: "Piranesi" }],
+    cells: [{ entry_id: "b1", emotion_id: "grief", intensity: 8 }],
+    active_emotions: ["grief"],
+  };
+
+  it("opens Add book with the feeling chosen, and marks the archetype's blind spot", () => {
+    const onAdd = vi.fn();
+    render(<Patterns stats={stats} heatmap={heatmap} onAddWithFeeling={onAdd} blindSpots={["beauty"]} />);
+    screen.getByRole("button", { name: /add a book that felt like awe/i }).click();
+    expect(onAdd).toHaveBeenCalledWith("awe");
+    const beauty = screen.getByRole("button", { name: /add a book that felt like beauty/i });
+    expect(beauty.textContent).toMatch(/your type's blind spot/);
+    expect(screen.getByRole("button", { name: /add a book that felt like awe/i }).textContent).not.toMatch(/blind spot/);
   });
 });

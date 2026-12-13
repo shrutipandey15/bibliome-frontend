@@ -23,6 +23,10 @@ vi.mock("../services/api", () => ({
   reportReply: vi.fn(),
 }));
 
+// The rail ranks the reader's own feelings; the shelf comes from the journal.
+const journal = { entries: [] };
+vi.mock("../contexts/JournalContext", () => ({ useJournal: () => journal }));
+
 import EchoesPage, { MINE_FILTER_SUPPORTED } from "./EchoesPage";
 import { getEchoFeed, blockHandle } from "../services/api";
 
@@ -186,5 +190,39 @@ describe("EchoesPage feed [F3.3]", () => {
 
     expect(screen.getByText("awe echo")).toBeInTheDocument();
     expect(screen.queryByText("grief echo")).toBeNull();
+  });
+});
+
+describe("EchoesPage — the feeling rail", () => {
+  beforeEach(() => { vi.clearAllMocks(); getEchoFeed.mockResolvedValue(feed); });
+  const tagged = (...ids) => ({ emotions: ids.map((emotion_id) => ({ emotion_id })) });
+
+  it("shows the reader's six most-tagged feelings, most first, and folds the rest behind More", async () => {
+    journal.entries = [
+      tagged("grief", "awe"), tagged("grief", "awe"), tagged("grief"),
+      tagged("joy"), tagged("dread"), tagged("tenderness"), tagged("longing"), tagged("hope"),
+    ];
+    const { container } = render(<EchoesPage />);
+    await waitFor(() => expect(screen.getByText("first echo")).toBeInTheDocument());
+    const rail = container.querySelector(".ep-rail");
+    const names = [...rail.querySelectorAll(".ep-feel:not(.ep-feel-any):not(.ep-feel-more)")].map((b) => b.textContent);
+    expect(names).toHaveLength(6);
+    expect(names.slice(0, 2)).toEqual(["heartbreak", "awe"]); // grief is shown as heartbreak
+
+    const more = within(rail).getByRole("button", { name: /^More \(\d+\)$/ });
+    await userEvent.click(more);
+    expect(rail.querySelectorAll(".ep-fam-name").length).toBeGreaterThan(1);
+    expect(rail.textContent).not.toMatch(/on your shelf most/);   // the top six aren't repeated
+    await userEvent.click(within(rail).getByRole("button", { name: "Show fewer" }));
+    expect(within(rail).getByRole("button", { name: /^More \(\d+\)$/ })).toBeInTheDocument();
+  });
+
+  it("shows the whole index when nothing is tagged yet", async () => {
+    journal.entries = [];
+    const { container } = render(<EchoesPage />);
+    await waitFor(() => expect(screen.getByText("first echo")).toBeInTheDocument());
+    const rail = container.querySelector(".ep-rail");
+    expect(within(rail).queryByRole("button", { name: /^More/ })).toBeNull();
+    expect(rail.querySelectorAll(".ep-fam-name").length).toBeGreaterThan(1);
   });
 });

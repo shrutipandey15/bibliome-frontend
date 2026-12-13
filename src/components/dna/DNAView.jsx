@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { EMOTIONS, EMO_LIST } from "../../services/emotions";
 import { inkOf } from "../../services/contrast";
 import DNACard from "../DNACard";
@@ -12,7 +12,6 @@ import Moments from "./Moments";
 import ShiftCard from "./ShiftCard";
 import { MIN_BOOKS } from "./constants";
 import { formatAvg } from "../../services/shelfFigures";
-import useIsNarrow from "../../hooks/useIsNarrow";
 import "./DNAView.css";
 
 /**
@@ -32,24 +31,15 @@ const emoColor = (slug) => EMOTIONS[slug]?.color || "var(--ink)";
 
 // THE SHAPE OF YOU — the composition portrait (recency-weighted), not the label.
 //
-// EVERY canonical emotion is listed, in the vocabulary's own declaration order —
-// including the ones this reader has never reached for, which render as a blank
-// (—). The blank IS the blind spot, made visible; omitting the untagged rows
-// would hide the most interesting thing on the page. [F-DNA-3]
+// Only the three feelings the reader reaches for most, then a way to the full
+// ledger on Patterns (handoff D). The rankings used to print twice — all
+// twenty-one here and again on Patterns. The blanks (feelings never recorded)
+// live on Patterns now, where each one can start a book.
 //
-// Leader dots, not bars: an index page, not a dashboard. The figure is printed on
-// every row, so meaning never rides on colour or length alone. The vocabulary comes
-// from EMO_LIST (seeded, then hydrated from GET /emotions) — never a hardcoded list
-// here. [F-DNA-9 / F7.8]
-//
-// The figure is a BOOK COUNT (`stats.emotion_counts`), not a share of the recency-
-// weighted vector: "16" is a fact the reader can go and verify on their own shelf,
-// where "23%" of a half-life-decayed float is not. Rows sort by that count, with
-// the never-reached falling to the bottom in vocabulary order.
-//
-// `blindSpots` are the archetype's named gaps; a blank that is also one of those is
-// marked, because it is the one the rest of the page is arguing about.
-function Portrait({ counts, current, blindSpots = [] }) {
+// Leader dots, not bars, and the figure is a BOOK COUNT (`counts`), a fact the
+// reader can verify on their own shelf. [F-DNA-9 / F7.8]
+const PORTRAIT_TOP = 3;
+function Portrait({ counts, current, onSeeAll }) {
   const tally = counts || {};
   const vec = current || {};
   const hasCounts = Object.keys(tally).length > 0;
@@ -57,98 +47,38 @@ function Portrait({ counts, current, blindSpots = [] }) {
   // the section still renders (with shares) rather than vanishing.
   const value = (slug) => (hasCounts ? tally[slug] || 0 : Math.round((vec[slug] || 0) * 100));
 
-  const rows = EMO_LIST
-    .map(([slug]) => ({ slug, n: value(slug) }))
-    .sort((a, b) => b.n - a.n);
-  const reached = rows.filter((r) => r.n > 0).length;
-  if (!reached) return null;
-  const flagged = new Set(blindSpots);
-
-  // Collapsible on phone, where 18 rows is real scroll — but OPEN on every
-  // mount. The blanks are the whole argument of this section ("the blank IS
-  // the blind spot, made visible" — see the block comment above), so nothing
-  // here may load pre-hidden; a reader can only ever close what they've
-  // already been shown. No separate toggle: the heading itself is the
-  // <summary>, so there's one clickable thing, not a heading plus a button
-  // beside it. Desktop renders the plain heading it always has — the section
-  // already fits without help there, so it gains no click target it didn't
-  // have before.
-  const narrow = useIsNarrow();
-  const [open, setOpen] = useState(true);
-  useEffect(() => { if (!narrow) setOpen(true); }, [narrow]);
-
-  const heading = (
-    <h2 id="dna-portrait-title" className="dna-section-label">The shape of you</h2>
-  );
-
-  const list = (
-    <>
-      <ul className="dna-portrait-list">
-        {rows.map((r) => {
-          const untouched = r.n <= 0;
-          const marked = untouched && flagged.has(r.slug);
-          return (
-            <li
-              key={r.slug}
-              className={[
-                "dna-portrait-row",
-                untouched ? "dna-portrait-row--blank" : "",
-                marked ? "dna-portrait-row--flagged" : "",
-              ].filter(Boolean).join(" ")}
-            >
-              {/* Filled lozenge for reached, hollow for never — redundant with the
-                  figure and the italics, never the sole carrier of meaning. */}
-              <span
-                className="dna-portrait-mark"
-                aria-hidden="true"
-                style={untouched ? undefined : { color: inkOf(emoColor(r.slug)) }}
-              >
-                {untouched ? "◇" : "◆"}
-              </span>
-              <span className="dna-portrait-name">{emoLabel(r.slug)}</span>
-              <span className="dna-portrait-leader" aria-hidden="true" />
-              <span className="dna-portrait-count">{untouched ? "—" : r.n}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="dna-portrait-note">
-        {reached} of {rows.length} reached for
-        {hasCounts ? " · figures are book counts" : " · figures are shares of your recent reading"}.
-        The blanks are the feelings you've never once recorded.
-      </p>
-    </>
-  );
+  const all = EMO_LIST.map(([slug]) => ({ slug, n: value(slug) }));
+  const reachedRows = all.filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
+  if (!reachedRows.length) return null;
 
   return (
     <section className="dna-portrait" aria-labelledby="dna-portrait-title">
-      {narrow ? (
-        <details
-          className="dna-portrait-fold"
-          open={open}
-          onToggle={(e) => setOpen(e.currentTarget.open)}
-        >
-          {/* A heading as a <summary>'s sole child keeps its accessible name —
-              screen readers announce it as both the disclosure control and the
-              section heading, rather than losing the numeral/label to a plain
-              clickable div. */}
-          <summary className="dna-portrait-fold-summary">
-            {heading}
-            <span className="dna-portrait-fold-chev" aria-hidden="true">⌄</span>
-          </summary>
-          {list}
-        </details>
-      ) : (
-        <>
-          {heading}
-          {list}
-        </>
-      )}
+      <h2 id="dna-portrait-title" className="dna-section-label">The shape of you</h2>
+      <ul className="dna-portrait-list">
+        {reachedRows.slice(0, PORTRAIT_TOP).map((r) => (
+          <li key={r.slug} className="dna-portrait-row">
+            <span className="dna-portrait-mark" aria-hidden="true" style={{ color: inkOf(emoColor(r.slug)) }}>◆</span>
+            <span className="dna-portrait-name">{emoLabel(r.slug)}</span>
+            <span className="dna-portrait-leader" aria-hidden="true" />
+            <span className="dna-portrait-count">{r.n}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="dna-portrait-note">
+        {reachedRows.length} of {all.length} reached for
+        {hasCounts ? " · figures are book counts" : " · figures are shares of your recent reading"}.
+        {onSeeAll && (
+          <>
+            {" "}
+            <button type="button" className="dna-readfor-edit" onClick={onSeeAll}>See all in Patterns →</button>
+          </>
+        )}
+      </p>
     </section>
   );
 }
 
-export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats = null, onShiftSeen }) {
+export default function DNAView({ profile, onEditReadFor, onSeePatterns, bookCount = 0, stats = null, onShiftSeen }) {
   // Which format the share sheet opened on, or null while it's closed.
   const [sharing, setSharing] = useState(null);
   // The switches as the reader last left them in the sheet, until the profile
@@ -237,7 +167,7 @@ export default function DNAView({ profile, onEditReadFor, bookCount = 0, stats =
       // silently fell back to percentage shares of the recency vector.
       counts={profile.emotion_counts}
       current={profile.profiles?.current}
-      blindSpots={arch?.blind_spots}
+      onSeeAll={onSeePatterns}
     />
   );
 

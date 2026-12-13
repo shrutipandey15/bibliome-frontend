@@ -506,3 +506,12 @@ describe("Remove from shelf asks first (ui brief 2.1)", () => {
     spy.mockRestore();
   });
 });
+
+describe("EntryModal — a new book opened from a feeling", () => {
+  it("starts with that feeling chosen", () => {
+    render(<EntryModal entry={null} initialFeeling="awe" onSave={() => {}} onClose={() => {}} />);
+    // Every tagged feeling carries its own strength slider.
+    expect(screen.getAllByRole("slider", { name: /strength$/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(1);
+  });
+});

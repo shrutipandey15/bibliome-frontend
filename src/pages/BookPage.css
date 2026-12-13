@@ -123,9 +123,16 @@
 @media (min-width: 1025px) {
   .bk-topbar, .bk-main { max-width: none; }
   .bk-main { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 48px; align-items: start; }
-  .bk-side { display: flex; flex-direction: column; position: sticky; top: 96px; }
+  .bk-side { display: flex; flex-direction: column; }
   .bk-body { display: block; padding-bottom: 8px; }
   .bk-header { flex-direction: column; align-items: flex-start; padding: 28px 0 0; }
   .bk-cover { width: 200px; }
   .bk-actions { order: 0; padding: 28px 0 0; }
+}
+
+/* The cover and facts stay put while a long read scrolls (handoff D) — only
+   where the window can hold the whole column (~550px from top: 96px), or its
+   bottom would sit off-screen until the notes ran out. */
+@media (min-width: 1025px) and (min-height: 680px) {
+  .bk-side { position: sticky; top: 96px; }
 }

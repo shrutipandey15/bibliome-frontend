@@ -414,6 +414,10 @@ button, a, [role="button"] { touch-action: manipulation; }
   cursor: pointer;
 }
 .chip:hover { border-color: var(--chip-c, var(--ink)); }
+/* The collection chips in the book form are the only way to file a book, so
+   they get a real 36px target on desktop too (handoff D7). Touch gets 44px
+   from the coarse-pointer rule below. */
+.em-collections .chip { min-height: 36px; padding: 6px 14px 6px 10px; font-size: 13px; }
 
 /* ── Touch targets ──────────────────────────────────────────────────
    At its desktop size a chip is ~24px tall: exactly on the WCAG 2.5.8
@@ -427,7 +431,7 @@ button, a, [role="button"] { touch-action: manipulation; }
    other and hand taps to the wrong filter. `pointer: coarse` scopes all
    of this to touch, so the desktop density is untouched. */
 @media (pointer: coarse) {
-  .chip {
+  .chip, .em-collections .chip {
     min-height: 44px;
     padding: 8px 14px 8px 10px;
     font-size: 14px;

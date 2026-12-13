@@ -9,6 +9,8 @@
   flex-direction: column;
   gap: 6px;
 }
+.jc-covers { display: flex; gap: 8px; margin-bottom: 6px; }
+.jc-cover { width: 56px; }
 .jc-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .jc-title { font-size: 16px; font-weight: 600; }
 .jc-owner { font-size: 12px; color: var(--ink-faint); }

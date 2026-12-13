@@ -239,61 +239,48 @@
    glyphs; a bottom bar does. */
 .rr-tab-icon { display: none; }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero ----------
+   The headline, the one figure and the DNA button on the left; the shelf of
+   open and lately finished books on the right, with today's fact standing on
+   it as a bookmark. */
 .rr-hero {
-  padding: 40px var(--gutter-wide) 36px;
+  padding: 36px var(--gutter-wide) 32px;
   display: grid;
-  grid-template-columns: 1fr 480px;
+  grid-template-columns: minmax(0, 1fr) 480px;
   gap: 56px;
   align-items: center;
   border-bottom: 1px solid var(--rule);
-  position: relative;
 }
 .rr-hero h1 {
-  font-size: 56px;
-  line-height: 1.02;
+  font-size: 40px;
+  line-height: 1.1;
   letter-spacing: var(--track-tight);
   font-weight: 500;
-  margin-bottom: 22px;
+  margin: 0 0 16px;
   color: var(--ink);
 }
 .rr-hero h1 em { color: var(--accent); font-style: italic; }
-.rr-hero-dek {
+.rr-hero-dna { font-size: 14px; }
+.rr-hero-info { min-width: 0; }
+/* The most-tagged feeling stays the one figure in its own colour. */
+.rr-hero-stat {
   font-family: var(--font-display);
   font-size: 20px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--ink-soft);
-  max-width: 520px;
-  margin-bottom: 26px;
+  margin: 0 0 20px;
+  max-width: 44ch;
 }
-/* The most-tagged feeling, as the one figure allowed to be loud on this
-   screen: the emotion's own colour, a rule down the side, a real size. */
-.rr-hero-figure {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin: 4px 0 26px;
-  padding-left: 18px;
-  border-left: 3px solid var(--emo-c, var(--brass));
+.rr-hero-stat-n, .rr-hero-stat-emo { color: var(--emo-c, var(--ink)); font-weight: 600; }
+/* Phone only: there the shelf is hidden, so the open books are a line of links. */
+.rr-hero-now { display: none; flex-wrap: wrap; align-items: baseline; gap: 0 4px; margin: 0 0 16px; font-size: 14px; color: var(--ink-quiet); }
+.rr-hero-now-label { margin-right: 6px; }
+.rr-hero-now-book {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
 }
-.rr-hero-figure-n {
-  font-family: var(--font-display);
-  font-size: 56px;
-  font-weight: 400;
-  line-height: 0.88;
-  letter-spacing: var(--track-tight);
-  color: var(--emo-c, var(--ink));
-  font-feature-settings: "lnum";
-}
-.rr-hero-figure-of { font-size: 20px; letter-spacing: normal; color: var(--ink-faint); }
-.rr-hero-figure-cap {
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  max-width: 30ch;
-}
-.rr-hero-cta { display: flex; gap: 14px; align-items: center; }
+.rr-hero-now-book:hover { color: var(--accent); }
+.rr-hero-now-book:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rr-hero-shelf-wrap { position: relative; }
 .rr-hero-shelf-label {
   position: absolute;
@@ -302,14 +289,15 @@
 }
 /* ---------- Filter bar ---------- */
 .rr-filterbar {
-  padding: 18px var(--gutter-wide);
+  padding: 14px var(--gutter-wide);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--rule-soft);
 }
-.rr-filter-label { margin-right: 4px; }
+/* No "filter by feeling" caption: the chips say what they are, and the row's
+   name is for screen readers (aria-label on .rr-chiprow). */
 .rr-collections-link {
   font-family: var(--font-body); font-size: 14px; letter-spacing: normal;
   color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; margin-right: 8px;
@@ -426,11 +414,7 @@
 
 /* ---------- Cover grid (main shelf) ---------- */
 .rr-stacks {
-  padding: 36px var(--gutter-wide) 12px;
-}
-.rr-stacks-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  margin-bottom: 26px;
+  padding: 24px var(--gutter-wide) 12px;
 }
 .rr-cover-grid {
   display: grid;
@@ -451,9 +435,9 @@
    Two titles with a slash between them; the one you are not looking at is
    dimmed. No separate control, because choosing which shelf you are looking at
    is what a title already says. The count moves below the books. */
-.rr-stacks-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; border-bottom: 1px solid var(--rule); }
 
 .rr-stacks-title {
+  white-space: nowrap;
   display: flex;
   align-items: flex-end;
   gap: 0 24px;
@@ -477,7 +461,6 @@
 .rr-stacks-title-opt:hover { color: var(--ink); }
 .rr-stacks-title-opt.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
 .rr-stacks-title-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.rr-stacks-title-sep { display: none; }
 /* TBR's count rides on its tab — the only way to know the pile has anything
    in it without switching to it. */
 .rr-stacks-title-n {
@@ -486,7 +469,6 @@
   font-size: 12px;
   color: var(--ink-faint);
 }
-.rr-stacks-head .rr-collections-link { margin-bottom: 10px; }
 
 /* Under the books, reporting on what is on screen. */
 .rr-stacks-note {
@@ -689,8 +671,7 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .rr-hero { grid-template-columns: 1fr; gap: 32px; }
-  .rr-hero h1 { font-size: 40px; }
+  .rr-hero { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   /* Two by two rather than four squeezed: "registers felt" and "top emotion"
      both carry words, not just a figure. */
   .rr-cover-grid { grid-template-columns: repeat(4, 1fr); gap: 32px 20px; }
@@ -868,14 +849,11 @@
   }
 
 
-  .rr-hero-figure { margin-bottom: 20px; }
-  .rr-hero-figure-n { font-size: 40px; }
-  .rr-hero { padding-top: 26px; padding-bottom: 24px; gap: 0; }
-  .rr-hero h1 { font-size: 40px; }
-
-  /* The "in rotation" shelf is a desktop flourish. On a phone it is decorative
-     height competing with content for the first screen, and every book on it
-     already appears in The Stacks below — so nothing is lost by dropping it. */
+  .rr-hero { padding-top: 22px; padding-bottom: 20px; gap: 0; }
+  .rr-hero h1 { font-size: 32px; }
+  .rr-hero-now { display: flex; }
+  /* The shelf is a wide-screen piece: on a phone it is height competing with
+     the first screen, and every book on it is in the Stacks below. */
   .rr-hero-shelf-wrap { display: none; }
 
   .rr-stacks { padding-top: 26px; }
@@ -899,13 +877,12 @@
     padding-top: 12px;
     padding-bottom: 12px;
   }
-  .rr-search { grid-column: 1 / -1; }
+  .rr-search, .rr-filterbar .rr-stacks-title { grid-column: 1 / -1; }
   /* The inline chips and their label give way to one trigger. A scrolling row
      was the first attempt and the wrong shape: it lengthens every time the
      reader unlocks another register, and picking one means scrubbing sideways
      past the rest with no idea how many remain. The separate `.rr-filter-label`
      goes too — the trigger carries its own. */
-  .rr-filter-label { display: none; }
   .rr-chiprow { display: none; }
   .rr-filter-trigger { display: flex; }
   /* Feeling and sort are one field shape: tiny caps label over the current
@@ -1027,7 +1004,8 @@
   /* The hero's "Read your DNA →" is the primary route to DNA on a phone
      now that the header copy lives in the overflow sheet, so it has to
      be a real target rather than the ~38px `.btn` default. */
-  .rr-hero-cta .btn { min-height: 44px; }
+  .rr-hero-dna { min-height: 44px; }
+  .rr-hero-now-book { min-height: 44px; }
   .rr-stacks-more-btn { min-height: 44px; }
   .rr-theme-toggle,
   .rr-avatar {

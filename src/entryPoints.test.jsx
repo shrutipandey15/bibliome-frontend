@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 // The stacks carry the Collections link, so they render inside a router.
 const render = (ui, o) => rtlRender(ui, { wrapper: MemoryRouter, ...o });
-import { ReadingRoomStacks } from "./App";
+import { ReadingRoomFilterBar, ReadingRoomStacks } from "./App";
 import useSessionState from "./hooks/useSessionState";
 import EchoCard from "./components/echo/EchoCard";
 
@@ -46,12 +46,22 @@ describe("Back brings the shelf back as it was left", () => {
 
     render(shelf);                                                              // came Back
     expect(screen.getAllByText(/^Book \d\d$/).length).toBeGreaterThan(48);
-    expect(sessionStorage.getItem("bibliome_shelf_stack")).toBe('"read"');
   });
 
   it("the pile tab is remembered", async () => {
     const props = { view: "cover", onBookClick: vi.fn(), totalCount: 3, pileTotal: 1 };
-    const shelf = <ReadingRoomStacks {...props} readEntries={books.slice(0, 3)} pileEntries={pile} />;
+    // The switch is in the filter row and the page keeps it, as Dashboard does.
+    function Shelf() {
+      const [stack, setStack] = useSessionState("bibliome_shelf_stack", "read");
+      return (
+        <>
+          <ReadingRoomFilterBar entries={[]} filter={null} onFilter={vi.fn()} sort="date" onSort={vi.fn()}
+            view="cover" onView={vi.fn()} search="" onSearch={vi.fn()} stack={stack} onStack={setStack} pileTotal={1} />
+          <ReadingRoomStacks {...props} readEntries={books.slice(0, 3)} pileEntries={pile} tab={stack} setTab={setStack} />
+        </>
+      );
+    }
+    const shelf = <Shelf />;
     const first = render(shelf);
     await userEvent.click(screen.getByRole("tab", { name: /TBR/ }));
     first.unmount();

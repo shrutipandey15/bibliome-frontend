@@ -14,9 +14,9 @@
 .col-card:hover { border-color: var(--brass); transform: translateY(-1px); }
 .col-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.col-spines { display: flex; align-items: flex-end; gap: 3px; height: 44px; }
-.col-spine { width: 9px; border-radius: var(--radius-control); }
-.col-spines-empty { flex: 1; height: 1px; border-bottom: 1px dashed var(--rule); }
+.col-covers { display: flex; align-items: flex-end; gap: 8px; height: 84px; }
+.col-cover { width: 56px; box-shadow: 0 6px 14px -8px var(--shelf-shadow); }
+.col-spines-empty { flex: 1; align-self: center; height: 1px; border-bottom: 1px dashed var(--rule); }
 
 .col-title { font-family: var(--font-display); font-size: 20px; font-style: italic; color: var(--ink); margin-top: 16px; line-height: 1.2; }
 .col-desc {

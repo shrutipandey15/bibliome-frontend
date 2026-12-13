@@ -147,6 +147,9 @@ export default function EntryModal({
   // Opened from a "add it →" link on the book page: scroll to and focus that
   // part of the form. "feelings" | "quote" | "notes".
   focusField = null,
+  // A new book opened from a "not tagged yet" feeling on Patterns starts with
+  // that feeling chosen (handoff D).
+  initialFeeling = null,
 }) {
   const [title, setTitle] = useState(entry?.title || "");
   const [author, setAuthor] = useState(entry?.author || "");
@@ -155,7 +158,8 @@ export default function EntryModal({
   // Per-emotion intensity [Part B]: each tagged emotion carries its own 1–10
   // strength. Round-trips from EmotionOut.strength on edit.
   const [emotions, setEmotions] = useState(
-    entry?.emotions?.map((e) => ({ id: e.emotion_id, strength: e.strength ?? DEFAULT_STRENGTH })) || [],
+    entry?.emotions?.map((e) => ({ id: e.emotion_id, strength: e.strength ?? DEFAULT_STRENGTH }))
+      || (initialFeeling ? [{ id: initialFeeling, strength: DEFAULT_STRENGTH }] : []),
   );
   const [openFamily, setOpenFamily] = useState(null);
   const [quote, setQuote] = useState(entry?.quote || "");

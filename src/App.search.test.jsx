@@ -1,6 +1,7 @@
 // Shelf search (fix brief 2, #34/#35): accents, case, and what a search that
 // finds nothing says.
 import { describe, it, expect, vi } from "vitest";
+import { useState } from "react";
 import { render as rtlRender, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 // The stacks carry the Collections link, so they render inside a router.
@@ -62,7 +63,12 @@ describe("a search that finds nothing says so", () => {
 
   it("points to the other stack when the match is there", async () => {
     const pile = filterShelf(shelf, { query: "guest" }).filter((e) => e.status === "want_to_read");
-    render(<ReadingRoomStacks {...props} readEntries={[]} pileEntries={pile} filtering="guest" />);
+    // The tab lives with the page now (it is switched from the filter row).
+    function Page() {
+      const [tab, setTab] = useState("read");
+      return <ReadingRoomStacks {...props} readEntries={[]} pileEntries={pile} filtering="guest" tab={tab} setTab={setTab} />;
+    }
+    render(<Page />);
     await userEvent.click(screen.getByRole("button", { name: /1 in TBR/ }));
     expect(screen.getAllByText("The Guest List").length).toBeGreaterThan(0);
   });

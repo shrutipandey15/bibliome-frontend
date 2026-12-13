@@ -43,8 +43,8 @@ import { Patterns } from "./components/Panels";
 import Register from "./components/profile/Register";
 import { buildRegister } from "./components/profile/registerData";
 import ErrorBoundary from "./components/ErrorBoundary";
-import Shelf from "./components/Shelf";
-import { ShelfDecoration } from "./components/Shelf";
+import Shelf, { ShelfDecoration } from "./components/Shelf";
+import { titleCase } from "./utils/titleCase";
 import { EMO_LIST, EMOTIONS, getPrimaryEmotion, hydrateEmotions, isLiveEmotion } from "./services/emotions";
 import { clearCache } from "./services/offline";
 import { findDuplicateEntry, foldText } from "./utils/findDuplicate";
@@ -273,78 +273,83 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
   );
 }
 
-function ReadingRoomHero({ entries, stats, user, onBookClick, onRevealDNA, canGenerate, generating }) {
-  // "Reading now" is what's open; with nothing open, the latest finishes. It
-  // used to be the last five logged under a "◈ in rotation" label (handoff §5).
+function ReadingRoomHero({ entries, stats, onBookClick, onRevealDNA, canGenerate, generating }) {
+  // The shelf holds what's open AND the latest finishes, open books first, with
+  // today's fact standing on it as a bookmark.
   const reading = entries.filter((e) => e.status === "reading");
-  const featured = (reading.length ? reading : entries
+  const finished = entries
     .filter((e) => e.status === "finished" && e.finished_at)
-    .sort((a, b) => b.finished_at.localeCompare(a.finished_at))).slice(0, 5);
-  const shelfLabel = reading.length ? "Reading now" : "Recently finished";
+    .sort((a, b) => b.finished_at.localeCompare(a.finished_at));
+  const featured = [...reading, ...finished].slice(0, SHELF_FEATURED);
+  const shelfLabel = reading.length && finished.length ? "Reading now · Recently finished"
+    : reading.length ? "Reading now" : "Recently finished";
+  // On a phone the shelf is hidden, so the open books are a line of links.
+  const named = reading.slice(0, NOW_NAMED);
   const top = EMOTIONS[stats.topEmotion?.[0]];
   const topCount = stats.topEmotion?.[1] ?? 0;
   const total = stats.total;
-  const number = stats.total;
-  // Today's book fact stands on the "in rotation" shelf as a bookmark; on a
-  // phone, where that shelf is hidden, it's a slip under the call to action.
   const fact = useTodayFact();
   return (
     <div className="rr-hero">
-      <div>
+      <div className="rr-hero-info">
         <h1>
-          {number > 0
-            ? <>{number} book{number === 1 ? "" : "s"} in and <em>you're still not okay</em> about it.</>
-            : <>An empty room,<br /><em>one waiting</em> year.</>}
+          {total > 0
+            ? <>{total} book{total === 1 ? "" : "s"} in and <em>you're still not okay</em> about it.</>
+            : <>An empty room, <em>one waiting</em> year.</>}
         </h1>
-        {/* Countable, or nothing. The old dek asserted a mood ("keeping the lights
-            on for a friend who isn't home yet") and a "spike of catharsis" that
-            were hardcoded, not derived — equally true of any reader. [F-DNA-1]
-            The most-tagged feeling is the one personal figure on this screen, so
-            it gets to BE a figure — its own colour, a rule, a real size —
-            instead of hiding in a sentence. */}
+        {/* Countable, or nothing [F-DNA-1]. The most-tagged feeling is the one
+            personal figure here, so it keeps its own colour. */}
         {top ? (
-          <div className="rr-hero-figure" style={{ "--emo-c": inkOf(top.color) }}>
-            <div className="rr-hero-figure-n">
-              {topCount}<span className="rr-hero-figure-of"> of {total}</span>
-            </div>
-            <p className="rr-hero-figure-cap">
-              books are tagged <span style={{ color: inkOf(top.color), fontWeight: 600 }}>{top.name}</span>.
-              It's the feeling your shelf reaches for most.
-            </p>
-          </div>
+          <p className="rr-hero-stat" style={{ "--emo-c": inkOf(top.color) }}>
+            <span className="rr-hero-stat-n">{topCount} of {total}</span> books are tagged{" "}
+            <span className="rr-hero-stat-emo">{top.name}</span>. It's the feeling your shelf reaches for most.
+          </p>
         ) : (
-          <p className="rr-hero-dek">
-            Begin with one book. The shelf grows with you. Each entry is a small confession in the margin of your year.
+          <p className="rr-hero-stat">Begin with one book. The shelf grows with you.</p>
+        )}
+        {named.length > 0 && (
+          <p className="rr-hero-now">
+            <span className="rr-hero-now-label">Reading now</span>
+            {named.map((e, i) => (
+              <span key={e.id}>
+                {i > 0 && <span className="rr-hero-now-sep" aria-hidden="true"> · </span>}
+                <button type="button" className="rr-hero-now-book" onClick={() => onBookClick(e)}>
+                  {titleCase(e.title)}
+                </button>
+              </span>
+            ))}
+            {reading.length > named.length && (
+              <span className="rr-hero-now-more"> +{reading.length - named.length} more</span>
+            )}
           </p>
         )}
-        <div className="rr-hero-cta">
-          {canGenerate && (
-            <button className="btn brass" onClick={onRevealDNA} disabled={generating} aria-label="Read your DNA" style={{ fontSize: 14 }}>
-              Read your DNA →
-            </button>
-          )}
-        </div>
+        {canGenerate && (
+          <button className="btn brass rr-hero-dna" onClick={onRevealDNA} disabled={generating}>
+            Read your DNA →
+          </button>
+        )}
         <FactSlip fact={fact} />
       </div>
 
       <div className="rr-hero-shelf-wrap">
         <div className="label-sm rr-hero-shelf-label">{shelfLabel}</div>
-        {featured.length > 0 ? (
-          <Shelf
-            entries={featured}
-            leans={{ 1: "left", 3: "right" }}
-            decoration={<><ShelfDecoration kind="stack" /><FactBookmark fact={fact} /></>}
-            onBookClick={onBookClick}
-          />
-        ) : (
-          <Shelf entries={[]} decoration={<ShelfDecoration kind="bust" />} />
-        )}
+        <Shelf
+          entries={featured}
+          leans={{ 1: "left", 3: "right" }}
+          decoration={<><ShelfDecoration kind={featured.length ? "stack" : "bust"} /><FactBookmark fact={fact} /></>}
+          onBookClick={onBookClick}
+        />
       </div>
     </div>
   );
 }
 
-export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, onView, search, onSearch }) {
+// Books on the hero shelf: open ones first, then the latest finishes.
+const SHELF_FEATURED = 5;
+// How many open books the hero names before "+n more".
+const NOW_NAMED = 2;
+
+export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, view, onView, search, onSearch, stack = "read", onStack, pileTotal = 0 }) {
   const presentEmotions = EMO_LIST.filter(([id]) => entries.some((e) => e.emotions?.some((em) => em.emotion_id === id)));
   const [sheetOpen, setSheetOpen] = useState(false);
   const activeEmotion = filter ? EMOTIONS[filter] : null;
@@ -379,6 +384,29 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
 
   return (
     <div className="rr-filterbar">
+      {/* Which shelf, then how to narrow it — one row (handoff D, option A).
+          The switch used to be its own heading under the filters, a third band
+          between the hero and the first cover. */}
+      {onStack && (
+        <div className="rr-stacks-title" role="tablist" aria-label="Which books to show">
+          <button
+            role="tab"
+            aria-selected={stack === "read"}
+            className={`rr-stacks-title-opt ${stack === "read" ? "active" : ""}`}
+            onClick={() => onStack("read")}
+          >
+            The Stacks
+          </button>
+          <button
+            role="tab"
+            aria-selected={stack === "pile"}
+            className={`rr-stacks-title-opt ${stack === "pile" ? "active" : ""}`}
+            onClick={() => onStack("pile")}
+          >
+            TBR{pileTotal > 0 && <span className="rr-stacks-title-n">{pileTotal}</span>}
+          </button>
+        </div>
+      )}
       {/* A label, so a tap anywhere on the pill (its edge, the glyph) focuses the
           field, which alone was 42px (390px pass, fix brief 2). */}
       <label className="rr-search">
@@ -392,16 +420,13 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
           onChange={(e) => onSearch(e.target.value)}
         />
       </label>
-      {/* The way into collections from the shelf — they were reachable only
-          from /me (fix brief #20). */}
-      <div className="label rr-filter-label">filter by feeling</div>
       {/* `display: contents` on wide screens, so these stay direct flex children
           of .rr-filterbar and wrap with it. Every feeling on the shelf gets a
           chip: this was capped at the first nine in vocabulary order (up to
           "joy"), so desire, longing, awe… couldn't be filtered at all once nine
           earlier feelings were present (fix brief #10). Hidden outright below
           640, where the trigger and the sheet below take over. */}
-      <div className="rr-chiprow">
+      <div className="rr-chiprow" role="group" aria-label="Filter by feeling">
         {chip(null, "all", "var(--ink)")}
         {rowChips.map(([id, e]) => chip(id, e.name, e.color))}
         {ranked.length > CHIP_CAP && (
@@ -476,6 +501,9 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
           </button>
         ))}
       </div>
+
+      {/* The way into collections from the shelf (fix brief #20). */}
+      <Link className="rr-collections-link" to="/collections">Collections →</Link>
 
       {sheetOpen && (
         <Modal
@@ -553,8 +581,7 @@ export function filterShelf(entries, { query = "", emotion = null, sort = "date"
 }
 
 // `filtering`: the search text or feeling the shelf is narrowed by, or null.
-export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick, totalCount, pileTotal, filtering = null }) {
-  const [tab, setTab] = useSessionState("bibliome_shelf_stack", "read");
+export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick, totalCount, pileTotal, filtering = null, tab = "read", setTab = () => {} }) {
   const [shown, setShown] = useSessionState("bibliome_shelf_shown", STACK_STEP);
 
   const entries = tab === "pile" ? pileEntries : readEntries;
@@ -583,35 +610,6 @@ export function ReadingRoomStacks({ readEntries, pileEntries, view, onBookClick,
 
   return (
     <div className={`rr-stacks rr-stacks-${tab}`}>
-      {/* The heading IS the switch: two titles with a slash between them, the
-          inactive one dimmed. No separate control to notice and no chrome —
-          the reader is choosing which shelf they are looking at, which is what
-          a title says anyway. The count moves below the books, where it reports
-          on what is already on screen instead of competing with the switch. */}
-      <div className="rr-stacks-head" role="tablist" aria-label="Which books to show">
-        <h2 className="rr-stacks-title">
-          <button
-            role="tab"
-            aria-selected={tab === "read"}
-            className={`rr-stacks-title-opt ${tab === "read" ? "active" : ""}`}
-            onClick={() => setTab("read")}
-          >
-            The Stacks
-          </button>
-          <span className="rr-stacks-title-sep" aria-hidden="true">/</span>
-          <button
-            role="tab"
-            aria-selected={tab === "pile"}
-            className={`rr-stacks-title-opt ${tab === "pile" ? "active" : ""}`}
-            onClick={() => setTab("pile")}
-          >
-            TBR{pileTotal > 0 && <span className="rr-stacks-title-n">{pileTotal}</span>}
-          </button>
-        </h2>
-        {/* The way into collections from the shelf (fix brief #20), beside the
-            stacks it sorts rather than inside the feeling filters. */}
-        <Link className="rr-collections-link" to="/collections">Collections →</Link>
-      </div>
       {tab === "pile" && pileEntries.length > 0 && (
         <p className="rr-stacks-note">
           Not counted in your DNA until you’ve read them. Tap one to fill it in.
@@ -687,6 +685,10 @@ function Dashboard() {
   };
 
   const [modal, setModal] = useState(null);
+  // The feeling a new book starts with, when opened from Patterns' "not tagged
+  // yet". Cleared whenever the form closes, so no other way in inherits it.
+  const [newFeeling, setNewFeeling] = useState(null);
+  useEffect(() => { if (!modal) setNewFeeling(null); }, [modal]);
   const [finishTarget, setFinishTarget] = useState(null);
   const [checkinTarget, setCheckinTarget] = useState(null);
   const [showImport, setShowImport] = useState(false);
@@ -717,6 +719,8 @@ function Dashboard() {
   const [searchQuery, setSearchQuery] = useSessionState("bibliome_shelf_search", "");
   const [sortBy, setSortBy] = useSessionState("bibliome_shelf_sort", "date");
   const [view, setView] = useSessionState("bibliome_shelf_view", "cover");
+  // The Stacks / TBR switch sits in the filter row; the stacks below follow it.
+  const [stack, setStack] = useSessionState("bibliome_shelf_stack", "read");
   const [toast, setToast] = useState(null);
   // The echo after a save: what that book did to the reader's DNA. [Aliveness F1]
   const [echo, setEcho] = useState(null);
@@ -944,7 +948,6 @@ function Dashboard() {
                 <ReadingRoomHero
                   entries={entries}
                   stats={stats}
-                  user={user}
                   onBookClick={openBook}
                   onRevealDNA={handleGenerateDNA}
                   canGenerate={canGenerate}
@@ -962,6 +965,9 @@ function Dashboard() {
                   </div>
                 )}
                 <ReadingRoomFilterBar
+                  stack={stack}
+                  onStack={setStack}
+                  pileTotal={pileTotal}
                   entries={entries}
                   filter={filterEmotion}
                   onFilter={setFilterEmotion}
@@ -979,6 +985,8 @@ function Dashboard() {
                   onBookClick={openBook}
                   totalCount={openedCount}
                   pileTotal={pileTotal}
+                  tab={stack}
+                  setTab={setStack}
                   filtering={searchQuery.trim() || (filterEmotion && EMOTIONS[filterEmotion]?.name) || null}
                 />
               </>
@@ -1022,6 +1030,7 @@ function Dashboard() {
                 <DNAView
                   profile={analytics.profile}
                   onEditReadFor={() => setShowReadFor(true)}
+                  onSeePatterns={() => setDnaSection("patterns")}
                   bookCount={openedCount}
                   stats={analytics.stats}
                   onShiftSeen={acknowledgeShift}
@@ -1046,7 +1055,9 @@ function Dashboard() {
                 <div className="dna-tab-panel">
                   {stale.stats || stale.heatmap
                     ? <div className="loading-screen"><div className="loading-text">Reading your patterns...</div></div>
-                    : <Patterns stats={analytics.stats} heatmap={analytics.heatmap} embedded hideMasthead />}
+                    : <Patterns stats={analytics.stats} heatmap={analytics.heatmap} embedded hideMasthead
+                        blindSpots={analytics.profile?.archetype?.blind_spots}
+                        onAddWithFeeling={(id) => { setNewFeeling(id); setModal("new"); }} />}
                 </div>
               </ErrorBoundary>
             )}
@@ -1068,6 +1079,7 @@ function Dashboard() {
             // switch and quietly overwrite the book they asked to open.
             key={modal === "new" ? "new" : modal.id}
             entry={modal === "new" ? null : modal}
+            initialFeeling={modal === "new" ? newFeeling : null}
             onSave={handleSaveEntry}
             onDelete={handleDeleteEntry}
             onClose={closeEntryModal}

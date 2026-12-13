@@ -7,6 +7,7 @@ import {
   getEchoFeed, blockHandle, muteHandle, reportEcho, reportReply,
 } from "../services/api";
 import Modal from "../components/Modal";
+import { useJournal } from "../contexts/JournalContext";
 import TabBar from "../components/TabBar";
 import EchoCard from "../components/echo/EchoCard";
 import EchoComposer from "../components/echo/EchoComposer";
@@ -42,6 +43,7 @@ export const MINE_FILTER_SUPPORTED = false;
 
 export default function EchoesPage() {
   const navigate = useNavigate();
+  const { entries } = useJournal();
   const fabHidden = useFabHidden();
   // `?echo=<id>` opens straight into that thread — the landing point for an
   // "someone replied to your echo" notification. Read once, on mount: it's an
@@ -265,6 +267,7 @@ export default function EchoesPage() {
       </div>
 
       <FeelingRail
+        entries={entries}
         emotion={emotion}
         onEmotion={setEmotion}
         onCompose={() => setComposing(true)}
@@ -361,8 +364,34 @@ export default function EchoesPage() {
  * row of twenty-one chips asserted that they were. The families come from the
  * server's own vocabulary, so this never drifts from the tagging surfaces.
  */
-function FeelingRail({ emotion, onEmotion, onCompose }) {
+const RAIL_CAP = 6;
+
+function FeelingRail({ entries, emotion, onEmotion, onCompose }) {
   const families = getEmotionFamilies();
+  // The reader's six most-tagged feelings first, counted the way the Shelf's
+  // filter counts them, and the rest behind "More" (handoff D). With nothing
+  // tagged there is nothing to rank, so the whole index shows.
+  const [showAll, setShowAll] = useState(false);
+  const countFor = (id) => (entries || []).filter((b) => b.emotions?.some((em) => em.emotion_id === id)).length;
+  const ranked = families.flatMap((f) => f.emotions)
+    .map(([id, e]) => [id, e, countFor(id)])
+    .filter(([, , n]) => n > 0)
+    .sort((a, b) => b[2] - a[2]);
+  const top = ranked.filter(([id], i) => i < RAIL_CAP || id === emotion);
+  const vocabSize = families.reduce((n, f) => n + f.emotions.length, 0);
+  const collapsed = ranked.length > 0 && !showAll;
+  const feel = ([id, e]) => (
+    <button
+      key={id}
+      className="ep-feel"
+      style={{ "--feel-c": e.color }}
+      aria-pressed={emotion === id}
+      onClick={() => onEmotion(emotion === id ? null : id)}
+    >
+      <span className="ep-feel-swatch" />
+      {(e.name || id).toLowerCase()}
+    </button>
+  );
   const rail = useRef(null);
   // Sticky without a scrollbar of its own (UI brief): a rail taller than the
   // window sticks once its LAST item is in view (a negative top), so all of it
@@ -401,23 +430,28 @@ function FeelingRail({ emotion, onEmotion, onCompose }) {
               any feeling
             </button>
           </div>
-          {families.map(({ family, emotions }) => (
+          {collapsed && (
+            <div className="ep-fam">
+              <div className="ep-fam-name">on your shelf most</div>
+              {top.map(feel)}
+              <button type="button" className="ep-feel ep-feel-more" aria-expanded={false} onClick={() => setShowAll(true)}>
+                More ({vocabSize - top.length})
+              </button>
+            </div>
+          )}
+          {/* Expanded: the whole index once (not the top six again above it),
+              and the way back at its end, where the reader has scrolled to. */}
+          {!collapsed && families.map(({ family, emotions }) => (
             <div className="ep-fam" key={family}>
               <div className="ep-fam-name">{family}</div>
-              {emotions.map(([id, e]) => (
-                <button
-                  key={id}
-                  className="ep-feel"
-                  style={{ "--feel-c": e.color }}
-                  aria-pressed={emotion === id}
-                  onClick={() => onEmotion(emotion === id ? null : id)}
-                >
-                  <span className="ep-feel-swatch" />
-                  {(e.name || id).toLowerCase()}
-                </button>
-              ))}
+              {emotions.map(feel)}
             </div>
           ))}
+          {showAll && ranked.length > 0 && (
+            <button type="button" className="ep-feel ep-feel-more" aria-expanded onClick={() => setShowAll(false)}>
+              Show fewer
+            </button>
+          )}
         </div>
       </div>
     </aside>

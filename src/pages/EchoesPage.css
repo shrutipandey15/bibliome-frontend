@@ -284,6 +284,7 @@
   background: var(--feel-c, var(--ink-faint));
 }
 .ep-feel-any { margin-bottom: 6px; font-weight: 500; }
+.ep-feel-more { margin-top: 6px; padding-left: 25px; color: var(--ink-soft); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ============================================================
    RESPONSIVE — the rail folds above the feed, its filter list

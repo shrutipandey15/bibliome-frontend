@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { ReadingRoomFilterBar, ReadingRoomStacks } from "./App";
+import { ReadingRoomFilterBar } from "./App";
 import { EMO_LIST } from "./services/emotions";
 
 // Fix brief #10: the chip row was capped at the first nine feelings in
@@ -45,12 +45,29 @@ describe("feeling chips are readable (fix brief #18)", () => {
 });
 
 describe("collections from the shelf (fix brief #20)", () => {
-  it("links to the Collections page, beside the stacks", () => {
+  it("links to the Collections page from the filter row", () => {
     render(
       <MemoryRouter>
-        <ReadingRoomStacks view="cover" onBookClick={vi.fn()} totalCount={0} pileTotal={0} readEntries={[]} pileEntries={[]} />
+        <ReadingRoomFilterBar entries={[]} filter={null} onFilter={vi.fn()} sort="date"
+          onSort={vi.fn()} view="cover" onView={vi.fn()} search="" onSearch={vi.fn()} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("link", { name: /collections/i })).toHaveAttribute("href", "/collections");
+  });
+});
+
+describe("the Stacks / TBR switch sits in the filter row (handoff D)", () => {
+  it("switches the stack it belongs to", async () => {
+    const onStack = vi.fn();
+    render(
+      <MemoryRouter>
+        <ReadingRoomFilterBar entries={[]} filter={null} onFilter={vi.fn()} sort="date"
+          onSort={vi.fn()} view="cover" onView={vi.fn()} search="" onSearch={vi.fn()}
+          stack="read" onStack={onStack} pileTotal={3} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("tab", { name: "The Stacks" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("tab", { name: /TBR/ }));
+    expect(onStack).toHaveBeenCalledWith("pile");
   });
 });
