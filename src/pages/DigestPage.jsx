@@ -25,7 +25,8 @@ import "./DigestPage.css";
  */
 export default function DigestPage() {
   const { period } = useParams();
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
+  const source = new URLSearchParams(search).get("from") === "push" ? "push" : "app";
   const { user } = useAuth();
   const [digest, setDigest] = useState(() => getCachedDigest(period));
   const [state, setState] = useState(digest ? "ready" : "loading"); // loading | ready | missing | offline
@@ -40,7 +41,7 @@ export default function DigestPage() {
         setStale(false);
         setState("ready");
         setCachedDigest(period, d);
-        recordDigestClick(period, "open");
+        recordDigestClick(period, "open", source);
       })
       .catch((e) => {
         if (!live) return;

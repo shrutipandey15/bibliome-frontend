@@ -18,6 +18,7 @@
 .dc-bar { height: 10px; background: var(--bg-sunken); border-radius: 0 4px 4px 0; margin-bottom: 4px; }
 .dc-bar span { display: block; height: 100%; background: var(--brass); border-radius: 0 4px 4px 0; }
 .dc-val { font: 500 14px var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; }
+.dc-note { margin: 0; font: 400 13px/1.5 var(--font-body); color: var(--ink-quiet); }
 .dc-led { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-soft); }
 @media (max-width: 640px) {
   .dc-table th, .dc-table td { padding: 10px 4px; }

@@ -56,13 +56,20 @@ function renderAt(path, element, route) {
 describe("DigestPage", () => {
   beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); editEntry.mockResolvedValue({}); });
 
+  it("says when it was opened from the push notification", async () => {
+    getDigest.mockResolvedValue(DIGEST);
+    renderAt("/digest/2026-41?from=push", <DigestPage />, "/digest/:period");
+    await screen.findByText("the statues in the rain");
+    expect(recordDigestClick).toHaveBeenCalledWith("2026-41", "open", "push");
+  });
+
   it("reveals what the email held back: the note itself", async () => {
     getDigest.mockResolvedValue(DIGEST);
     renderAt("/digest/2026-41", <DigestPage />, "/digest/:period");
     expect(await screen.findByText("the statues in the rain")).toBeInTheDocument();
     expect(screen.getByText("How does it feel now?")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /see your dna/i })).toHaveAttribute("href", "/?view=dna");
-    expect(recordDigestClick).toHaveBeenCalledWith("2026-41", "open");
+    expect(recordDigestClick).toHaveBeenCalledWith("2026-41", "open", "app");
     expect(screen.getByText("for Ada")).toBeInTheDocument();
     // "In this issue" lists every section, numbered, as jump links.
     const toc = screen.getByRole("navigation", { name: /in this issue/i });

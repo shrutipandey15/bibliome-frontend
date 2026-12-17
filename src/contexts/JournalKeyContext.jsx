@@ -5,6 +5,7 @@ import {
   rewrapJournalKeyBundle,
   changePassword as apiChangePassword,
 } from "../services/api";
+import { trackEvent } from "../services/events";
 import {
   JournalCryptoError,
   createKeyBundle,
@@ -77,6 +78,8 @@ function consumeStagedSecret() {
 
 export function JournalKeyProvider({ children }) {
   const [status, setStatus] = useState("loading");
+  // That it opened, nothing else: the key and every entry stay on this device.
+  useEffect(() => { if (status === "unlocked") trackEvent("journal_unlocked"); }, [status]);
   const [bundle, setBundle] = useState(null);
   const [error, setError] = useState(null);
   // Set when a recovery unlock worked but the follow-up re-wrap didn't. The

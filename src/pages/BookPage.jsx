@@ -16,6 +16,7 @@ import {
   BookActions, BookHeader, EarlierReadCard, EchoList, FeelingsList, Firsts, KeptLine,
   NotesBody, ReadDiff, ReadSwitcher, SetDownReasons,
 } from "../components/book/BookSections";
+import { trackEvent } from "../services/events";
 import "./BookPage.css";
 
 /**
@@ -52,6 +53,7 @@ export default function BookPage() {
     } catch (err) { setError(err); }
   }, [entryId]);
   useEffect(() => { load(readParam); }, [load, readParam]);
+  useEffect(() => { trackEvent("book_page_opened"); }, [entryId]);
 
   useHead({ title: view ? `${view.entry.title} — Bibliome` : "Bibliome", robots: "noindex, nofollow" });
   const showToast = (message) => { setToast(message); setTimeout(() => setToast(null), 4000); };

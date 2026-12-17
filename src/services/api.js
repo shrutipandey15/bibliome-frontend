@@ -1116,11 +1116,12 @@ export async function getDigest(period) {
 
 // Click-through for the digest's success metric: "open", a section kind, or
 // "action". Best effort — a lost click is never worth an error on screen.
-export async function recordDigestClick(period, section) {
+// `source`: "push" when the page was opened from the push notification.
+export async function recordDigestClick(period, section, source) {
   try {
     await apiFetch(`/digest/${encodeURIComponent(period)}/click`, {
       method: "POST",
-      body: JSON.stringify({ section }),
+      body: JSON.stringify(source ? { section, source } : { section }),
     });
   } catch { /* ignore */ }
 }
@@ -1152,6 +1153,14 @@ export async function answerQuestion(period, body) {
 // Admin: digest click-through per section type, over the last `weeks` weeks.
 export async function getDigestClicks(weeks = 8) {
   return apiGet(`/admin/digest/clicks?weeks=${weeks}`);
+}
+
+// Admin: the sign-up funnel (optionally one sign-up month, "YYYY-MM") and each
+// usage event's count over the last `days` days. Aggregates only.
+export async function getAdminEvents(month, days = 30) {
+  const q = new URLSearchParams({ days: String(days) });
+  if (month) q.set("month", month);
+  return apiGet(`/admin/events?${q}`);
 }
 
 // Admin: shared weekly-question notes waiting for review, and the verdict.

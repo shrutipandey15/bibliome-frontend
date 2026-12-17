@@ -51,6 +51,7 @@ import { findDuplicateEntry, foldText } from "./utils/findDuplicate";
 import { takeReturn } from "./services/pendingInvite";
 import SignedOutRoot from "./components/SignedOutRoot";
 import { autoSubscribeIfGranted } from "./services/push";
+import { trackEvent } from "./services/events";
 import "./App.css";
 
 const AdminPage = lazy(() => import("./pages/AdminPage"));
@@ -774,6 +775,8 @@ function Dashboard() {
     [entries, analytics.profile],
   );
   const [showReadFor, setShowReadFor] = useState(false);
+
+  useEffect(() => { if (tab === "dna") trackEvent("dna_opened"); }, [tab]);
 
   useEffect(() => {
     if (tab !== "dna") return;
