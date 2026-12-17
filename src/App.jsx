@@ -130,7 +130,7 @@ function avatarInitial(user) {
 // `ribbonOnly`: on routes other than the Dashboard, which draw their own phone
 // tab bar — the header's tabs then stay the desktop ribbon, so a phone never
 // gets two bottom bars.
-export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onRevealDNA, canGenerate, generating, navigate, fabHidden, ribbonOnly = false }) {
+export function ReadingRoomHeader({ user, tab, onAddBook, onRevealDNA, canGenerate, generating, navigate, fabHidden, ribbonOnly = false }) {
   const initial = avatarInitial(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
@@ -154,10 +154,10 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
               only control here that CREATES anything, and burying the one
               action that makes the app worth opening is how a reader ends up
               with an empty shelf. */}
+          {/* One Add book (§11 item 2): it searches first, and each result
+              offers Want to read (one tap, nothing asked) or Log it (the form).
+              Shelving stays its own act; it just no longer needs its own button. */}
           <button className="btn primary rr-wide-only" onClick={onAddBook}>Add book</button>
-          {/* Shelving is a different act from logging a reading, so it gets its
-              own control rather than a mode inside the add-book modal [B2.2]. */}
-          <button className="btn secondary rr-wide-only" onClick={onShelveBook}>Add to read</button>
           {/* No "Read your DNA" here: the hero carries the one on this page. */}
           {/* Resonance's whole entry point. Renders NOTHING unless the reader
               has a match — no tab, no permanent affordance, no count. A reader
@@ -245,13 +245,14 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onShelveBook, onReveal
                 <span>{generating ? "Reading your DNA…" : "Read your DNA"}</span>
               </button>
             )}
-            {/* The FAB below is add-book, the one control that must never be
-                buried. Shelving is the quieter sibling of it, so it lives here
-                rather than fighting for a second FAB. [B2.2] */}
-            <button className="rr-sheet-item" onClick={fromSheet(onShelveBook)}>
-              <Plus size={18} />
-              <span>Add to reading list</span>
-            </button>
+            {/* Add book is the + button on the shelf. Pages that draw no + of
+                their own (ribbonOnly) keep it here, so a phone can always add. */}
+            {ribbonOnly && (
+              <button className="rr-sheet-item" onClick={fromSheet(onAddBook)}>
+                <Plus size={18} />
+                <span>Add book</span>
+              </button>
+            )}
             <button className="rr-sheet-item" onClick={fromSheet(() => navigate("/me"))}>
               <User size={18} />
               <span>Profile</span>
@@ -559,7 +560,7 @@ const STACK_COPY = {
   },
   pile: {
     title: "Want to read",
-    empty: "Nothing waiting. Add one with “Add to read”.",
+    empty: "Nothing waiting. Add one with “Add book”.",
     noMatch: "Nothing in Want to read matches",
     other: "Read",
   },
@@ -689,7 +690,9 @@ function Dashboard() {
   // The feeling a new book starts with, when opened from Patterns' "not tagged
   // yet". Cleared whenever the form closes, so no other way in inherits it.
   const [newFeeling, setNewFeeling] = useState(null);
-  useEffect(() => { if (!modal) setNewFeeling(null); }, [modal]);
+  // ...and the book picked with "Log it" in Add book's search (§11 item 2).
+  const [newBook, setNewBook] = useState(null);
+  useEffect(() => { if (!modal) { setNewFeeling(null); setNewBook(null); } }, [modal]);
   const [finishTarget, setFinishTarget] = useState(null);
   const [checkinTarget, setCheckinTarget] = useState(null);
   const [showImport, setShowImport] = useState(false);
@@ -930,8 +933,7 @@ function Dashboard() {
       <ReadingRoomHeader
         user={user}
         tab={tab}
-        onAddBook={() => setModal("new")}
-        onShelveBook={() => setShowTbr(true)}
+        onAddBook={() => setShowTbr(true)}
         onRevealDNA={handleGenerateDNA}
         canGenerate={canGenerate}
         generating={generating}
@@ -1083,6 +1085,7 @@ function Dashboard() {
             key={modal === "new" ? "new" : modal.id}
             entry={modal === "new" ? null : modal}
             initialFeeling={modal === "new" ? newFeeling : null}
+            initialBook={modal === "new" ? newBook : null}
             onSave={handleSaveEntry}
             onDelete={handleDeleteEntry}
             onClose={closeEntryModal}
@@ -1120,11 +1123,15 @@ function Dashboard() {
       {showTbr && (
         <Modal
           onClose={() => setShowTbr(false)}
-          ariaLabel="Add to reading list"
+          ariaLabel="Add a book"
           className="rr-modal-card"
           backdropClassName="rr-modal-backdrop"
         >
-          <TbrQuickAdd onClose={() => setShowTbr(false)} />
+          <TbrQuickAdd
+            onClose={() => setShowTbr(false)}
+            onLog={(book) => { setShowTbr(false); setNewBook(book); setModal("new"); }}
+            onManual={() => { setShowTbr(false); setModal("new"); }}
+          />
         </Modal>
       )}
 
@@ -1178,10 +1185,12 @@ function Dashboard() {
   );
 }
 
-/* Add book / Add to read, opened over whatever page the reader is on (ui brief 3)
-   rather than sending them to the shelf first. A new book still lands on its own
-   page, exactly as from the shelf. */
-function AddInPlace({ kind, onClose }) {
+/* Add book, opened over whatever page the reader is on (ui brief 3) rather than
+   sending them to the shelf first: the search, then the form for "Log it" or a
+   book added by hand. A new book still lands on its own page, as from the shelf. */
+function AddInPlace({ onClose }) {
+  // null: the search · { book }: the form, with that book or none filled in.
+  const [form, setForm] = useState(null);
   const { entries, addEntry } = useJournal();
   const navigate = useNavigate();
   const [error, setError] = useState(null);
@@ -1198,10 +1207,10 @@ function AddInPlace({ kind, onClose }) {
       navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(null, data) } });
     }
   };
-  if (kind === "tbr") {
+  if (!form) {
     return (
-      <Modal onClose={onClose} ariaLabel="Add to reading list" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
-        <TbrQuickAdd onClose={onClose} />
+      <Modal onClose={onClose} ariaLabel="Add a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
+        <TbrQuickAdd onClose={onClose} onLog={(book) => setForm({ book })} onManual={() => setForm({ book: null })} />
       </Modal>
     );
   }
@@ -1209,6 +1218,7 @@ function AddInPlace({ kind, onClose }) {
     <Modal onClose={close} ariaLabel="Add a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
       <EntryModal
         entry={null}
+        initialBook={form.book}
         onSave={save}
         onClose={close}
         onDirtyChange={setDirty}
@@ -1221,14 +1231,14 @@ function AddInPlace({ kind, onClose }) {
 }
 
 /* The header on every signed-in route that isn't the Dashboard (which draws its
-   own): the same logo, Add Book / Add to read, bell, settings and profile as the
+   own): the same logo, Add book, bell, settings and profile as the
    shelf (fix brief #21). The tabs stay desktop-only here — phones get the fixed
    bottom bar from each page. */
 export function RouteRibbon() {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [adding, setAdding] = useState(null);
+  const [adding, setAdding] = useState(false);
   if (pathname === "/") return null;
   // The book page (and its edit form) is part of the shelf, so Shelf stays lit.
   const active = pathname.startsWith("/echoes") ? "echoes"
@@ -1239,13 +1249,12 @@ export function RouteRibbon() {
     <ReadingRoomHeader
       user={user}
       tab={active}
-      onAddBook={() => setAdding("book")}
-      onShelveBook={() => setAdding("tbr")}
+      onAddBook={() => setAdding(true)}
       canGenerate={false}
       navigate={navigate}
       ribbonOnly
     />
-    {adding && <AddInPlace kind={adding} onClose={() => setAdding(null)} />}
+    {adding && <AddInPlace onClose={() => setAdding(false)} />}
     </>
   );
 }

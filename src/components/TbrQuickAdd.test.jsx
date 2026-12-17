@@ -11,20 +11,26 @@ import { JournalContext } from "../contexts/JournalContext";
 const BOOK = { title: "Piranesi", author: "Susanna Clarke", cover_url: null, isbn: null };
 
 function renderWith({ shelveBook = vi.fn().mockResolvedValue(true), entries = [] } = {}) {
+  const onLog = vi.fn();
+  const onManual = vi.fn();
   render(
     <JournalContext.Provider value={{ entries, shelveBook }}>
-      <TbrQuickAdd onClose={vi.fn()} />
+      <TbrQuickAdd onClose={vi.fn()} onLog={onLog} onManual={onManual} />
     </JournalContext.Provider>
   );
-  return { shelveBook };
+  return { shelveBook, onLog, onManual };
 }
+
+// The row's Want to read button (its label follows its state); Log it is the other.
+const want = () => screen.getAllByRole("button", { name: /piranesi/i })
+  .find((b) => !/^log it/i.test(b.getAttribute("aria-label")));
 
 async function search(term = "piranesi") {
   await userEvent.type(screen.getByLabelText(/search books/i), term);
   return waitFor(() => screen.getByText("Piranesi"), { timeout: 3000 });
 }
 
-describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
+describe("Add book search: Want to read [B2.2] and Log it [§11 item 2]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     searchBooks.mockResolvedValue([BOOK]);
@@ -34,7 +40,7 @@ describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
     const { shelveBook } = renderWith();
     await search();
 
-    await userEvent.click(screen.getByRole("button", { name: /piranesi/i }));
+    await userEvent.click(want());
 
     await waitFor(() => expect(shelveBook).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Piranesi", author: "Susanna Clarke" })
@@ -47,9 +53,9 @@ describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
   it("stays open after an add, so shelving three books is one search", async () => {
     renderWith();
     await search();
-    await userEvent.click(screen.getByRole("button", { name: /piranesi/i }));
+    await userEvent.click(want());
 
-    await screen.findByText(/on your list/i);
+    await screen.findByText(/^added$/i);
     expect(screen.getByLabelText(/search books/i)).toBeInTheDocument();
   });
 
@@ -58,10 +64,10 @@ describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
     // must reflect that instead of claiming a new add.
     renderWith({ shelveBook: vi.fn().mockResolvedValue(false) });
     await search();
-    await userEvent.click(screen.getByRole("button", { name: /piranesi/i }));
+    await userEvent.click(want());
 
     expect(await screen.findByText(/already there/i)).toBeInTheDocument();
-    expect(screen.queryByText(/on your list/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^added$/i)).not.toBeInTheDocument();
   });
 
   it("pre-marks a book already on the shelf before it is tapped", async () => {
@@ -71,7 +77,7 @@ describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
     await search();
 
     expect(screen.getByText(/already there/i)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /piranesi/i }));
+    await userEvent.click(want());
     expect(shelveBook).not.toHaveBeenCalled();
   });
 
@@ -83,7 +89,7 @@ describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
     renderWith({ shelveBook });
     await search();
 
-    const row = screen.getByRole("button", { name: /piranesi/i });
+    const row = want();
     await userEvent.click(row);
     await userEvent.click(row);
     resolve(true);
@@ -94,8 +100,25 @@ describe("TbrQuickAdd [B2.2 — TBR fast-add]", () => {
   it("surfaces a failure instead of pretending the book was shelved", async () => {
     renderWith({ shelveBook: vi.fn().mockRejectedValue(new Error("offline")) });
     await search();
-    await userEvent.click(screen.getByRole("button", { name: /piranesi/i }));
+    await userEvent.click(want());
 
     expect(await screen.findByText(/try again/i)).toBeInTheDocument();
+  });
+
+  it("Log it hands the book to the full form, and shelves nothing", async () => {
+    const { shelveBook, onLog } = renderWith();
+    await search();
+    await userEvent.click(screen.getByRole("button", { name: "Log it: Piranesi" }));
+    expect(onLog).toHaveBeenCalledWith(BOOK);
+    expect(shelveBook).not.toHaveBeenCalled();
+  });
+
+  it("offers adding a book by hand, found or not", async () => {
+    searchBooks.mockResolvedValue([]);
+    const { onManual } = renderWith();
+    await userEvent.type(screen.getByLabelText(/search books/i), "zzzz");
+    expect(await screen.findByText("Nothing found.", {}, { timeout: 3000 })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /add it by hand/i }));
+    expect(onManual).toHaveBeenCalled();
   });
 });

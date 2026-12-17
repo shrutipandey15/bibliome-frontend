@@ -515,3 +515,16 @@ describe("EntryModal — a new book opened from a feeling", () => {
     expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(1);
   });
 });
+
+describe("EntryModal — a new book picked with Log it (§11 item 2)", () => {
+  it("arrives filled in, without reopening the title search", async () => {
+    const { searchBooks } = await import("../services/api");
+    searchBooks.mockClear();
+    render(<EntryModal entry={null} initialBook={{ title: "Piranesi", author: "Susanna Clarke", cover_url: null, isbn: null }}
+      onSave={() => {}} onClose={() => {}} />);
+    expect(screen.getByDisplayValue("Piranesi")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Susanna Clarke")).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 800));   // past the search debounce
+    expect(searchBooks).not.toHaveBeenCalled();
+  });
+});

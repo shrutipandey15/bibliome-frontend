@@ -62,18 +62,29 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
   padding: 8px;
-  background: none;
-  border: none;
   border-bottom: 1px solid var(--rule);
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
 }
-.tbr-quick-row:hover:not(:disabled) { background: rgba(0, 0, 0, 0.04); }
-.tbr-quick-row:disabled { cursor: default; opacity: 0.72; }
+
+/* Two actions per row: Want to read is the quiet one-tap, Log it the way into
+   the full form. Both text buttons, so the row reads as a list, not a toolbar. */
+.tbr-quick-want, .tbr-quick-log, .tbr-quick-manual {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tbr-quick-want:hover:not(:disabled), .tbr-quick-log:hover { border-color: var(--ink-soft); }
+.tbr-quick-want:disabled { cursor: default; color: var(--ink-faint); border-color: transparent; }
+.tbr-quick-row.is-error .tbr-quick-want { color: var(--danger, #b3261e); }
+.tbr-quick-manual { margin-top: 14px; border: none; padding-left: 2px; color: var(--ink-soft); }
+.tbr-quick-manual:hover { color: var(--ink); }
 
 .tbr-quick-cover {
   width: 34px;
@@ -105,23 +116,17 @@
   color: var(--ink-faint);
 }
 
-.tbr-quick-state {
-  flex: none;
-  font-size: 12px;
-  letter-spacing: normal;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.tbr-quick-row.is-added .tbr-quick-state,
-.tbr-quick-row.is-already .tbr-quick-state { color: var(--ink-faint); }
-.tbr-quick-row.is-error .tbr-quick-state { color: var(--danger, #b3261e); opacity: 1; }
-
 @media (max-width: 640px) {
   .tbr-quick { width: 100%; padding: 14px; }
+  .tbr-quick-row { flex-wrap: wrap; }
+  /* The two actions drop under the title, side by side, rather than squeezing it. */
+  .tbr-quick-meta { flex-basis: calc(100% - 46px); }
+  .tbr-quick-want { margin-left: 46px; }
 }
 
 /* 390px pass, fix brief 2: the search field was 39px, the × 20x22. */
 @media (pointer: coarse) {
   .tbr-quick-input { min-height: 44px; }
   .tbr-quick-close { min-width: 44px; min-height: 44px; }
+  .tbr-quick-want, .tbr-quick-log, .tbr-quick-manual { min-height: 44px; }
 }

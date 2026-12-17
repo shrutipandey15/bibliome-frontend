@@ -1,5 +1,5 @@
 // Fix brief #21: on Journal, Resonance, Settings and /me the logo and the Add
-// Book / To Read buttons disappeared — those routes only drew the tab ribbon.
+// Book button disappeared — those routes only drew the tab ribbon.
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -29,17 +29,27 @@ const at = (path) => render(
 
 describe("the header on every page", () => {
   for (const path of ["/journal", "/resonance", "/settings", "/me"]) {
-    it(`${path} has the logo and the add buttons`, () => {
+    it(`${path} has the logo and the one Add book`, () => {
       at(path);
       expect(screen.getByText("Biblio", { exact: false })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /^add book$/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /^add to read$/i })).toBeInTheDocument();
+      // §11 item 2: Want to read lives inside Add book's search now.
+      expect(screen.queryByRole("button", { name: /add to read/i })).not.toBeInTheDocument();
     });
   }
 
-  it("Add Book opens the form in place, without leaving the page (ui brief 3)", async () => {
+  it("Add Book opens the search in place, without leaving the page (ui brief 3)", async () => {
     at("/journal");
     await userEvent.click(screen.getByRole("button", { name: /^add book$/i }));
+    expect(screen.getByLabelText(/search books/i)).toBeInTheDocument();
+    expect(screen.getByTestId("where")).toHaveTextContent("/journal");
+  });
+
+  it("…and Add it by hand opens the full form there too", async () => {
+    at("/journal");
+    await userEvent.click(screen.getByRole("button", { name: /^add book$/i }));
+    await userEvent.click(screen.getByRole("button", { name: /add it by hand/i }));
+    expect(screen.queryByLabelText(/search books/i)).not.toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Add a book" })).toBeInTheDocument();
     expect(screen.getByTestId("where")).toHaveTextContent("/journal");
   });

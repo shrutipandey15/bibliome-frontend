@@ -7,7 +7,12 @@ const DEBOUNCE_MS = 400;
 const MAX_RESULTS = 6;
 
 /**
- * TBR fast-add [B2.2] — search, one tap, done.
+ * Add book (§11 item 2): the one way in from the header and the + button. Search
+ * first; each result offers "Want to read" (the TBR fast-add below, unchanged)
+ * and "Log it" (the full form, book filled in, via `onLog`). `onManual` opens
+ * the empty form for a book search can't find.
+ *
+ * Want to read [B2.2] — search, one tap, done.
  *
  * The whole point is what it does NOT do. No modal, no emotion picker, no
  * intensity slider, no save button: the reader hasn't read this book, so there
@@ -16,7 +21,7 @@ const MAX_RESULTS = 6;
  * shelving three books in a row, and a surface that dismisses itself after each
  * one turns that into three searches.
  */
-export default function TbrQuickAdd({ onClose }) {
+export default function TbrQuickAdd({ onClose, onLog, onManual }) {
   const { entries, shelveBook } = useJournal();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -62,7 +67,7 @@ export default function TbrQuickAdd({ onClose }) {
   );
 
   return (
-    <div className="tbr-quick" role="dialog" aria-label="Add to reading list">
+    <div className="tbr-quick" role="dialog" aria-label="Add a book">
       <div className="tbr-quick-bar">
         <input
           ref={inputRef}
@@ -71,7 +76,7 @@ export default function TbrQuickAdd({ onClose }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && onClose?.()}
-          placeholder="Search a book to shelve…"
+          placeholder="Search a book…"
           aria-label="Search books"
         />
         {onClose && (
@@ -82,9 +87,7 @@ export default function TbrQuickAdd({ onClose }) {
       {searching && <p className="tbr-quick-hint">Searching…</p>}
 
       {!searching && query.trim().length >= 2 && results.length === 0 && (
-        <p className="tbr-quick-hint">
-          Nothing found. You can still add it in full from “Add book”.
-        </p>
+        <p className="tbr-quick-hint">Nothing found.</p>
       )}
 
       <ul className="tbr-quick-results">
@@ -93,33 +96,49 @@ export default function TbrQuickAdd({ onClose }) {
           const state = rowState[key]
             || (shelved.has(normKey(book.title, book.author)) ? "already" : "idle");
           return (
-            <li key={key}>
+            <li key={key} className={`tbr-quick-row is-${state}`}>
+              {book.cover_url
+                ? <img className="tbr-quick-cover" src={book.cover_url} alt="" loading="lazy" />
+                : <span className="tbr-quick-cover tbr-quick-cover-blank" aria-hidden="true" />}
+              <span className="tbr-quick-meta">
+                <span className="tbr-quick-title">{book.title}</span>
+                {book.author && <span className="tbr-quick-author">{book.author}</span>}
+              </span>
+              {/* Want to read: one tap, nothing else asked, and the search stays
+                  open. Log it: the full form, with this book filled in. */}
               <button
-                className={`tbr-quick-row is-${state}`}
+                type="button"
+                className="tbr-quick-want"
                 onClick={() => add(book, key)}
                 disabled={state === "adding" || state === "added" || state === "already"}
+                aria-label={`${LABEL[state]}: ${book.title}`}
               >
-                {book.cover_url
-                  ? <img className="tbr-quick-cover" src={book.cover_url} alt="" loading="lazy" />
-                  : <span className="tbr-quick-cover tbr-quick-cover-blank" aria-hidden="true" />}
-                <span className="tbr-quick-meta">
-                  <span className="tbr-quick-title">{book.title}</span>
-                  {book.author && <span className="tbr-quick-author">{book.author}</span>}
-                </span>
-                <span className="tbr-quick-state">{LABEL[state]}</span>
+                {LABEL[state]}
               </button>
+              {onLog && (
+                <button type="button" className="tbr-quick-log" onClick={() => onLog(book)}
+                  aria-label={`Log it: ${book.title}`}>
+                  Log it
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
+
+      {onManual && (
+        <button type="button" className="tbr-quick-manual" onClick={onManual}>
+          Not here? Add it by hand →
+        </button>
+      )}
     </div>
   );
 }
 
 const LABEL = {
-  idle: "+ Shelve",
+  idle: "Want to read",
   adding: "…",
-  added: "On your list",
+  added: "Added",
   already: "Already there",
   error: "Try again",
 };

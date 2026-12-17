@@ -150,11 +150,14 @@ export default function EntryModal({
   // A new book opened from a "not tagged yet" feeling on Patterns starts with
   // that feeling chosen (handoff D).
   initialFeeling = null,
+  // A new book picked in Add book's search ("Log it", §11 item 2): its title,
+  // author, cover and isbn arrive filled in, as if chosen from this form's search.
+  initialBook = null,
 }) {
-  const [title, setTitle] = useState(entry?.title || "");
-  const [author, setAuthor] = useState(entry?.author || "");
-  const [coverUrl, setCoverUrl] = useState(entry?.cover_url || "");
-  const [isbn, setIsbn] = useState(entry?.isbn || "");
+  const [title, setTitle] = useState(entry?.title || initialBook?.title || "");
+  const [author, setAuthor] = useState(entry?.author || initialBook?.author || "");
+  const [coverUrl, setCoverUrl] = useState(entry?.cover_url || initialBook?.cover_url || "");
+  const [isbn, setIsbn] = useState(entry?.isbn || initialBook?.isbn || "");
   // Per-emotion intensity [Part B]: each tagged emotion carries its own 1–10
   // strength. Round-trips from EmotionOut.strength on edit.
   const [emotions, setEmotions] = useState(
@@ -270,6 +273,10 @@ export default function EntryModal({
   useEffect(() => {
     if (isEditing.current) return;
     if (justSelected.current) { justSelected.current = false; return; }
+    // A book handed in already chosen (Log it) doesn't reopen the search while
+    // its title is untouched. A compare, not a one-shot flag, so it holds when
+    // an effect runs twice.
+    if (initialBook && title === initialBook.title) return;
     if (title.length < 3) { setSearchResults([]); setShowResults(false); return; }
     setSearching(true);
     clearTimeout(searchTimeout.current);
