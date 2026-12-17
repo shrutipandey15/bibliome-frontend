@@ -768,21 +768,6 @@ function Dashboard() {
     if (dnaSection === "patterns") ensureFresh("patterns");
   }, [tab, dnaSection, ensureFresh]);
 
-  // Ask "what do you read for?" ONCE — at the moment the user first opens DNA,
-  // a natural point of curiosity. Skippable, editable later in settings. [F7.7]
-  useEffect(() => {
-    if (tab !== "dna") return;
-    // Wait for the profile: `reads_for` lives on it, so asking before it lands
-    // means asking every reader who HAS answered but whose localStorage flag is
-    // gone (new device, cleared storage, reinstalled PWA) — the `answered`
-    // guard below can only work once there is a profile to read it from.
-    if (!analytics.profile) return;
-    let asked = true;
-    try { asked = !!localStorage.getItem("bibliome_readfor_asked"); } catch { /* ignore */ }
-    const answered = (analytics.profile.reads_for || []).length > 0;
-    if (!asked && !answered) setShowReadFor(true);
-  }, [tab, analytics.profile]);
-
   const showToast = (message, type = "error") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
@@ -890,14 +875,12 @@ function Dashboard() {
     try { await generate(); setTab("dna"); showToast("Your DNA is ready.", "success"); }
     catch (err) { showToast(err.message || "Failed to generate DNA"); }
   };
-  const markReadForAsked = () => { try { localStorage.setItem("bibliome_readfor_asked", "1"); } catch { /* ignore */ } };
   const handleSaveReadFor = async (values) => {
     await setReadFor(values);              // let errors surface inline in ReadForQuestion
-    markReadForAsked();
     setShowReadFor(false);
     showToast("Saved. The app will watch for the gap.", "success");
   };
-  const skipReadFor = () => { markReadForAsked(); setShowReadFor(false); };
+  const skipReadFor = () => setShowReadFor(false);
 
   if (loading) return <div className="loading-screen"><div className="loading-text">Loading library...</div></div>;
 
