@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
 import { chipStyle, inkOf } from "./services/contrast";
-import { Settings, MoreHorizontal, Sun, Moon, User, Sparkles, Plus, ChevronDown, LayoutGrid, Rows3, Search } from "lucide-react";
+import { Settings, Sun, Moon, User, Sparkles, Plus, Layers, Mail, MailOpen, ChevronDown, LayoutGrid, Rows3, Search } from "lucide-react";
 import { Routes, Route, Link, useNavigate, Navigate, Outlet, useSearchParams, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
 import { useJournal, JournalProvider } from "./contexts/JournalContext";
@@ -11,7 +11,6 @@ import { useHead } from "./hooks/useHead";
 import useAppUpdate from "./hooks/useAppUpdate";
 import UpdateBanner from "./components/UpdateBanner";
 import { startRealtime, stopRealtime } from "./services/realtime";
-import ThemeToggle from "./components/ThemeToggle";
 import TabBar from "./components/TabBar";
 import { PrivateJournalProvider } from "./contexts/PrivateJournalContext";
 import { addCollectionItem, getEmotionVocab, setReadFor, getDNAProfile, getNotificationPrefs, updateNotificationPrefs } from "./services/api";
@@ -31,7 +30,7 @@ import MirrorCard from "./components/MirrorCard";
 import ImportModal from "./components/ImportModal";
 import WelcomeModal from "./components/WelcomeModal";
 import NotificationCenter from "./components/notifications/NotificationCenter";
-import ResonanceMark from "./components/resonance/ResonanceMark";
+import { useResonanceSignal } from "./components/resonance/ResonanceMark";
 import DNAView from "./components/dna/DNAView";
 import DigestLetterPin from "./components/DigestLetterPin";
 import { FactBookmark, FactSlip, useTodayFact } from "./components/facts/FactBookmark";
@@ -134,6 +133,7 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onRevealDNA, canGenera
   const initial = avatarInitial(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const resonance = useResonanceSignal();
   const showDNA = canGenerate && tab !== "dna";
 
   // Every sheet row closes the sheet on the way out. Navigations unmount it
@@ -150,58 +150,27 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onRevealDNA, canGenera
         </div>
         <div className="rr-actions">
           {/* Wide screens only — below 640 this is the .rr-fab above the tab
-              bar instead. It never goes into the `⋯` sheet, though: it is the
-              only control here that CREATES anything, and burying the one
-              action that makes the app worth opening is how a reader ends up
-              with an empty shelf. */}
+              bar instead. It never goes into the menu: it is the only control
+              here that CREATES anything. */}
           {/* One Add book (§11 item 2): it searches first, and each result
-              offers Want to read (one tap, nothing asked) or Log it (the form).
-              Shelving stays its own act; it just no longer needs its own button. */}
+              offers Want to read (one tap, nothing asked) or Log it (the form). */}
           <button className="btn primary rr-wide-only" onClick={onAddBook}>Add book</button>
-          {/* No "Read your DNA" here: the hero carries the one on this page. */}
-          {/* Resonance's whole entry point. Renders NOTHING unless the reader
-              has a match — no tab, no permanent affordance, no count. A reader
-              who has never matched will not know the feature is there, which is
-              the intended amount of pressure. */}
-          <ResonanceMark />
-          {/* Stays out of the overflow sheet on purpose. It carries an unread
-              dot that has to be visible to mean anything, and it opens a Modal
-              of its own — nesting that inside the sheet would mean two stacked
-              dialogs and two focus traps. It is also the single instance that
-              owns the notification poll; a second copy inside the sheet would
-              double the request rate. */}
+          {/* Stays out of the menu on purpose. It carries an unread dot that has
+              to be visible to mean anything, and it opens a Modal of its own. It
+              is also the single instance that owns the notification poll. */}
           <NotificationCenter />
-          <ThemeToggle className="rr-theme-toggle rr-wide-only" />
-          {/* Settings was behind the avatar and the study behind a `◐`, which is
-              backwards: everywhere else on the web the avatar is you, and a gear
-              is settings. Nobody was going to read a half-filled circle as "your
-              study", and it sat beside three other unlabelled glyphs. */}
+          {/* §11 item 1: the avatar opens the one menu, on every width — Profile,
+              Collections, Resonance, Settings, theme. It replaces the gear, the
+              theme glyph, the Resonance envelope and the phone's `⋯`. */}
           <button
-            className="rr-theme-toggle rr-wide-only"
-            onClick={() => navigate("/settings")}
-            data-tip="Settings"
-            aria-label="Settings"
-          >
-            <Settings size={17} />
-          </button>
-          <button
-            className="rr-avatar rr-wide-only"
-            onClick={() => navigate("/me")}
-            data-tip="Profile"
-            aria-label="Profile"
-          >
-            {initial}
-          </button>
-          {/* The mirror image of .rr-wide-only: only ever visible once the four
-              controls above have been folded away. */}
-          <button
-            className="rr-theme-toggle rr-more-btn"
+            className="rr-avatar"
             onClick={() => setMenuOpen(true)}
             aria-haspopup="dialog"
-            title="More"
-            aria-label="More"
+            data-tip="Menu"
+            aria-label={resonance === "new" ? "Menu, a Resonance letter is waiting" : "Menu"}
           >
-            <MoreHorizontal size={18} />
+            {initial}
+            {resonance === "new" && <span className="unread-dot unread-dot--corner" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -233,22 +202,23 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onRevealDNA, canGenera
       {menuOpen && (
         <Modal
           onClose={() => setMenuOpen(false)}
-          ariaLabel="More actions"
-          className="rr-modal-card"
-          backdropClassName="rr-modal-backdrop"
+          ariaLabel="Menu"
+          className="rr-modal-card rr-menu-card"
+          backdropClassName="rr-modal-backdrop rr-menu-backdrop"
         >
           <div className="rr-sheet">
-            <div className="label rr-sheet-head">more</div>
+            <div className="label rr-sheet-head">{user?.display_name || user?.username || "menu"}</div>
+            {/* Phones only: on wide screens the hero and the header carry these. */}
             {showDNA && (
-              <button className="rr-sheet-item" onClick={fromSheet(onRevealDNA)} disabled={generating}>
+              <button className="rr-sheet-item rr-narrow-only" onClick={fromSheet(onRevealDNA)} disabled={generating}>
                 <Sparkles size={18} />
                 <span>{generating ? "Reading your DNA…" : "Read your DNA"}</span>
               </button>
             )}
-            {/* Add book is the + button on the shelf. Pages that draw no + of
-                their own (ribbonOnly) keep it here, so a phone can always add. */}
+            {/* Pages that draw no + of their own (ribbonOnly) keep Add book here,
+                so a phone can always add. */}
             {ribbonOnly && (
-              <button className="rr-sheet-item" onClick={fromSheet(onAddBook)}>
+              <button className="rr-sheet-item rr-narrow-only" onClick={fromSheet(onAddBook)}>
                 <Plus size={18} />
                 <span>Add book</span>
               </button>
@@ -257,13 +227,22 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onRevealDNA, canGenera
               <User size={18} />
               <span>Profile</span>
             </button>
+            <button className="rr-sheet-item" onClick={fromSheet(() => navigate("/collections"))}>
+              <Layers size={18} />
+              <span>Collections</span>
+            </button>
+            {/* Only once there is a match, as before: no match, no row. */}
+            {resonance && (
+              <button className="rr-sheet-item" onClick={fromSheet(() => navigate("/resonance"))}>
+                {resonance === "new" ? <Mail size={18} /> : <MailOpen size={18} />}
+                <span>Resonance</span>
+                {resonance === "new" && <span className="unread-dot rr-sheet-dot" aria-label="something is waiting" />}
+              </button>
+            )}
             <button className="rr-sheet-item" onClick={fromSheet(() => navigate("/settings"))}>
               <Settings size={18} />
               <span>Settings</span>
             </button>
-            {/* Not <ThemeToggle/>: that renders a bare icon button, which in a
-                sheet of labelled rows would be the one target you can't read.
-                Same context, same toggleTheme — just given a label. */}
             <button className="rr-sheet-item" onClick={fromSheet(toggleTheme)}>
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
               <span>Switch to {theme === "dark" ? "Vellum" : "Lamplight"}</span>

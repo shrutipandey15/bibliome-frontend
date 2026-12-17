@@ -3,11 +3,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 
 vi.mock("./contexts/AuthContext", () => ({ useAuth: () => ({ user: { display_name: "Shruti" }, authed: true }) }));
 vi.mock("./components/notifications/NotificationCenter", () => ({ default: () => null }));
-vi.mock("./components/resonance/ResonanceMark", () => ({ default: () => null }));
+const resonance = vi.hoisted(() => ({ state: null }));
+vi.mock("./components/resonance/ResonanceMark", () => ({ useResonanceSignal: () => resonance.state }));
 // The add form searches books and lists collections over the network.
 vi.mock("./services/api", async (orig) => ({ ...(await orig()), searchBooks: vi.fn().mockResolvedValue([]), getMyProfile: vi.fn(() => new Promise(() => {})) }));
 import { RouteRibbon } from "./App";
@@ -57,5 +59,27 @@ describe("the header on every page", () => {
   it("Shelf stays the active tab on a book page", () => {
     at("/book/abc");
     expect(screen.getByRole("link", { name: /shelf/i })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("the avatar opens one menu: Profile, Collections, Settings, theme — no Resonance without a match", async () => {
+    resonance.state = null;
+    at("/journal");
+    expect(screen.queryByRole("button", { name: /^settings$/i })).not.toBeInTheDocument();   // no header gear
+    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const menu = screen.getByRole("dialog", { name: "Menu" });
+    const rows = within(menu).getAllByRole("button").map((b) => b.textContent);
+    expect(rows).toEqual(expect.arrayContaining(["Profile", "Collections", "Settings"]));
+    expect(rows.some((r) => /resonance/i.test(r))).toBe(false);
+    await userEvent.click(within(menu).getByRole("button", { name: "Collections" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/collections");
+  });
+
+  it("Resonance joins the menu once matched, and the avatar says when a letter waits", async () => {
+    resonance.state = "new";
+    at("/journal");
+    await userEvent.click(screen.getByRole("button", { name: /a resonance letter is waiting/i }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Menu" })).getByRole("button", { name: /resonance/i }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/resonance");
+    resonance.state = null;
   });
 });

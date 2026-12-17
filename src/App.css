@@ -138,16 +138,24 @@
   .dna-tabnav-btn { flex: 1 1 0; padding: 9px 10px; font-size: 14px; text-align: center; }
 }
 
-/* The header's two halves. Everything foldable carries .rr-wide-only; the `⋯`
-   that replaces them carries .rr-more-btn. They are exact complements, so the
-   header can never show both sets or neither.
-
-   Scoped to .rr-actions for the same specificity reason as .rr-wide-only below:
-   the `⋯` also carries .rr-theme-toggle, whose `display: inline-flex` is a later
-   rule in this very file at equal (0,1,0) weight, so a bare `.rr-more-btn` lost
-   the tie and the button showed on desktop. (0,2,0) settles it, and the mobile
-   rule is scoped the same way so it can still win inside the media query. */
-.rr-actions .rr-more-btn { display: none; }
+/* The avatar menu (§11 item 1). On a phone it is the bottom sheet every dialog
+   becomes there; on wider screens it drops from the avatar instead of opening
+   mid-screen, with no dimmed page behind it — a menu, not an interruption. */
+.rr-sheet-dot { position: static; margin-left: auto; }
+.rr-menu-card .rr-sheet { padding: 10px 16px 6px; }
+.rr-menu-card .rr-sheet-head { padding: 0 6px 8px; }
+@media (min-width: 641px) {
+  .modal-backdrop.rr-menu-backdrop {
+    background: transparent;
+    backdrop-filter: none;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 72px var(--gutter-wide) 0;
+  }
+  .modal-card.rr-menu-card { width: 300px; box-shadow: var(--shadow-lg); }
+  .rr-menu-card .rr-sheet { min-width: 0; }
+  .rr-sheet .rr-narrow-only { display: none; }
+}
 
 /* ---------- Overflow sheet ---------- */
 .rr-sheet { min-width: min(360px, 100%); padding: 4px 0; }
@@ -189,6 +197,7 @@
 .rr-avatar:hover { filter: brightness(1.1); }
 .rr-avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rr-avatar {
+  position: relative;   /* the Resonance dot sits on its corner */
   width: 36px; height: 36px; border-radius: 50%;
   background: var(--accent);
   color: var(--bg-page);
@@ -710,7 +719,6 @@
      file above this block, hid correctly. Two selectors (0,2,0) beat `.btn`
      outright and stop depending on import order. */
   .rr-actions .rr-wide-only { display: none; }
-  .rr-actions .rr-more-btn { display: inline-flex; }
   /* The header `+` is gone below 640 (it carries .rr-wide-only) and the .rr-fab
      takes over, so the glyph-swap and the background patch that used to make it
      match its neighbours are both gone with it. */
@@ -1017,15 +1025,6 @@
     min-width: 44px;
     min-height: 44px;
     padding: 10px;
-  }
-  /* Missed in the first pass: this one sets an explicit 34px square, so it was
-     the smallest target in the header. `button.` outranks `.res-mark.is-live`
-     (0,2,0), which would otherwise keep its own sizing context. Its circle and
-     its deliberately faint `is-live` border are left alone — only the box
-     grows. */
-  .rr-actions button.res-mark {
-    width: 44px;
-    height: 44px;
   }
   .rr-view-toggle button {
     min-height: 44px;
