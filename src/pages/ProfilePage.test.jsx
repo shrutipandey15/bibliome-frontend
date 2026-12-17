@@ -67,7 +67,7 @@ describe("ProfilePage self-view [F2.8]", () => {
     render(<ProfilePage />);
     await waitFor(() => screen.getByText("Alice"));
 
-    expect(screen.getByText("registers felt")).toBeInTheDocument();
+    expect(screen.getByText("feelings felt")).toBeInTheDocument();
     // An empty shelf has no average; the figure is absent, never a fabricated 0.
     expect(screen.queryByText("avg intensity")).not.toBeInTheDocument();
   });
@@ -123,7 +123,7 @@ describe("ProfilePage self-view [F2.8]", () => {
     expect(screen.getByText(/nothing shelved yet/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /log your first book/i })).toBeInTheDocument();
     // No figure quad on an empty shelf — not even zeroes.
-    expect(screen.queryByText("registers felt")).not.toBeInTheDocument();
+    expect(screen.queryByText("feelings felt")).not.toBeInTheDocument();
     // And no shelf-naming offer before there is a book to put on one.
     expect(screen.queryByText(/start a shelf/i)).not.toBeInTheDocument();
   });

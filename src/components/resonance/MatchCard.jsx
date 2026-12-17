@@ -93,7 +93,7 @@ export default function MatchCard({ match, onReach, onAccept, onDecline, onOpenT
   const [composing, setComposing] = useState(false);
   const [error, setError] = useState("");
   const { status, direction } = match;
-  const title = titleCase(match.book_title) || "An untitled volume";
+  const title = titleCase(match.book_title) || "An untitled book";
 
   const submitNote = async (note) => {
     setError("");

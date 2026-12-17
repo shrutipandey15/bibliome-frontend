@@ -69,7 +69,7 @@ describe("a search that finds nothing says so", () => {
       return <ReadingRoomStacks {...props} readEntries={[]} pileEntries={pile} filtering="guest" tab={tab} setTab={setTab} />;
     }
     render(<Page />);
-    await userEvent.click(screen.getByRole("button", { name: /1 in TBR/ }));
+    await userEvent.click(screen.getByRole("button", { name: /1 in Want to read/ }));
     expect(screen.getAllByText("The Guest List").length).toBeGreaterThan(0);
   });
 

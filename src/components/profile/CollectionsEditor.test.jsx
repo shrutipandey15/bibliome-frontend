@@ -126,7 +126,7 @@ describe("CollectionsEditor [F2.8]", () => {
     const card = screen.getByRole("button", { name: /Ordered/i });
     expect(card.querySelector("button")).toBeNull();
     // The count and who-can-see-it are on the card, not hidden in the drawer.
-    expect(card).toHaveAccessibleName(/2 volumes, private/i);
+    expect(card).toHaveAccessibleName(/2 books, private/i);
   });
 
   it("asks before deleting a collection", async () => {

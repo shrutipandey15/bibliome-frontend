@@ -172,7 +172,7 @@ function EmptyStudy({ onStart }) {
         This room is written by your reading. Log one book and it starts filling itself.
       </p>
       <ul className="pf-empty-list">
-        <li><b>your figures</b> — volumes, registers felt, how hard things land, what you set down</li>
+        <li><b>your figures</b> — books, feelings felt, how hard things land, what you set down</li>
         <li><b>your signature</b> — the card, after {MIN_BOOKS} books have something to say</li>
         <li><b>your margins</b> — the lines you keep, one per book</li>
         <li><b>your collections</b> — shelves you name yourself, private unless you say otherwise</li>
@@ -460,8 +460,8 @@ export default function ProfilePage() {
         <div className="pf-mast-row">
           {!empty ? (
             <div className="pf-mast-figures">
-              <Figure value={bookCount} label={bookCount === 1 ? "volume" : "volumes"} />
-              <Figure value={profile.registers_felt} label="registers felt" />
+              <Figure value={bookCount} label={bookCount === 1 ? "book" : "books"} />
+              <Figure value={profile.registers_felt} label="feelings felt" />
               <Figure value={profile.avg_intensity} label="avg intensity" />
               <Figure value={profile.set_down} label="set down" quiet tip="didn’t finish" />
             </div>

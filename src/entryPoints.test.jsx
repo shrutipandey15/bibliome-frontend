@@ -63,10 +63,10 @@ describe("Back brings the shelf back as it was left", () => {
     }
     const shelf = <Shelf />;
     const first = render(shelf);
-    await userEvent.click(screen.getByRole("tab", { name: /TBR/ }));
+    await userEvent.click(screen.getByRole("tab", { name: /Want to read/ }));
     first.unmount();
     render(shelf);
-    expect(screen.getByRole("tab", { name: /TBR/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Want to read/ })).toHaveAttribute("aria-selected", "true");
   });
 });
 

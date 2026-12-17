@@ -178,7 +178,7 @@ export default function DNAView({ profile, onEditReadFor, onSeePatterns, bookCou
       <header className="dna-runhead">
         <span>Your DNA</span>
         <span>
-          {count} {count === 1 ? "volume" : "volumes"}
+          {count} {count === 1 ? "book" : "books"}
           {avgIntensity != null && ` · avg intensity ${formatAvg(avgIntensity)}`}
         </span>
       </header>

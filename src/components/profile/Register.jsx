@@ -121,8 +121,8 @@ export default function Register({ register, hideMasthead = false }) {
       {!hideMasthead && (
         <div className="reg-masthead">
           <div>
-            <div className="label reg-fig">fig. 04 · the register</div>
-            <h2 className="reg-h">The <em>Register</em>.</h2>
+            <div className="label reg-fig">fig. 04 · feelings</div>
+            <h2 className="reg-h"><em>Feelings</em>.</h2>
           </div>
           <div className="label reg-tally">{tally}</div>
         </div>

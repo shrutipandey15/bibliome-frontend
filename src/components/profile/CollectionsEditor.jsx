@@ -62,7 +62,7 @@ function CollectionCard({ collection, onOpen }) {
       type="button"
       className="col-card"
       onClick={onOpen}
-      aria-label={`${collection.title} — ${n} ${n === 1 ? "volume" : "volumes"}, ${collection.visibility}. Open.`}
+      aria-label={`${collection.title} — ${n} ${n === 1 ? "book" : "books"}, ${collection.visibility}. Open.`}
     >
       <span className="col-covers" aria-hidden="true">
         {n > 0 ? books.slice(0, COVER_PEEK).map((b) => (
@@ -82,7 +82,7 @@ function CollectionCard({ collection, onOpen }) {
 
       <span className="col-foot">
         <span>
-          {n} {n === 1 ? "volume" : "volumes"}
+          {n} {n === 1 ? "book" : "books"}
           {/* Only once it's shared: "1 reader" on a solo list is noise. */}
           {readers > 1 && ` · ${readers} readers`}
           {collection.last_activity && ` · active ${feedDate(collection.last_activity)}`}

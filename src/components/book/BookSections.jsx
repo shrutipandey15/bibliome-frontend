@@ -234,12 +234,13 @@ export function Firsts({ firsts, selectedRead }) {
   );
 }
 
-/** The one main action (when there is one), then Edit. */
-export function BookActions({ main, editLabel, onEdit, editRef }) {
+/** The one main action, when there is one. Edit lives in the top bar only
+ *  (§11 item 5: two Edits did the same thing). */
+export function BookActions({ main }) {
+  if (!main) return null;
   return (
     <div className="bk-actions">
-      {main && <button type="button" className="btn primary" onClick={main.onClick} disabled={main.busy}>{main.label}</button>}
-      <button type="button" className="btn secondary" onClick={onEdit} ref={editRef}>{editLabel}</button>
+      <button type="button" className="btn primary" onClick={main.onClick} disabled={main.busy}>{main.label}</button>
     </div>
   );
 }

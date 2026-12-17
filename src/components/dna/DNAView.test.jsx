@@ -271,14 +271,14 @@ describe("DNAView — the counts ledger and blind spots (mockup pass)", () => {
     expect(container.querySelector(".dna-portrait-note").textContent).toMatch(/^5 of \d+ reached for/);
   });
 
-  it("puts volumes and avg intensity in the running head", async () => {
+  it("puts books and avg intensity in the running head", async () => {
     await renderView({ profile: counted, username: "alice", stats });
-    expect(screen.getByText(/47 volumes · avg intensity 8\.5/)).toBeInTheDocument();
+    expect(screen.getByText(/47 books · avg intensity 8\.5/)).toBeInTheDocument();
   });
 
   it("omits intensity from the running head until the ledger loads", async () => {
     await renderView({ profile: fullProfile, username: "alice" });
-    expect(screen.getByText("47 volumes")).toBeInTheDocument();
+    expect(screen.getByText("47 books")).toBeInTheDocument();
     expect(screen.queryByText(/avg intensity/)).toBeNull();
   });
 

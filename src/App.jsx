@@ -396,7 +396,7 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
             className={`rr-stacks-title-opt ${stack === "read" ? "active" : ""}`}
             onClick={() => onStack("read")}
           >
-            The Stacks
+            Read
           </button>
           <button
             role="tab"
@@ -404,7 +404,7 @@ export function ReadingRoomFilterBar({ entries, filter, onFilter, sort, onSort, 
             className={`rr-stacks-title-opt ${stack === "pile" ? "active" : ""}`}
             onClick={() => onStack("pile")}
           >
-            TBR{pileTotal > 0 && <span className="rr-stacks-title-n">{pileTotal}</span>}
+            Want to read{pileTotal > 0 && <span className="rr-stacks-title-n">{pileTotal}</span>}
           </button>
         </div>
       )}
@@ -547,21 +547,21 @@ const STACK_STEP = 48;
 //
 // The lists are DERIVED FROM STATUS, never stored separately, so a book crosses
 // over the moment its status changes — filling in a to-read book in EntryModal
-// is what moves it out of To Read and into The Stacks, with nothing to sync.
+// is what moves it out of Want to read and into Read, with nothing to sync.
 const STACK_COPY = {
   read: {
-    title: "The Stacks",
+    title: "Read",
     // Reachable with a shelf of nothing but to-read books: different from an
     // empty shelf, and it shouldn't read as one.
-    empty: "Nothing read yet. Open To Read and fill one in.",
+    empty: "Nothing read yet. Open Want to read and fill one in.",
     noMatch: "Nothing on the shelf matches",
-    other: "TBR",
+    other: "Want to read",
   },
   pile: {
-    title: "To Read",
+    title: "Want to read",
     empty: "Nothing waiting. Add one with “Add to read”.",
-    noMatch: "Nothing in To Read matches",
-    other: "The Stacks",
+    noMatch: "Nothing in Want to read matches",
+    other: "Read",
   },
 };
 
@@ -1009,7 +1009,7 @@ function Dashboard() {
             <nav className="dna-tabnav" aria-label="DNA sections">
               {[
                 ["read", "The read"],
-                ...(register ? [["register", "The register"]] : []),
+                ...(register ? [["register", "Feelings"]] : []),
                 ["patterns", "The patterns"],
               ].map(([id, label]) => (
                 <button
@@ -1221,7 +1221,7 @@ function AddInPlace({ kind, onClose }) {
 }
 
 /* The header on every signed-in route that isn't the Dashboard (which draws its
-   own): the same logo, Add Book / To Read, bell, settings and profile as the
+   own): the same logo, Add Book / Add to read, bell, settings and profile as the
    shelf (fix brief #21). The tabs stay desktop-only here — phones get the fixed
    bottom bar from each page. */
 export function RouteRibbon() {

@@ -40,28 +40,28 @@ const MILESTONES = [
     opens: "your first finish through all three beats — beginning, middle, end",
     // Names the actual path: "how did it land?" is a different question and
     // never counted toward this (fix brief #7).
-    req: "trace a book's arc — beginning, middle, end — when you shelve it, or from its entry",
+    req: "trace a book's arc — beginning, middle, end — when you shelve it, or from its page",
     need: 1, unit: "finish",
   },
   {
     kind: "deep_range",
-    label: "Felt across 10+ emotional registers",
+    label: "Felt across 10+ feelings",
     opens: "opened Blind spot — a gap in your reading starts to mean something",
     req: "record 10 different feelings",
-    need: 10, unit: "registers",
+    need: 10, unit: "feelings",
   },
   {
     kind: "full_spectrum",
-    label: `Read across all ${EMO_LIST.length} emotional registers`,
+    label: `Read across all ${EMO_LIST.length} feelings`,
     opens: "you've reached for every feeling in the vocabulary at least once",
     req: "record every feeling in the vocabulary",
-    need: EMO_LIST.length, unit: "registers",
+    need: EMO_LIST.length, unit: "feelings",
   },
   {
     kind: "year_of_reflection",
     label: "A year of consistent reflection",
     opens: "a full year of you, on the shelf",
-    req: "a full year between your first entry and your latest",
+    req: "a full year between your first book and your latest",
     need: 12, unit: "months",
   },
 ];

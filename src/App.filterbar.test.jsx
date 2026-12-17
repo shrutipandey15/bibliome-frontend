@@ -56,7 +56,7 @@ describe("collections from the shelf (fix brief #20)", () => {
   });
 });
 
-describe("the Stacks / TBR switch sits in the filter row (handoff D)", () => {
+describe("the Read / Want to read switch sits in the filter row (handoff D)", () => {
   it("switches the stack it belongs to", async () => {
     const onStack = vi.fn();
     render(
@@ -66,8 +66,8 @@ describe("the Stacks / TBR switch sits in the filter row (handoff D)", () => {
           stack="read" onStack={onStack} pileTotal={3} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("tab", { name: "The Stacks" })).toHaveAttribute("aria-selected", "true");
-    await userEvent.click(screen.getByRole("tab", { name: /TBR/ }));
+    expect(screen.getByRole("tab", { name: "Read" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("tab", { name: /Want to read/ }));
     expect(onStack).toHaveBeenCalledWith("pile");
   });
 });

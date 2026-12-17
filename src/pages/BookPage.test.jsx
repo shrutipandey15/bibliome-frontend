@@ -76,7 +76,7 @@ describe("a full entry", () => {
     expect(screen.getByText("“Ignorance is strength.”")).toBeInTheDocument();
     expect(screen.getByText("Echo · 5 Dec 2026 · no replies")).toBeInTheDocument();
     expect(screen.getByText(/Your first “it changed how I think”/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit this entry" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 
   it("keeps paragraphs and newlines in the notes, whole", async () => {
@@ -153,7 +153,8 @@ describe("empty states", () => {
     expect(screen.getByText("Nothing written.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Write a note →" })).toBeInTheDocument();
     const buttons = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(buttons.indexOf("Pick it back up")).toBeLessThan(buttons.indexOf("Edit this entry"));
+    expect(buttons).toContain("Pick it back up");
+    expect(buttons.filter((t) => t.startsWith("Edit"))).toEqual(["Edit"]);   // one Edit, in the top bar
   });
 
   it("a To Read book never shows an intensity", async () => {
@@ -162,12 +163,12 @@ describe("empty states", () => {
       reads: [read(1, { status: "want_to_read", finished_at: null })], read_count: 0,
     }));
     const { container } = open();
-    expect(await screen.findByText("On your To Read")).toBeInTheDocument();
+    expect(await screen.findByText("Want to read")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\/ 10/);
     expect(screen.queryByText("What it did to you")).toBeNull();
     expect(screen.queryByText("Your notes")).toBeNull();
     expect(screen.getByRole("button", { name: "Start reading" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit this entry" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 
   it("a read in progress offers Finish it", async () => {
@@ -232,7 +233,7 @@ describe("editing", () => {
     getEntryView.mockResolvedValue(entry);
     saveRead.mockResolvedValue({ id: "e1" });
     open();
-    const edit = await screen.findByRole("button", { name: "Edit this entry" });
+    const edit = await screen.findByRole("button", { name: "Edit" });
     await userEvent.click(edit);
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: /save changes/i }));
@@ -247,7 +248,7 @@ describe("editing", () => {
   it("cancelling returns focus to Edit too", async () => {
     getEntryView.mockResolvedValue(entry);
     open();
-    const edit = await screen.findByRole("button", { name: "Edit this entry" });
+    const edit = await screen.findByRole("button", { name: "Edit" });
     await userEvent.click(edit);
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(edit).toHaveFocus());

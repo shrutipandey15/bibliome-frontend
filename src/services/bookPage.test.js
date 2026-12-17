@@ -47,7 +47,7 @@ describe("dateLine — never invents a date", () => {
     expect(line({}, { status: "abandoned" })).toBe("Set down");
   });
   it("to read, and rereads", () => {
-    expect(line({ read_count: 0, entry: { status: "want_to_read" } }, { status: "want_to_read" })).toBe("On your To Read");
+    expect(line({ read_count: 0, entry: { status: "want_to_read" } }, { status: "want_to_read" })).toBe("Want to read");
     expect(line({ read_count: 2 }, {})).toBe("Read twice");
     expect(line({ read_count: 3 }, {})).toBe("Read 3 times");
   });

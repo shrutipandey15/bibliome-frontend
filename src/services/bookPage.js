@@ -45,14 +45,14 @@ export function readLabel(read) {
 
 /** The small line under the author. Never invents a date. */
 export function dateLine(view, read) {
-  if (view.entry.status === "want_to_read" && view.read_count === 0) return "On your To Read";
+  if (view.entry.status === "want_to_read" && view.read_count === 0) return "Want to read";
   if (view.read_count > 1) return view.read_count === 2 ? "Read twice" : `Read ${view.read_count} times`;
   switch (read.status) {
     case "finished": return read.finished_at ? `Finished ${dayLabel(read.finished_at)}` : "Finished · date not set";
     case "reading": return read.started_at ? `Started ${dayLabel(read.started_at)}` : "Reading";
     case "paused": return "Paused";
     case "abandoned": return read.set_down_at ? `Set down · ${monthYear(read.set_down_at)}` : "Set down";
-    default: return "On your To Read";
+    default: return "Want to read";
   }
 }
 

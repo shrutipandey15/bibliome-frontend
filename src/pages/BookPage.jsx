@@ -145,7 +145,7 @@ export default function BookPage() {
     : ["reading", "paused"].includes(read.status) ? { label: "Finish it", onClick: () => setFinishing(true) }
     : read.status === "abandoned" ? { label: "Pick it back up", busy, onClick: () => setStatus("reading") }
     : null;
-  const editLabel = reread ? `Edit Read ${read.read_number}` : "Edit this entry";
+  const editLabel = reread ? `Edit Read ${read.read_number}` : "Edit";
   // The finish flow works on the newest read: hand it that read's view of the book.
   const finishEntry = { ...formEntry(view, newest), id: view.entry.id };
 
@@ -156,14 +156,14 @@ export default function BookPage() {
           <ChevronLeft size={16} aria-hidden="true" />
           Shelf
         </button>
-        <button type="button" className="btn secondary" onClick={() => openEdit()}>Edit</button>
+        <button type="button" className="btn secondary" onClick={() => openEdit()} ref={editBtn}>{editLabel}</button>
       </div>
 
       <main className="bk-main">
         {/* At ≥1024px: cover and facts in a left column, the writing on the right. */}
         <div className="bk-side">
           <BookHeader view={view} read={read} />
-          <BookActions main={main} editLabel={editLabel} onEdit={() => openEdit()} editRef={editBtn} />
+          <BookActions main={main} />
         </div>
         <div className="bk-body">
         {toRead ? (

@@ -21,7 +21,7 @@ const base = {
       ],
       ahead: [
         { kind: "year_of_reflection", band: "milestone", label: "A year of consistent reflection",
-          sub: "a full year between your first entry and your latest", achieved: false,
+          sub: "a full year between your first book and your latest", achieved: false,
           have: 3, need: 12, unit: "months" },
       ],
     },
@@ -65,9 +65,9 @@ describe("Register", () => {
 
   it("shows the masthead by default and drops it when told to (fold mounts it itself)", () => {
     const { rerender } = render(<Register register={base} />);
-    expect(screen.getByText("fig. 04 · the register")).toBeInTheDocument();
+    expect(screen.getByText("fig. 04 · feelings")).toBeInTheDocument();
     rerender(<Register register={base} hideMasthead />);
-    expect(screen.queryByText("fig. 04 · the register")).not.toBeInTheDocument();
+    expect(screen.queryByText("fig. 04 · feelings")).not.toBeInTheDocument();
     // the body still renders
     expect(screen.getByText("Logged your first book")).toBeInTheDocument();
   });

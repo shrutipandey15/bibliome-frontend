@@ -67,7 +67,7 @@ export default function EmptyShelf({ onAddClick, onImport }) {
             </div>
             <div className="shelf-plank" />
           </div>
-          <div className="es-hand">even one volume is enough to begin.</div>
+          <div className="es-hand">even one book is enough to begin.</div>
 
           <div className="es-after">
             <div className="label" style={{ marginBottom: 12 }}>what happens after</div>
