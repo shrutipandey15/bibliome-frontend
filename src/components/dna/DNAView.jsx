@@ -78,7 +78,7 @@ function Portrait({ counts, current, onSeeAll }) {
   );
 }
 
-export default function DNAView({ profile, onEditReadFor, onSeePatterns, bookCount = 0, stats = null, onShiftSeen }) {
+export default function DNAView({ profile, onEditReadFor, onSeePatterns, bookCount = 0, firstFeelings = [], stats = null, onShiftSeen }) {
   // Which format the share sheet opened on, or null while it's closed.
   const [sharing, setSharing] = useState(null);
   // The switches as the reader last left them in the sheet, until the profile
@@ -102,7 +102,9 @@ export default function DNAView({ profile, onEditReadFor, onSeePatterns, bookCou
 
   // Below the gate — the honest empty state. NEVER a fabricated insight. [F7.1]
   if (!enough) {
-    return <DNAGate bookCount={count} minBooks={needed} message={profile?.message} />;
+    // The server's own line repeats the count the heading now gives, so the
+    // gate speaks for itself; the count is books with a feeling either way.
+    return <DNAGate bookCount={profile?.tagged_count ?? bookCount} minBooks={needed} firstFeelings={firstFeelings} />;
   }
 
   const insights = profile.insights || [];        // already ranked by surprise (backend)

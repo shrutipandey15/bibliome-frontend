@@ -17,7 +17,7 @@ export const ECHO_MS = 6000;
  * `role="status"` so a screen reader announces it politely; the archetype is
  * always written out, never carried by its colour alone.
  */
-export default function EchoCard({ echo, onOpen, onDone, duration = ECHO_MS }) {
+export default function EchoCard({ echo, onOpen, onAddAnother, onDone, duration = ECHO_MS }) {
   useEffect(() => {
     if (!echo) return undefined;
     const t = setTimeout(() => onDone?.(), duration);
@@ -35,9 +35,20 @@ export default function EchoCard({ echo, onOpen, onDone, duration = ECHO_MS }) {
       <div className="echo-text">
         <p className="echo-line">{line}</p>
         {extra && <p className="echo-extra">{extra}</p>}
+        {/* Below the gate (G): where the reader stands, and the way to the next
+            book rather than to a DNA page that would only say "not yet". */}
+        {echo.progress && (
+          <p className="echo-extra">
+            {echo.progress.n} of {echo.progress.of} books with a feeling. At {echo.progress.of}, your DNA.
+          </p>
+        )}
       </div>
       <div className="echo-actions">
-        {onOpen && (
+        {echo.progress && onAddAnother ? (
+          <button type="button" className="echo-open" onClick={() => { onAddAnother(); onDone?.(); }}>
+            Add another
+          </button>
+        ) : onOpen && (
           <button type="button" className="echo-open" onClick={() => { onOpen(); onDone?.(); }}>
             See your DNA
           </button>

@@ -1,14 +1,6 @@
 import { Search } from "lucide-react";
 import "./EmptyShelf.css";
 
-const SEED_SHELVES = [
-  "Sad girl autumn",
-  "The classics no one reads",
-  "Hot-button essays",
-  "Slow novels for slow weather",
-  "Books that ruined me in college",
-];
-
 const AFTER_STEPS = [
   { n: "01", t: "You log it",         d: "Title + author. We find the cover." },
   { n: "02", t: "You tag what it did", d: "Emotions, intensity, the line that hit." },
@@ -47,15 +39,6 @@ export default function EmptyShelf({ onAddClick, onImport }) {
               </div>
             )}
             <div className="es-privacy">Private by default</div>
-          </div>
-
-          <div className="es-seeds">
-            <div className="label" style={{ marginBottom: 10 }}>or — pick a suggested shelf to seed yours</div>
-            <div className="es-seed-row">
-              {SEED_SHELVES.map((p) => (
-                <button key={p} className="es-seed-chip" onClick={onAddClick}>{p}</button>
-              ))}
-            </div>
           </div>
         </div>
 

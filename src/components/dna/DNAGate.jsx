@@ -13,20 +13,30 @@ const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "e
 const spell = (n) => (n >= 0 && n < WORDS.length ? WORDS[n] : String(n));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export default function DNAGate({ bookCount = 0, minBooks = MIN_BOOKS, message }) {
+export default function DNAGate({ bookCount = 0, minBooks = MIN_BOOKS, message, firstFeelings = [] }) {
+  // `bookCount` is books WITH A FEELING — what the mirror counts (G). Untagged
+  // and imported books don't move it, so the words say so.
   const remaining = Math.max(1, minBooks - bookCount);
   const bookWord = bookCount === 1 ? "book" : "books";
 
   return (
     <section className="dna-gate" aria-labelledby="dna-gate-title">
       <h1 id="dna-gate-title" className="dna-gate-head">
-        {cap(spell(bookCount))} {bookWord} in.
+        {cap(spell(bookCount))} {bookWord} with a feeling.
       </h1>
       <p className="dna-gate-promise">
         {message || `The mirror needs ${spell(minBooks)} before it can say anything true about you. (Your raw counts are below — those work from book one.)`}
       </p>
-      {!message && (
-        <p className="dna-gate-sub">Log {spell(remaining)} more and it begins.</p>
+      <p className="dna-gate-sub">
+        {cap(spell(remaining))} more {remaining === 1 ? "book" : "books"} with a feeling and it begins.
+      </p>
+      {/* From three books: the feelings that come up most, counted, never an
+          archetype. Below five the engine abstains, and a label this early
+          would be a guess (G). */}
+      {firstFeelings.length > 0 && (
+        <p className="dna-gate-sub dna-gate-early">
+          So far, what comes up most on your shelf: {list(firstFeelings.map((f) => f.label))}. Early, and it will move.
+        </p>
       )}
       {/* A quiet promise, not a lockout — no countdown, no progress-urgency. */}
       <div className="dna-gate-note">
@@ -35,4 +45,8 @@ export default function DNAGate({ bookCount = 0, minBooks = MIN_BOOKS, message }
       </div>
     </section>
   );
+}
+
+function list(xs) {
+  return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 }

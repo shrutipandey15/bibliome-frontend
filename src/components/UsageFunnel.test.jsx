@@ -23,4 +23,16 @@ describe("UsageFunnel", () => {
     fireEvent.change(screen.getByLabelText(/signed up in/i), { target: { value: "2026-11" } });
     expect(getAdminEvents).toHaveBeenLastCalledWith("2026-11");
   });
+
+  it("shows the first-week figures against sign-ups (G)", async () => {
+    getAdminEvents.mockResolvedValue({ days: 30,
+      funnel: { month: null,
+        steps: [{ key: "signed_up", label: "Signed up", count: 10 }],
+        first_week: [{ key: "dna_in_week", label: "Saw their DNA within 7 days", count: 3 }] },
+      events: [] });
+    render(<UsageFunnel />);
+    expect(await screen.findByText("Saw their DNA within 7 days")).toBeInTheDocument();
+    expect(screen.getByText("30%")).toBeInTheDocument();
+    expect(screen.getByText("3 of 10")).toBeInTheDocument();
+  });
 });

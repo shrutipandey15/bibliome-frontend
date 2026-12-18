@@ -153,6 +153,8 @@ export default function EntryModal({
   // A new book picked in Add book's search ("Log it", §11 item 2): its title,
   // author, cover and isbn arrive filled in, as if chosen from this form's search.
   initialBook = null,
+  // Feelings already picked in the quick log, carried into "More details" (G).
+  initialEmotions = null,
 }) {
   const [title, setTitle] = useState(entry?.title || initialBook?.title || "");
   const [author, setAuthor] = useState(entry?.author || initialBook?.author || "");
@@ -162,6 +164,7 @@ export default function EntryModal({
   // strength. Round-trips from EmotionOut.strength on edit.
   const [emotions, setEmotions] = useState(
     entry?.emotions?.map((e) => ({ id: e.emotion_id, strength: e.strength ?? DEFAULT_STRENGTH }))
+      || initialEmotions?.map((e) => ({ id: e.emotion_id, strength: e.strength }))
       || (initialFeeling ? [{ id: initialFeeling, strength: DEFAULT_STRENGTH }] : []),
   );
   const [openFamily, setOpenFamily] = useState(null);

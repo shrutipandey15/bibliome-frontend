@@ -41,3 +41,12 @@
 .imp-footer { display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--rule, rgba(0,0,0,0.1)); padding-top: 18px; }
 
 @media (max-width: 640px) { .imp { padding: 20px; } .imp-stat-row { gap: 16px; } }
+
+/* G: Goodreads shelves offered as collections. */
+.imp-shelves { margin: 1.25rem 0 0; padding: 1rem; border: 1px solid var(--rule); border-radius: var(--radius-control); display: flex; flex-direction: column; gap: 0.25rem; }
+.imp-shelves-head { padding: 0 0.25rem; font-size: 14px; font-weight: 500; color: var(--ink); }
+.imp-shelf { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--ink-soft); cursor: pointer; }
+.imp-shelf input { width: 18px; height: 18px; }
+.imp-shelf-n { margin-left: auto; font-size: 13px; color: var(--ink-faint); }
+.imp-shelves .btn { align-self: flex-start; margin-top: 0.5rem; }
+.imp-made { margin: 1rem 0 0; color: var(--ink-soft); }

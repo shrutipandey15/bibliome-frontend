@@ -79,26 +79,6 @@
   margin: 12px 0 26px;
 }
 
-.es-seeds {
-  padding: 18px;
-  background: var(--bg-vellum);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-}
-.es-seed-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.es-seed-chip {
-  padding: 7px 14px;
-  border: 1px solid var(--rule);
-  background: var(--bg-card);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: all .2s;
-}
-.es-seed-chip:hover { border-color: var(--brass); color: var(--ink); }
 
 .es-right { position: relative; }
 .es-shelf-label { margin-bottom: 14px; color: var(--brass-ink) !important; }
@@ -265,7 +245,7 @@
     text-transform: uppercase;
     color: var(--ink-faint);
   }
-  .es-seeds, .es-right { display: none; }
+  .es-right { display: none; }
 }
 
 /* Import link on the cold-start screen [F2.6 / B2.7] */

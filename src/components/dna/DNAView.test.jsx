@@ -81,17 +81,26 @@ const fullProfile = {
 
 const belowGate = {
   enough: false,
-  book_count: 3,
+  book_count: 9,          // opened books, untagged imports included
+  tagged_count: 3,        // what the gate counts (G)
   needed: 5,
-  message: "3 books in. At 5, the mirror starts to see you.",
+  message: "3 books with a feeling logged. At 5, the mirror starts to see you.",
 };
 
 describe("DNAView — anti-horoscope guards [F7.1 / F7.8]", () => {
   it("renders NO insight below the gate — the honest empty state only", async () => {
     await renderView({ profile: belowGate, username: "alice" });
-    expect(screen.getByText(/at 5, the mirror starts to see you/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Three books with a feeling." })).toBeInTheDocument();
+    expect(screen.getByText("Two more books with a feeling and it begins.")).toBeInTheDocument();
     expect(document.querySelector(".insight")).toBeNull();
     expect(screen.queryByText(/2\.3 points/)).toBeNull();
+  });
+
+  it("from three books, names the feelings so far and never an archetype (G)", async () => {
+    await renderView({ profile: belowGate, username: "alice",
+      firstFeelings: [{ id: "grief", label: "heartbreak" }, { id: "awe", label: "awe" }] });
+    expect(screen.getByText(/So far, what comes up most on your shelf: heartbreak and awe\. Early, and it will move\./)).toBeInTheDocument();
+    expect(screen.queryByText(/leaning|you're a|you are a/i)).toBeNull();
   });
 
   // ── The engine is allowed to abstain [P0-2] ──

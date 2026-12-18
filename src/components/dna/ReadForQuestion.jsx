@@ -12,7 +12,7 @@ import { chipStyle } from "../../services/contrast";
  * not free text. Light and skippable, but we say WHY we ask, because people answer
  * honestly when they know the purpose.
  */
-export default function ReadForQuestion({ value = [], onSave, onSkip, saving = false, embedded = false }) {
+export default function ReadForQuestion({ value = [], onSave, onSkip, saving = false, embedded = false, saveLabel = "Save changes" }) {
   const [picked, setPicked] = useState(() => value.slice(0, MAX_READ_FOR));
   const [error, setError] = useState("");
 
@@ -65,7 +65,7 @@ export default function ReadForQuestion({ value = [], onSave, onSkip, saving = f
           <button type="button" className="btn quiet" onClick={onSkip}>Skip for now</button>
         )}
         <button type="button" className="btn brass" onClick={save} disabled={saving || picked.length === 0}>
-          {saving ? "Saving…" : "Save changes"}
+          {saving ? "Saving…" : saveLabel}
         </button>
       </div>
     </section>

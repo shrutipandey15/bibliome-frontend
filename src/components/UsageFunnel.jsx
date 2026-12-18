@@ -6,6 +6,7 @@ const NAMES = {
   signup_completed: "Signed up", book_saved: "Book saved", feeling_added: "Feeling added",
   dna_first_shown: "DNA first shown", dna_opened: "DNA opened", book_page_opened: "Book page opened",
   journal_unlocked: "Journal unlocked", digest_opened: "Digest opened", digest_section_tapped: "Digest section tapped",
+  library_imported: "Library imported",
 };
 const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
 
@@ -57,6 +58,27 @@ export default function UsageFunnel() {
             </tbody>
           </table>
           <p className="dc-note">Week 2 = any use 7–14 days after sign-up. Before usage events began (Dec 2026) it can only see books added, so older months read low.</p>
+          {data.funnel.first_week && (
+            <table className="dc-table">
+              <caption className="label-sm">first week</caption>
+              <thead><tr><th scope="col">Reader</th><th scope="col">Of signed up</th></tr></thead>
+              <tbody>
+                {data.funnel.first_week.map((s) => {
+                  const r = pct(s.count, total);
+                  return (
+                    <tr key={s.key}>
+                      <th scope="row">{s.label}</th>
+                      <td>
+                        <div className="dc-bar"><span style={{ width: `${r}%` }} /></div>
+                        <span className="dc-val">{r}% <small>{s.count} of {total}</small></span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <p className="dc-note">Day one counts imports too, which is why imports are shown beside it. DNA within 7 days and imports can only be seen from Dec 2026.</p>
           <table className="dc-table">
             <caption className="label-sm">events, last {data.days} days</caption>
             <thead><tr><th scope="col">Event</th><th scope="col">Times</th><th scope="col">Readers</th></tr></thead>

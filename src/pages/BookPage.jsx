@@ -11,6 +11,7 @@ import FinishFlow from "../components/FinishFlow";
 import EchoCard from "../components/dna/EchoCard";
 import EchoComposer from "../components/echo/EchoComposer";
 import { shouldEcho } from "../components/dna/echo";
+import { withProgress } from "../services/firstWeek";
 import { findDuplicateEntry } from "../utils/findDuplicate";
 import {
   BookActions, BookHeader, EarlierReadCard, EchoList, FeelingsList, Firsts, JournalAbout, KeptLine,
@@ -63,7 +64,7 @@ export default function BookPage() {
     try {
       const prof = await getDNAProfile();
       adoptProfile(prof);
-      if (prof?.echo && prof.echo.entry_id === String(entryId)) setEcho(prof.echo);
+      if (prof?.echo && prof.echo.entry_id === String(entryId)) setEcho(withProgress(prof));
     } catch { /* the save succeeded; no echo is not an error */ }
   }, [adoptProfile, entryId]);
 
@@ -74,6 +75,7 @@ export default function BookPage() {
     navigate(location.pathname + location.search, { replace: true, state: null });
     if (s.traceArc) setFinishing(true);
     else if (s.echoFor) showEchoFor();
+    else if (s.nudge) showToast("Add a feeling and it counts toward your DNA.");
   }, [view]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
@@ -227,7 +229,8 @@ export default function BookPage() {
       )}
 
       {echo ? (
-        <EchoCard echo={echo} onOpen={() => navigate("/?view=dna")} onDone={() => setEcho(null)} />
+        <EchoCard echo={echo} onOpen={() => navigate("/?view=dna")} onAddAnother={() => navigate("/?add=tbr")}
+          onDone={() => setEcho(null)} />
       ) : toast && <div className="toast toast-error" role="status" aria-live="polite" onClick={() => setToast(null)}>{toast}</div>}
     </div>
   );

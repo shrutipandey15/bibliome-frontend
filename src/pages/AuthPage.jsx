@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { ASK_READ_FOR } from "../services/firstWeek";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import PasswordField from "../components/PasswordField";
@@ -85,7 +86,15 @@ export default function AuthPage() {
         // Arrived from a shared card's "Find yours": counted, never linked to
         // whoever shared it (the marker is only "card", never the link).
         const via = params.get("via") === "card" ? "card" : undefined;
-        await register(email.toLowerCase().trim(), username.trim(), password, displayName.trim() || undefined, { via });
+        // The sign-up's last step, asked on the shelf it lands on (G). Set first:
+        // signing up swaps this page for the shelf before `await` returns here.
+        try { sessionStorage.setItem(ASK_READ_FOR, "1"); } catch { /* private mode: not asked */ }
+        try {
+          await register(email.toLowerCase().trim(), username.trim(), password, displayName.trim() || undefined, { via });
+        } catch (err) {
+          try { sessionStorage.removeItem(ASK_READ_FOR); } catch { /* ignore */ }
+          throw err;
+        }
       } else {
         await login(email.toLowerCase().trim(), password);
       }

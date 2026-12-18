@@ -1,0 +1,52 @@
+/* G — the first week: two-tap feelings, the quick log, Sort your shelf. */
+
+.fw-taps { display: flex; flex-direction: column; gap: 0.75rem; }
+.fw-taps-family { display: flex; flex-direction: column; gap: 0.35rem; }
+.fw-taps-name { font-size: 12px; color: var(--ink-faint); }
+.fw-taps-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fw-taps .chip { min-height: 36px; padding: 6px 12px 6px 9px; font-size: 13px; }
+/* Strongly: a second check and the word, never colour alone. */
+.fw-taps .chip.fw-strong::before { content: "✓✓"; }
+.fw-strong-mark { font-weight: 600; }
+.fw-fine { margin: 0.25rem 0 0; font-size: 12px; color: var(--ink-faint); }
+
+.fw-book { display: flex; gap: 1rem; align-items: flex-start; }
+.fw-cover { width: 64px; height: 96px; flex: none; object-fit: cover; border-radius: 3px; background: var(--rule-soft); }
+.fw-cover-blank { display: block; }
+.fw-title { margin: 0; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.fw-author { margin: 0.25rem 0 0; color: var(--ink-soft); }
+.fw-meta { margin: 0.35rem 0 0; font-size: 13px; color: var(--ink-faint); }
+.fw-x { margin-left: auto; min-width: 44px; min-height: 44px; background: none; border: none; font-size: 22px; color: var(--ink-soft); cursor: pointer; }
+.fw-ask { margin: 1.5rem 0 0.75rem; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.fw-error { color: var(--danger, #a3352b); font-size: 14px; }
+.fw-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem; }
+.fw-actions .btn { min-height: 44px; }
+
+.fw-quick { padding: 1.5rem; }
+
+/* Full width: the reading gutter itself centres the column (global.css). */
+.fw-sort { width: 100%; box-sizing: border-box; padding: 1.5rem var(--gutter-reading) 6rem; }
+.fw-sort-bar { margin-bottom: 1.5rem; }
+.fw-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+.fw-back:hover { text-decoration: underline; }
+.fw-sort-title { margin: 0.5rem 0 0.25rem; font-family: var(--font-display); font-size: 2rem; color: var(--ink); }
+.fw-sort-progress { margin: 0; color: var(--ink-soft); }
+.fw-sort-card { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+.fw-sort-done { text-align: left; }
+.fw-wrote { margin: 1.25rem 0 0; padding-left: 1rem; border-left: 2px solid var(--rule); color: var(--ink-soft); font-style: italic; overflow-wrap: anywhere; }
+.fw-wrote-label { display: block; font-style: normal; font-size: 12px; color: var(--ink-faint); margin-bottom: 0.25rem; }
+.fw-sort-actions .btn.brass { min-width: 7rem; }
+
+/* The Shelf's line into the deck. */
+.fw-shelf-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: -8px var(--gutter-wide) 12px; font-size: 14px; color: var(--ink-soft); }
+.fw-shelf-line a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; }
+
+@media (max-width: 640px) {
+  .fw-quick { padding: 1rem; }
+  .fw-sort-title { font-size: 1.6rem; }
+  .fw-sort-actions { justify-content: stretch; }
+  .fw-sort-actions .btn { flex: 1 1 40%; }
+}
+@media (pointer: coarse) {
+  .fw-taps .chip { min-height: 44px; }
+}

@@ -28,7 +28,8 @@ import FinishFlow from "./components/FinishFlow";
 import CheckinPanel from "./components/CheckinPanel";
 import MirrorCard from "./components/MirrorCard";
 import ImportModal from "./components/ImportModal";
-import WelcomeModal from "./components/WelcomeModal";
+import QuickLog from "./components/firstweek/QuickLog";
+import { ASK_READ_FOR, SORT_LINE_AT, firstFeelings, sortQueue, taggedBooks, withProgress } from "./services/firstWeek";
 import NotificationCenter from "./components/notifications/NotificationCenter";
 import { useResonanceSignal } from "./components/resonance/ResonanceMark";
 import DNAView from "./components/dna/DNAView";
@@ -62,6 +63,7 @@ const ResonancePage = lazy(() => import("./pages/ResonancePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const JournalPage = lazy(() => import("./pages/JournalPage"));
+const SortShelfPage = lazy(() => import("./pages/SortShelfPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const JoinCollectionPage = lazy(() => import("./pages/JoinCollectionPage"));
 const CollectionChatPage = lazy(() => import("./pages/CollectionChatPage"));
@@ -671,7 +673,11 @@ function Dashboard() {
   const [newFeeling, setNewFeeling] = useState(null);
   // ...and the book picked with "Log it" in Add book's search (§11 item 2).
   const [newBook, setNewBook] = useState(null);
-  useEffect(() => { if (!modal) { setNewFeeling(null); setNewBook(null); } }, [modal]);
+  // ...and the feelings picked in the quick log before "More details" (G).
+  const [newEmotions, setNewEmotions] = useState(null);
+  useEffect(() => { if (!modal) { setNewFeeling(null); setNewBook(null); setNewEmotions(null); } }, [modal]);
+  // Log it, the short way: the book picked in Add book's search (G).
+  const [quickBook, setQuickBook] = useState(null);
   const [finishTarget, setFinishTarget] = useState(null);
   const [checkinTarget, setCheckinTarget] = useState(null);
   const [showImport, setShowImport] = useState(false);
@@ -683,19 +689,11 @@ function Dashboard() {
     if (!add) return;
     if (add === "book") setModal("new");
     if (add === "tbr") setShowTbr(true);
+    if (add === "import") setShowImport(true);
     const next = new URLSearchParams(searchParams);
     next.delete("add");
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
-  // First-run welcome: shown once (localStorage-gated), only to a brand-new user
-  // with an empty shelf. [F2.10]
-  const [showWelcome, setShowWelcome] = useState(() => {
-    try { return !localStorage.getItem("bibliome_onboarded"); } catch { return false; }
-  });
-  const dismissWelcome = () => {
-    try { localStorage.setItem("bibliome_onboarded", "1"); } catch { /* ignore */ }
-    setShowWelcome(false);
-  };
   // Kept across a visit to a book page: "‹ Shelf" returns to the shelf as it was
   // left, filter, search, sort and view included.
   const [filterEmotion, setFilterEmotion] = useSessionState("bibliome_shelf_filter", null);
@@ -712,7 +710,9 @@ function Dashboard() {
   // Deep links from the weekly digest: `?add=1` opens "Log a book", `?entry=<id>`
   // opens that book. The param is dropped once acted on, so Back and a refresh
   // don't reopen the modal.
-  const addParam = searchParams.get("add");
+  // Only the digest's own `?add=1`; book / tbr / import are handled above, and
+  // reading them here too opened the empty form under Add book (G).
+  const addParam = searchParams.get("add") === "1" ? "1" : null;
   const entryParam = searchParams.get("entry");
   useEffect(() => {
     if (!addParam && !entryParam) return;
@@ -756,7 +756,11 @@ function Dashboard() {
     () => buildRegister(entries, analytics.profile),
     [entries, analytics.profile],
   );
-  const [showReadFor, setShowReadFor] = useState(false);
+  // Asked once, as the last step of signing up (G); AuthPage leaves the flag.
+  // Otherwise only when the reader asks, from the DNA page or Settings.
+  const [showReadFor, setShowReadFor] = useState(() => {
+    try { return sessionStorage.getItem(ASK_READ_FOR) === "1"; } catch { return false; }
+  });
 
   useEffect(() => { if (tab === "dna") trackEvent("dna_opened"); }, [tab]);
 
@@ -807,7 +811,7 @@ function Dashboard() {
       const prof = await getDNAProfile();
       adoptProfile(prof);
       if (prof?.echo && prof.echo.entry_id === String(entryId)) {
-        setEcho(prof.echo);
+        setEcho(withProgress(prof));
         return true;
       }
     } catch { /* the save already succeeded; no echo is not an error */ }
@@ -842,7 +846,8 @@ function Dashboard() {
     // three-beat flow there, whose own save shows the echo — so not here as well
     // (fix brief #7); otherwise the page shows the echo this save earned.
     if (!editing && saved?.id && !String(saved.id).startsWith("temp-")) {
-      navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(prev, data) } });
+      navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(prev, data),
+        nudge: !traceArc && wantsFeeling(data, entries) } });
       return;
     }
     if (traceArc && saved?.id) { setFinishTarget(saved); return; }
@@ -877,10 +882,14 @@ function Dashboard() {
   };
   const handleSaveReadFor = async (values) => {
     await setReadFor(values);              // let errors surface inline in ReadForQuestion
-    setShowReadFor(false);
+    closeReadFor();
     showToast("Saved. The app will watch for the gap.", "success");
   };
-  const skipReadFor = () => setShowReadFor(false);
+  const closeReadFor = () => {
+    try { sessionStorage.removeItem(ASK_READ_FOR); } catch { /* ignore */ }
+    setShowReadFor(false);
+  };
+  const skipReadFor = closeReadFor;
 
   if (loading) return <div className="loading-screen"><div className="loading-text">Loading library...</div></div>;
 
@@ -888,7 +897,10 @@ function Dashboard() {
   // want_to_read is excluded from DNA server-side, so counting it here would
   // offer "Read DNA" on a shelf the backend will refuse to profile [B2.2].
   const openedCount = openedBooks(entries).length;
-  const canGenerate = openedCount >= MIN_BOOKS;
+  // DNA counts books with a feeling, and so do the gate and the progress bar.
+  const taggedCount = taggedBooks(entries).length;
+  const canGenerate = taggedCount >= MIN_BOOKS;
+  const toSort = sortQueue(entries).length;
 
   return (
     <div className="app">
@@ -909,7 +921,7 @@ function Dashboard() {
             {entriesError && entries.length === 0 ? (
               <ShelfError error={entriesError} onRetry={loadEntries} />
             ) : entries.length === 0 ? (
-              <EmptyShelf onAddClick={() => setModal("new")} onImport={() => setShowImport(true)} />
+              <EmptyShelf onAddClick={() => setShowTbr(true)} onImport={() => setShowImport(true)} />
             ) : (
               <>
                 <ReadingRoomHero
@@ -924,12 +936,20 @@ function Dashboard() {
                 {!canGenerate && (
                   <div className="progress-wrap">
                     <div className="progress-info">
-                      DNA progress<span className="progress-count">{openedCount} / {MIN_BOOKS}</span>
+                      Books with a feeling<span className="progress-count">{taggedCount} / {MIN_BOOKS}</span>
                     </div>
                     <div className="progress-track">
-                      <div className="progress-fill" style={{ width: `${Math.min(100, (openedCount / MIN_BOOKS) * 100)}%` }} />
+                      <div className="progress-fill" style={{ width: `${Math.min(100, (taggedCount / MIN_BOOKS) * 100)}%` }} />
                     </div>
                   </div>
+                )}
+                {/* Into Sort your shelf: while DNA still waits, or once a pile of
+                    books without a feeling has built up (an import). */}
+                {toSort > 0 && (!canGenerate || toSort >= SORT_LINE_AT) && (
+                  <p className="fw-shelf-line">
+                    {toSort} {toSort === 1 ? "book" : "books"} without a feeling
+                    <Link to="/sort">Sort a few →</Link>
+                  </p>
                 )}
                 <ReadingRoomFilterBar
                   stack={stack}
@@ -998,7 +1018,8 @@ function Dashboard() {
                   profile={analytics.profile}
                   onEditReadFor={() => setShowReadFor(true)}
                   onSeePatterns={() => setDnaSection("patterns")}
-                  bookCount={openedCount}
+                  bookCount={taggedCount}
+                  firstFeelings={firstFeelings(entries)}
                   stats={analytics.stats}
                   onShiftSeen={acknowledgeShift}
                 />
@@ -1048,6 +1069,7 @@ function Dashboard() {
             entry={modal === "new" ? null : modal}
             initialFeeling={modal === "new" ? newFeeling : null}
             initialBook={modal === "new" ? newBook : null}
+            initialEmotions={modal === "new" ? newEmotions : null}
             onSave={handleSaveEntry}
             onDelete={handleDeleteEntry}
             onClose={closeEntryModal}
@@ -1091,25 +1113,29 @@ function Dashboard() {
         >
           <TbrQuickAdd
             onClose={() => setShowTbr(false)}
-            onLog={(book) => { setShowTbr(false); setNewBook(book); setModal("new"); }}
+            onLog={(book) => { setShowTbr(false); setQuickBook(book); }}
             onManual={() => { setShowTbr(false); setModal("new"); }}
+            onImport={() => { setShowTbr(false); setShowImport(true); }}
           />
         </Modal>
       )}
 
-      {showWelcome && !loading && entries.length === 0 && (
+      {quickBook && (
         <Modal
-          onClose={dismissWelcome}
-          ariaLabel="Welcome to Bibliome"
+          onClose={() => setQuickBook(null)}
+          ariaLabel={`Log ${quickBook.title}`}
           className="rr-modal-card"
           backdropClassName="rr-modal-backdrop"
         >
-          <WelcomeModal
-            onBegin={() => { dismissWelcome(); setModal("new"); }}
-            onDismiss={dismissWelcome}
+          <QuickLog
+            book={quickBook}
+            onClose={() => setQuickBook(null)}
+            onSave={async (data) => { await handleSaveEntry(data, null); setQuickBook(null); }}
+            onMore={(emotions) => { setNewBook(quickBook); setNewEmotions(emotions); setQuickBook(null); setModal("new"); }}
           />
         </Modal>
       )}
+
 
       {showReadFor && (
         <Modal
@@ -1120,6 +1146,7 @@ function Dashboard() {
         >
           <ReadForQuestion
             value={analytics.profile?.reads_for || []}
+            saveLabel={entries.length ? "Save changes" : "Save"}
             onSave={handleSaveReadFor}
             onSkip={skipReadFor}
           />
@@ -1141,10 +1168,17 @@ function Dashboard() {
         </Modal>
       )}
       {echo ? (
-        <EchoCard echo={echo} onOpen={() => setTab("dna")} onDone={clearEcho} />
+        <EchoCard echo={echo} onOpen={() => setTab("dna")} onAddAnother={() => setShowTbr(true)} onDone={clearEcho} />
       ) : toast && <div className={`toast toast-${toast.type}`} role="status" aria-live="polite" onClick={() => setToast(null)}>{toast.message}</div>}
     </div>
   );
+}
+
+/* A book read and saved without a feeling, while DNA still waits: say once that
+   a feeling is what counts (G). Not for "it was fine" — that is an answer. */
+function wantsFeeling(data, entries) {
+  return data.status !== "want_to_read" && !data.felt_fine && !data.emotions?.length
+    && taggedBooks(entries).length < MIN_BOOKS;
 }
 
 /* Add book, opened over whatever page the reader is on (ui brief 3) rather than
@@ -1166,13 +1200,28 @@ function AddInPlace({ onClose }) {
     collections.forEach((c) => addCollectionItem(c, saved.id).catch(() => {}));
     onClose();
     if (saved?.id && !String(saved.id).startsWith("temp-")) {
-      navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(null, data) } });
+      navigate(`/book/${saved.id}`, { state: { traceArc, echoFor: !traceArc && shouldEcho(null, data),
+        nudge: !traceArc && wantsFeeling(data, entries) } });
     }
   };
   if (!form) {
     return (
       <Modal onClose={onClose} ariaLabel="Add a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
-        <TbrQuickAdd onClose={onClose} onLog={(book) => setForm({ book })} onManual={() => setForm({ book: null })} />
+        <TbrQuickAdd onClose={onClose} onLog={(book) => setForm({ book, quick: true })} onManual={() => setForm({ book: null })}
+          onImport={() => { onClose(); navigate("/?add=import"); }} />
+      </Modal>
+    );
+  }
+  if (form.quick) {
+    return (
+      <Modal onClose={onClose} ariaLabel={`Log ${form.book.title}`} className="rr-modal-card" backdropClassName="rr-modal-backdrop">
+        <QuickLog
+          book={form.book}
+          onClose={onClose}
+          onSave={(data) => save(data)}
+          onMore={(emotions) => setForm({ book: form.book, emotions })}
+        />
+        {error && <div className="toast toast-error" role="alert" onClick={() => setError(null)}>{error}</div>}
       </Modal>
     );
   }
@@ -1181,6 +1230,7 @@ function AddInPlace({ onClose }) {
       <EntryModal
         entry={null}
         initialBook={form.book}
+        initialEmotions={form.emotions || null}
         onSave={save}
         onClose={close}
         onDirtyChange={setDirty}
@@ -1356,6 +1406,7 @@ export default function App() {
           <Route path="resonance" element={<ResonancePage />} />
           <Route path="resonance/:threadId" element={<ResonancePage />} />
           <Route path="journal/*" element={<JournalPage />} />
+          <Route path="sort" element={<SortShelfPage />} />
           <Route path="me" element={<ProfilePage />} />
           {/* Authed, not top-level: /profile/{handle} requires a signed-in
               viewer to resolve blocks and visibility, so a signed-out visit

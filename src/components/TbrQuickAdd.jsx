@@ -21,7 +21,7 @@ const MAX_RESULTS = 6;
  * shelving three books in a row, and a surface that dismisses itself after each
  * one turns that into three searches.
  */
-export default function TbrQuickAdd({ onClose, onLog, onManual }) {
+export default function TbrQuickAdd({ onClose, onLog, onManual, onImport }) {
   const { entries, shelveBook } = useJournal();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -129,6 +129,13 @@ export default function TbrQuickAdd({ onClose, onLog, onManual }) {
       {onManual && (
         <button type="button" className="tbr-quick-manual" onClick={onManual}>
           Not here? Add it by hand →
+        </button>
+      )}
+      {/* The only other way in was the empty shelf, so one logged book shut
+          the door on an import (G). */}
+      {onImport && (
+        <button type="button" className="tbr-quick-manual" onClick={onImport}>
+          Coming from Goodreads or StoryGraph? Import your library →
         </button>
       )}
     </div>
