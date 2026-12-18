@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { inkOf, chipStyle } from "../../services/contrast";
 import Cover from "../Cover";
+import { useJournalEntriesAbout } from "../../contexts/PrivateJournalContext";
+import { entryHeading } from "../../services/journalEntryBody";
 import { DNF_OPTIONS } from "../EntryModal";
 import {
   dateLine, dayLabel, diffAmount, landBadge, lineSizePx, notesParagraphs, readLabel,
@@ -242,5 +244,25 @@ export function BookActions({ main }) {
     <div className="bk-actions">
       <button type="button" className="btn primary" onClick={main.onClick} disabled={main.busy}>{main.label}</button>
     </div>
+  );
+}
+
+/** "Your journal entries about this book": only while the journal is unlocked,
+ *  because the link is sealed inside each entry. Locked, nothing renders. */
+export function JournalAbout({ bookId }) {
+  const about = useJournalEntriesAbout(bookId);
+  if (!about.length) return null;
+  return (
+    <section className="bk-section" aria-labelledby="bk-journal-h">
+      <Label id="bk-journal-h">Your journal entries about this book</Label>
+      <ul className="bk-journal">
+        {about.map((p) => (
+          <li key={p.id}>
+            <Link to={`/journal/${p.id}`} className="bk-link">{entryHeading(p)}</Link>
+            <span className="bk-muted bk-small"> · {dayLabel(p.entry_date)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

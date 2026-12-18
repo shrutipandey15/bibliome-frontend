@@ -55,7 +55,7 @@ export default function JournalSetup({ onDone }) {
           we have no key for — not "we promise not to look," but no mechanism to.
         </p>
         <p>
-          The feelings you tag a day with are <em>not</em> encrypted. That's the
+          The feelings you tag an entry with are <em>not</em> encrypted. That's the
           one deliberate exception: tags are what your DNA is built from, and
           they say nothing on their own.
         </p>

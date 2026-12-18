@@ -1355,7 +1355,7 @@ export default function App() {
           <Route path="echoes" element={<EchoesPage />} />
           <Route path="resonance" element={<ResonancePage />} />
           <Route path="resonance/:threadId" element={<ResonancePage />} />
-          <Route path="journal" element={<JournalPage />} />
+          <Route path="journal/*" element={<JournalPage />} />
           <Route path="me" element={<ProfilePage />} />
           {/* Authed, not top-level: /profile/{handle} requires a signed-in
               viewer to resolve blocks and visibility, so a signed-out visit

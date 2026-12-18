@@ -47,22 +47,6 @@
   color: var(--ink);
 }
 .jr-wordmark em { font-style: italic; color: var(--brass-ink); }
-.jr-tabs { display: flex; gap: 2px; margin-left: 0.5rem; }
-.jr-tab {
-  padding: 7px 14px;
-  border: none;
-  border-radius: var(--radius-control);
-  background: none;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-faint);
-  cursor: pointer;
-  transition: background .18s, color .18s;
-}
-.jr-tab:hover { color: var(--ink-quiet); }
-.jr-tab.is-on { background: var(--bg-sunken); color: var(--ink); }
-.jr-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .jr-bar-right { margin-left: auto; display: flex; align-items: center; gap: 1.125rem; }
 /* The promise, kept in view. It is the reason every other decision here is
@@ -88,47 +72,6 @@
 .jr-icon-btn:hover { color: var(--ink); background: var(--bg-sunken); }
 .jr-icon-btn--ruled { border-color: var(--rule); }
 
-/* ============================================================
-   Screen 1 — the blank page
-   ============================================================ */
-.jr-today {
-  /* --page-reading (handoff §4): the sheet is the column, the week sits under
-     it at every width. F replaces this layout. */
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  padding: 2.75rem var(--gutter-reading) 0;
-}
-
-/* A bound sheet, not a text box: paper grain, a shadow, and the ruled margin
-   every notebook has down its left edge. */
-.jr-sheet {
-  min-height: 74vh;
-  position: relative;
-  padding: 2.75rem 4.75rem 3.5rem;
-  background: var(--bg-card);
-  background-image: var(--paper-grain);
-  background-blend-mode: multiply;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-md);
-}
-.jr-sheet::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 2.75rem; bottom: 2.75rem;
-  width: 3px;
-  background: var(--accent);
-  opacity: 0.5;
-}
-.jr-sheet-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--rule-soft);
-}
 .jr-page-date {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -153,15 +96,6 @@
   padding: 0;
 }
 .jr-writing::placeholder { color: var(--ink-faint); }
-.jr-sheet-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.875rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--rule-soft);
-}
 .jr-words {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -192,169 +126,7 @@
   line-height: 1.5;
 }
 
-/* ── The desk beside the page ── */
-.jr-aside { padding-top: 0.375rem; }
-.jr-aside-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-bottom: 0.875rem;
-}
-/* Seven bars. Not a streak, not a score — you can see a gap and nothing here
-   comments on it. */
-.jr-week { display: flex; gap: 6px; margin-bottom: 1.625rem; }
-.jr-week-day { flex: 1; text-align: center; }
-.jr-week-mark {
-  height: 34px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--rule-soft);
-  background: transparent;
-}
-.jr-week-mark.written { background: var(--bg-sunken); border-color: var(--rule); }
-.jr-week-mark.today { border-color: var(--brass); }
-.jr-week-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  color: var(--ink-faint);
-  margin-top: 5px;
-}
-.jr-aside-note {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-faint);
-  margin: 1.375rem 0.125rem 0;
-}
 
-/* ── The unnamed-days prompt. A card on the desk, never a modal, never a nag. ── */
-.jr-prompt {
-  padding: 1rem 1.125rem;
-  background: var(--bg-sunken);
-  border-radius: var(--radius-control);
-}
-.jr-prompt-line {
-  font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--ink);
-}
-.jr-prompt-sub {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ink-quiet);
-  margin: 0.4375rem 0 0.75rem;
-}
-.jr-prompt-actions { display: flex; gap: 0.875rem; }
-
-/* ============================================================
-   Screen 2 — the continuous read-back
-   ============================================================ */
-.jr-read {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  padding: 2.75rem var(--gutter-reading) 0;
-}
-/* An index. The read-back is a book, and a book you have written a hundred
-   days into needs a way to reach the middle of it. */
-.jr-index {
-  /* Above the read-back as a horizontal scroller (was a 190px rail beside it). */
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-}
-.jr-index-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  transition: background .15s;
-}
-.jr-index-item:hover { background: var(--bg-sunken); }
-.jr-index-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.jr-index-mark {
-  width: 3px; height: 20px; flex: none;
-  border-radius: var(--radius-control);
-  background: var(--rule);
-}
-.jr-index-item.is-here .jr-index-mark { background: var(--accent); }
-.jr-index-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  color: var(--ink-faint);
-}
-.jr-index-item.is-here .jr-index-label { color: var(--ink); }
-
-
-.jr-day { margin-bottom: 3.25rem; }
-.jr-day-head {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-.jr-day-head h3 {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-.jr-day-rule { flex: 1; height: 1px; background: var(--rule-soft); }
-/* The ribbon: a silk marker at the day you last read down to. */
-.jr-ribbon {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--accent);
-  white-space: nowrap;
-}
-.jr-day-body {
-  background: var(--bg-card);
-  background-image: var(--paper-grain);
-  background-blend-mode: multiply;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  padding: 2.125rem 2.75rem 1.625rem;
-  box-shadow: var(--shadow-sm);
-}
-.jr-day-body + .jr-day-body { margin-top: 0.75rem; }
-.jr-day-body p {
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.85;
-  color: var(--ink);
-  margin: 0 0 1rem;
-  white-space: pre-wrap;
-  text-wrap: pretty;
-}
-.jr-day-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule-soft);
-}
 .jr-tag {
   display: inline-flex;
   align-items: center;
@@ -368,21 +140,6 @@
   border: 1px solid color-mix(in srgb, var(--tag, var(--rule)) 55%, transparent);
 }
 .jr-tag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tag, var(--ink-faint)); }
-.jr-day-words {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  color: var(--ink-faint);
-}
-.jr-read-end {
-  text-align: center;
-  padding: 1.625rem 0 3rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 16px;
-  color: var(--ink-faint);
-}
 .jr-unreadable {
   margin: 2rem 0;
   padding: 0.9rem 1rem;
@@ -392,97 +149,6 @@
   font-size: 12px;
   color: var(--ink-quiet);
 }
-
-/* ============================================================
-   Screen 3 — search
-   ============================================================ */
-.jr-search { padding: 3.5rem var(--gutter-reading) 0; }
-/* The box is the screen's whole subject, so it gets the size of one. */
-.jr-search-box {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 18px 22px;
-  background: var(--bg-field);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-sm);
-  color: var(--ink-faint);
-}
-.jr-search-box:focus-within { border-color: var(--brass); }
-.jr-search-box .jr-input {
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-}
-/* The scannable version of the scope line: mono caps, because it is a stamp on
-   the search rather than a sentence to read. The reason underneath it is prose,
-   and `.jr-fineprint` stays prose for the setup and lock screens that use it. */
-.jr-search-scope {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin: 0.875rem 0.125rem 0;
-}
-.jr-search-why {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-faint);
-  margin: 0.375rem 0.125rem 0;
-  max-width: 52ch;
-}
-.jr-search-results { margin-top: 2.125rem; display: flex; flex-direction: column; }
-.jr-result {
-  display: block;
-  width: 100%;
-  padding: 1.25rem 0;
-  border: none;
-  border-top: 1px solid var(--rule-soft);
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-.jr-result:hover .jr-result-snippet { color: var(--ink); }
-.jr-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.jr-result-date {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.jr-result-snippet {
-  display: block;
-  margin-top: 0.5rem;
-  font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
-
-/* ============================================================
-   Naming days
-   ============================================================ */
-.jr-tagger { max-width: 30rem; padding: 1.75rem; }
-.jr-tagger-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.jr-tagger-excerpt { margin-bottom: 1.5rem; }
-.jr-tagger-excerpt p {
-  font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-  margin: 0;
-}
-.jr-tagger-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
-.jr-tagger-actions > * { flex: 1; }
 
 .jr-families { display: flex; flex-direction: column; gap: 0.25rem; }
 .jr-family { border-bottom: 1px solid var(--rule-soft); }
@@ -693,16 +359,6 @@
   text-align: center;
 }
 /* …which is not the voice of a label inside the tagger's header row. */
-.jr-tagger-head .jr-quiet {
-  font-family: var(--font-mono);
-  font-style: normal;
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding: 0;
-  text-align: left;
-}
 /* Prose, not a stamp: every use of this is a two-sentence explanation on the
    setup, lock or tagger screens. */
 .jr-fineprint {
@@ -719,84 +375,218 @@
 }
 
 /* ============================================================
-   RESPONSIVE — the desk column folds under the page; the index
-   becomes a horizontal scroller above the read-back.
+   F — list → entry → editor. One reading column (--page-reading).
    ============================================================ */
-.jr-week { max-width: 320px; }
-.jr-index-item { width: auto; flex: none; }
+.jr-home, .jr-entry, .jr-editor { padding: 2.5rem var(--gutter-reading) 0; }
+.jr-wordmark { text-decoration: none; }
+.jr-wordmark:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* ── List ── */
+.jr-home-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 2.25rem; }
+.jr-home-head .jr-fineprint { flex-basis: 100%; }
+.jr-write, .jr-editor-bar .jr-primary { display: inline-flex; align-items: center; width: auto; min-height: 44px; margin-top: 0; padding: 0 22px; text-decoration: none; }
+.jr-search-box {
+  flex: 1;
+  min-width: 12rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 14px;
+  background: var(--bg-field);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  color: var(--ink-faint);
+}
+.jr-search-box:focus-within { border-color: var(--accent); }
+.jr-search-box .jr-input { border: none; background: none; padding: 11px 0; min-height: 44px; }
+.jr-search-box .jr-input:focus { outline: none; }
+
+.jr-month { margin-bottom: 2.5rem; }
+.jr-month-head {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.5rem;
+}
+.jr-day-head {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-quiet);
+  margin: 1.5rem 0 0.25rem;
+}
+.jr-rows { list-style: none; margin: 0; padding: 0; }
+.jr-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--rule-soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+.jr-row:hover .jr-row-title { color: var(--accent); }
+.jr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jr-row-time { grid-row: 1 / span 3; font-size: 14px; color: var(--ink-faint); padding-top: 2px; }
+.jr-row-title { font-family: var(--font-display); font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.jr-row-preview {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-quiet);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.jr-row-meta { font-size: 12px; color: var(--ink-faint); }
+.jr-home mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; }
+
+/* ── Entry ── */
+.jr-entry-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+.jr-entry-actions { display: flex; align-items: center; gap: 0.5rem; }
+.jr-entry-actions .jr-ghost { text-decoration: none; }
+.jr-menu { position: relative; }
+.jr-menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  min-width: 10rem;
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-md);
+}
+.jr-menu-item {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.jr-menu-item:hover { background: var(--bg-sunken); }
+.jr-menu-item.is-danger { color: var(--oxblood); }
+.jr-confirm-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 2rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--oxblood);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  color: var(--ink);
+}
+.jr-confirm-actions { display: flex; gap: 0.5rem; }
+.jr-danger {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--oxblood);
+  color: var(--bg-page);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jr-entry-head { margin-bottom: 1.75rem; }
+.jr-entry-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0.5rem 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+.jr-entry-book { font-size: 14px; color: var(--ink-quiet); margin-bottom: 0.75rem; }
+.jr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.jr-entry-body p {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.85;
+  color: var(--ink);
+  margin: 0 0 1.1em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.jr-entry-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule-soft);
+}
+.jr-entry-nav-link { display: flex; flex-direction: column; gap: 2px; max-width: 48%; font-size: 14px; color: var(--ink-quiet); text-decoration: none; }
+.jr-entry-nav-link span { font-family: var(--font-display); font-size: 16px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jr-entry-nav-link.is-newer { text-align: right; margin-left: auto; }
+.jr-entry-nav-link:hover span { color: var(--accent); }
+
+/* ── Editor ── */
+.jr-editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.75rem;
+}
+.jr-editor-bar .jr-whisper { margin-left: auto; }
+.jr-editor-date { display: flex; align-items: center; gap: 0.625rem; font-size: 14px; color: var(--ink-quiet); }
+.jr-editor-date .jr-input { width: auto; }
+.jr-title-input {
+  display: block;
+  width: 100%;
+  padding: 0 0 0.5rem;
+  border: none;
+  border-bottom: 1px solid var(--rule-soft);
+  background: none;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.jr-title-input:focus { outline: none; border-bottom-color: var(--accent); }
+.jr-title-input::placeholder { color: var(--ink-faint); }
+.jr-editor .jr-writing { min-height: 40vh; }
+.jr-editor-extras { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule-soft); }
+.jr-field select.jr-input { max-width: 28rem; }
+
 @media (max-width: 640px) {
-  .jr-bar { padding-top: env(safe-area-inset-top, 0px); gap: 0.75rem; height: calc(56px + env(safe-area-inset-top, 0px)); }
-  .jr-wordmark { display: none; }
+  .jr-bar { gap: 0.75rem; height: calc(56px + env(safe-area-inset-top, 0px)); }
   .jr-seal { display: none; }
-  .jr-today, .jr-read, .jr-search { padding-top: 1.5rem; }
-  .jr-sheet { padding: 1.75rem 1.5rem 2rem; min-height: 60vh; }
-  .jr-sheet::before { top: 1.75rem; bottom: 1.75rem; }
-  .jr-writing { font-size: 16px; line-height: 1.8; }
-  .jr-day-body { padding: 1.25rem 1.25rem 1rem; }
-  .jr-day-body p { font-size: 16px; }
-  .jr-search-box { padding: 14px 16px; }
-  .jr-search-box .jr-input { font-size: 16px; }
+  /* The bottom bar carries SHELF on phones, so the bar's back arrow goes. */
+  .jr-bar > .jr-icon-btn:first-child { display: none; }
+  .jr-home, .jr-entry, .jr-editor { padding-top: 1.5rem; }
+  .jr-row { grid-template-columns: 1fr; }
+  .jr-row-time { grid-row: auto; }
+  .jr-entry-title { font-size: 26px; }
+  .jr-entry-body p, .jr-writing { font-size: 16px; line-height: 1.8; }
+  .jr-title-input { font-size: 22px; }
   .jr-setup, .jr-lock { padding: 2rem 1.5rem; }
   .jr-setup h2, .jr-lock h2 { font-size: 28px; }
   .jr-shell--gate { padding: 1.5rem 1rem; }
-}
-
-@media (max-width: 640px) {
-  /* Journal is a route rather than a Dashboard tab, so it now renders the
-     shared bottom bar too and its content has to clear it. No FAB here, so
-     this is the bar plus a little breathing room rather than the Shelf's 128. */
+  /* Journal is a route, not a Dashboard tab, so it renders the shared bottom
+     bar too and its content has to clear it. */
   .jr-shell { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* ── The index as a sheet (phones) ──
-   Hidden above 640, where the .jr-index rail carries this. */
-.jr-index-trigger { display: none; }
-.jr-index-sheet { min-width: min(360px, 100%); }
-.jr-index-sheet-list { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
-.jr-index-sheet-list .jr-index-item { width: 100%; }
-
-@media (max-width: 640px) {
-  .jr-index { display: none; }
-  .jr-index-trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-control);
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .jr-index-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .jr-index-trigger-label {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: var(--track-caps);
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-  .jr-index-trigger-value {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 16px;
-    color: var(--ink);
-  }
-  .jr-index-sheet-list .jr-index-item { min-height: 44px; }
-
-  /* The bottom bar carries SHELF now, so a second way back is one control too
-     many in a 56px bar that also holds three view tabs, a theme toggle and the
-     lock. Same reason "back to shelf" goes on Echo. */
-  .jr-bar > .jr-icon-btn:first-child { display: none; }
-}
-
-/* Touch targets: the bar's icon buttons were 32px and its view tabs ~31px,
-   both under the 44px minimum, and the lock is the one control here you must
-   never mis-tap into. */
+/* Touch targets: 44px, and the lock is the one control here you must never
+   mis-tap into. */
 @media (pointer: coarse) {
   .jr-icon-btn { width: 44px; height: 44px; }
-  .jr-tab { min-height: 44px; padding: 7px 16px; }
+  .jr-menu-item, .jr-danger { min-height: 44px; }
 }

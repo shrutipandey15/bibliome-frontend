@@ -33,7 +33,6 @@ const NOT_TEXT = {
   "components/Panels.css .hmc-head": "heatmap colour bar",
   "components/Panels.css .st-most-circle": "decorative circle behind the figure",
   "components/dna/DNAView.css .evo-spark-bar": "sparkline bar",
-  "components/journal/journal.css .jr-sheet::before": "paper texture",
   "pages/DigestPage.css .dg-art-blur-glyph": "blurred cover art",
   "pages/ResonancePage.css .rm-emo-bar.theirs": "bar in a chart",
   "pages/LandingPage.css .lrr-arch-glyph": "decorative glyph behind the card",

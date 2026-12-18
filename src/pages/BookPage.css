@@ -136,3 +136,4 @@
 @media (min-width: 1025px) and (min-height: 680px) {
   .bk-side { position: sticky; top: 96px; }
 }
+.bk-journal { list-style: none; margin: 0; padding: 0; }

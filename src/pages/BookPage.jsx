@@ -13,7 +13,7 @@ import EchoComposer from "../components/echo/EchoComposer";
 import { shouldEcho } from "../components/dna/echo";
 import { findDuplicateEntry } from "../utils/findDuplicate";
 import {
-  BookActions, BookHeader, EarlierReadCard, EchoList, FeelingsList, Firsts, KeptLine,
+  BookActions, BookHeader, EarlierReadCard, EchoList, FeelingsList, Firsts, JournalAbout, KeptLine,
   NotesBody, ReadDiff, ReadSwitcher, SetDownReasons,
 } from "../components/book/BookSections";
 import { trackEvent } from "../services/events";
@@ -186,6 +186,7 @@ export default function BookPage() {
             <Firsts firsts={view.firsts} selectedRead={view.selected_read} />
           </>
         )}
+        <JournalAbout bookId={view.entry.id} />
         </div>
       </main>
 
