@@ -520,6 +520,21 @@ export default function SettingsPage() {
                         </label>
                         <span className="set-tz">{prefs.timezone || "UTC"}</span>
                       </div>
+                      <div className="set-quiet">
+                        <label className="set-quiet-field">
+                          <span className="label-sm">recap voice</span>
+                          <select
+                            className="set-input"
+                            value={prefs.recap_voice || "playful"}
+                            disabled={prefsBusy}
+                            onChange={(e) => savePrefs({ recap_voice: e.target.value })}
+                          >
+                            <option value="playful">Playful</option>
+                            <option value="plain">Plain</option>
+                          </select>
+                        </label>
+                        <span className="set-tz">Plain says the same things without the teasing.</span>
+                      </div>
                     </>
                   )}
 

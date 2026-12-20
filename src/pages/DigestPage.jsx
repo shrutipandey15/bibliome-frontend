@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight, CircleDashed, CloudSun, Compass, Eye, Fingerprint, Hourglass, Mail, MessageCircleQuestion,
@@ -97,6 +97,17 @@ export function weekRange(period) {
     : `${day(monday, { day: "numeric", month: "short" })} – ${day(sunday, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
+// The days the issue actually counted ("2026-12-13", "2026-12-19" → "13 – 19 December 2026");
+// older issues carry no dates, so they fall back to the ISO week.
+export function issueRange(data, period) {
+  if (!data?.start || !data?.end) return weekRange(period);
+  const [a, b] = [new Date(`${data.start}T00:00:00Z`), new Date(`${data.end}T00:00:00Z`)];
+  const day = (d, opts) => d.toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
+  return a.getUTCMonth() === b.getUTCMonth()
+    ? `${day(a, { day: "numeric" })} – ${day(b, { day: "numeric", month: "long", year: "numeric" })}`
+    : `${day(a, { day: "numeric", month: "short" })} – ${day(b, { day: "numeric", month: "short", year: "numeric" })}`;
+}
+
 const ICON = {
   past_self: PenLine, archetype_letter: Mail, weather: CloudSun, while_away: Hourglass,
   emotion_of_week: Sparkles, drift: Compass, dna_waiting: Fingerprint, revealed: Eye,
@@ -105,6 +116,7 @@ const ICON = {
 
 // Where a section's link goes, said plainly.
 const GO = {
+  change: "Have a look",
   drift: "See your DNA",
   archetype_letter: "Pin it to your DNA page",
   while_away: "Open the book",
@@ -134,46 +146,44 @@ function bigFigure(s) {
 /**
  * The issue itself. `preview` is the admin's read-only view of someone else's
  * digest: no reveals (they're the reader's own notes), no taps, no clicks.
+ *
+ * Issues from H on open on the reader's own week ("this_week"): a cover with
+ * the week's headline and covers, the week told on paper, what changed, a line
+ * from their past self, then the back pages. Older issues keep their old cover.
  */
 export function DigestView({ digest, period, name, preview = false }) {
   const track = (section) => { if (!preview) recordDigestClick(period, section); };
-  const lead = dropEcho(digest.sections[0], digest.subject);
-  const smaller = digest.sections.slice(1);
+  const ref = useReveal();
+  const [first, ...rest] = digest.sections;
+  const weekly = first.kind === "this_week";
   const issue = Number((period || "").split("-")[1]) || null;
+  const front = rest.filter((s) => FRONT.has(s.kind));
+  const back = rest.filter((s) => !FRONT.has(s.kind) && s.kind !== "weekly_question");
+  const question = rest.find((s) => s.kind === "weekly_question");
 
   return (
-    <article className="dg">
-      <Cover digest={digest} lead={lead} issue={issue} period={period} name={name} preview={preview} track={track} />
+    <article className="dg" ref={ref}>
+      {weekly
+        ? <WeekCover digest={digest} s={first} issue={issue} period={period} name={name} />
+        : <Cover digest={digest} lead={dropEcho(first, digest.subject)} issue={issue} period={period}
+            name={name} preview={preview} track={track} />}
+      {weekly && <ThisWeek s={first} preview={preview} track={track} />}
 
-      <nav className="dg-toc" aria-label="In this issue">
-        <span className="label-sm">in this issue</span>
-        <ol>
-          {digest.sections.map((s, i) => {
-            const Icon = ICON[s.kind] || CircleDashed;
-            return (
-              <li key={s.kind}>
-                <a href={`#${s.kind}`} onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById(s.kind)?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}>
-                  <span className="dg-toc-n">{String(i + 1).padStart(2, "0")}</span>
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{s.title}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      {front.map((s) => <Front key={s.kind} s={s} period={period} preview={preview} track={track} />)}
 
-      <div className="dg-desk">
-        {smaller.map((s, i) => (
-          <Piece key={s.kind} s={s} n={i + 2} period={period} preview={preview} track={track} />
-        ))}
-      </div>
+      {back.length > 0 && (
+        <section className="dg-back dg-rise" aria-labelledby="dg-back-h">
+          <h2 id="dg-back-h" className="dg-kicker">also in this issue</h2>
+          <div className="dg-back-grid">
+            {back.map((s) => <Piece key={s.kind} s={s} period={period} preview={preview} track={track} />)}
+          </div>
+        </section>
+      )}
+
+      {question && <div className="dg-rise"><Piece s={question} period={period} preview={preview} track={track} /></div>}
 
       {digest.action && (
-        <aside className="dg-action">
+        <aside className="dg-action dg-rise">
           <span className="dg-action-ring" aria-hidden="true" />
           <div>
             <div className="label-sm">one small thing · under ten seconds</div>
@@ -186,11 +196,143 @@ export function DigestView({ digest, period, name, preview = false }) {
       )}
 
       <footer className="dg-foot">
-        <p className="hand dg-signoff">Until next week.</p>
+        <p className="dg-hand dg-signoff">Until next week.</p>
         {!preview && <Link className="dg-settings" to="/settings?section=notifications">Change when this arrives</Link>}
       </footer>
     </article>
   );
+}
+
+// Sections that read as part of the week, before the back pages.
+const FRONT = new Set(["change", "revealed", "past_self", "dna_waiting"]);
+
+/** Sections rise in as they scroll into view; with reduced motion (or no
+ *  IntersectionObserver) they're simply there. */
+function useReveal() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return undefined;
+    const items = [...root.querySelectorAll(".dg-rise")];
+    const still = typeof IntersectionObserver === "undefined"
+      || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (still) { items.forEach((el) => el.classList.add("is-in")); return undefined; }
+    const io = new IntersectionObserver((seen) => seen.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  });
+  return ref;
+}
+
+/* ---------------- the week (H) ---------------- */
+
+const STATE = { finished: "Finished", set_down: "Set down", started: "Started" };
+
+function WeekCover({ digest, s, issue, period, name }) {
+  const { entries } = useJournal();
+  const books = s.data.books.slice(0, 4);
+  return (
+    <header id="cover" className="dg-cover dg-cover-week">
+      <div className="dg-cover-top">
+        <span>Bibliome</span>
+        {issue && <span aria-label={`Issue ${issue}`}>No.&thinsp;{issue}</span>}
+        <span>{issueRange(s.data, period)}</span>
+      </div>
+      <div className="dg-cover-grid">
+        <div className="dg-cover-text">
+          <div className="dg-issue">this week</div>
+          <h1 className="dg-subject">{digest.subject}</h1>
+          {name && <p className="dg-greet">for {name}</p>}
+        </div>
+        <div className={`dg-fan n${books.length}`} aria-hidden="true">
+          {books.length
+            ? books.map((b, i) => {
+                const e = entries.find((x) => x.id === b.entry_id);
+                return (
+                  <div key={b.entry_id} className="dg-fan-book" style={{ "--i": i, "--n": books.length }}>
+                    {e ? <BookCard entry={e} width={150} showCaption={false} />
+                      : b.cover_url ? <img src={b.cover_url} alt="" />
+                        : <span className="dg-fan-blank">{titleCase(b.title)}</span>}
+                  </div>
+                );
+              })
+            : <div className="dg-art-icon"><Hourglass size={52} strokeWidth={1.2} /></div>}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function ThisWeek({ s, preview, track }) {
+  const { entries } = useJournal();
+  const [lede, ...more] = s.body.split("\n").filter(Boolean);
+  const notes = s.reveal?.notes || {};
+  return (
+    <section id="this_week" className="dg-sheet dg-week dg-rise">
+      <h2 className="dg-kicker">this week</h2>
+      <p className="dg-lede">{lede}</p>
+      {more.map((l, i) => <p key={i} className="dg-story">{l}</p>)}
+      {s.data.books.length > 0 && (
+        <ol className="dg-ledger">
+          {s.data.books.map((b) => {
+            const emo = EMOTIONS[b.emotion];
+            const e = entries.find((x) => x.id === b.entry_id);
+            const cover = e ? <BookCard entry={e} width={56} showCaption={false} />
+              : b.cover_url ? <img src={b.cover_url} alt="" loading="lazy" />
+              : <span className="dg-ledger-blank" aria-hidden="true">{titleCase(b.title).slice(0, 1)}</span>;
+            return (
+              <li key={b.entry_id} className="dg-ledger-row">
+                {preview ? <span className="dg-ledger-cover">{cover}</span>
+                  : <Link className="dg-ledger-cover" to={`/book/${b.entry_id}`} onClick={() => track("this_week")}
+                      aria-label={titleCase(b.title)}>{cover}</Link>}
+                <div className="dg-ledger-text">
+                  <span className="dg-ledger-when">{STATE[b.state]} · {b.day}</span>
+                  <span className="dg-ledger-title">{titleCase(b.title)}</span>
+                  {emo && (
+                    <span className="dg-ledger-feel" style={{ "--emo": emo.color }}>
+                      <i aria-hidden="true" />{emo.name}
+                      {b.strength && <span className="dg-ledger-strength"> · {b.strength} of 10</span>}
+                    </span>
+                  )}
+                  {notes[b.entry_id] && !preview && <p className="dg-hand dg-ledger-note">{notes[b.entry_id]}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Front({ s, period, preview, track }) {
+  if (s.kind === "past_self") {
+    return (
+      <section id={s.kind} className="dg-piece dg-index dg-rise">
+        <span className="dg-clip" aria-hidden="true" />
+        <h2 className="dg-kicker">{s.title}</h2>
+        <p className="dg-text dg-text-big">{s.body}</p>
+        {!preview && <PastSelfNote s={s} track={track} />}
+      </section>
+    );
+  }
+  if (s.kind === "change" || s.kind === "revealed") {
+    const onThisPage = s.link.startsWith(`/digest/${period}`);
+    return (
+      <section id={s.kind} className="dg-change dg-rise">
+        <h2 className="dg-kicker">{s.title}</h2>
+        <p className="dg-pull">{s.body}</p>
+        {!onThisPage && !preview && (
+          <Link className="dg-more" to={s.link} onClick={() => track(s.kind)}>
+            {GO[s.kind] || "Have a look"} <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        )}
+      </section>
+    );
+  }
+  return <div className="dg-rise"><Piece s={s} period={period} preview={preview} track={track} /></div>;
 }
 
 /* ---------------- the cover ---------------- */
@@ -270,12 +412,11 @@ function LeadBody({ s, preview, track }) {
 
 /* ---------------- the smaller pieces ---------------- */
 
-function Piece({ s, n, period, preview, track }) {
+function Piece({ s, period, preview, track }) {
   const onThisPage = s.link.startsWith(`/digest/${period}`);
   const Icon = ICON[s.kind] || CircleDashed;
   const head = (
     <div className="dg-piece-head">
-      <span className="dg-piece-n">{String(n).padStart(2, "0")}</span>
       <Icon size={15} aria-hidden="true" />
       <span className="label-sm">{s.title}</span>
     </div>
@@ -301,7 +442,7 @@ function Piece({ s, n, period, preview, track }) {
         <section id={s.kind} className="dg-piece dg-index">
           <span className="dg-clip" aria-hidden="true" />
           {head}
-          <p className="dg-index-when hand">{s.data.when ? `${s.data.when} ago` : "a while ago"}</p>
+          <p className="dg-index-when dg-hand">{s.data.when ? `${s.data.when} ago` : "a while ago"}</p>
           <p className="dg-text">{s.body}</p>
           {!preview && <PastSelfNote s={s} track={track} />}
         </section>
@@ -407,7 +548,7 @@ function PastSelfNote({ s, track }) {
     <>
       {notes.map((n, i) => (
         <figure key={i} className={`dg-slip${open ? " is-open" : ""}`}>
-          <blockquote className="hand">{n}</blockquote>
+          <blockquote className="dg-hand">{n}</blockquote>
           {!open && n.length > 180 && (
             <button className="dg-slip-more" onClick={() => setOpen(true)}>Read all of it</button>
           )}

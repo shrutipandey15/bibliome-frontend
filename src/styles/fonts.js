@@ -16,5 +16,6 @@ import "@fontsource-variable/newsreader/opsz-italic.css";
 // Body sans.
 import "@fontsource-variable/dm-sans/opsz.css";
 // Labels.
+import "@fontsource-variable/caveat";   // handwriting: notes and margin lines in the digest
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";

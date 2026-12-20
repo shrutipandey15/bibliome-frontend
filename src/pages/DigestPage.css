@@ -2,15 +2,16 @@
    THE WEEKLY DIGEST — a tiny private magazine, one issue a week.
 
    1. The cover: always night-ink, whatever the theme — the one
-      loud thing on the page. Issue number, headline, one big
-      figure, the lead's book standing on the right, the only
-      primary button.
-   2. "In this issue": numbered, icon'd, tappable — scan first.
-   3. The desk: each smaller section is a different object, so
-      no two read alike — a specimen card in the feeling's own
-      colour, an index card under a paperclip, a postcard, a
-      sealed letter on ruled paper.
-   4. One small thing, then a handwritten sign-off.
+      loud thing on the page. Issue number, the week's headline,
+      the week's covers fanned out.
+   2. This week, on paper: the week told in order, then a ledger
+      of its books, with the reader's own notes in handwriting.
+   3. What changed (a pull quote) and a line from the past self
+      (an index card under a paperclip).
+   4. Also in this issue: the back pages, two-up when there's
+      room, each a different object — a specimen card, a
+      postcard, a sealed letter on ruled paper.
+   5. The question, one small thing, a handwritten sign-off.
    ============================================================ */
 
 /* Safe areas: in the installed app the page runs under the notch and above
@@ -26,7 +27,7 @@
 .dg { display: grid; gap: 22px; }
 /* Grid items default to min-width:auto, so the scrolling cover row would widen
    the whole page instead of scrolling. */
-.dg > *, .dg-desk > *, .dg-cover-grid > * { min-width: 0; }
+.dg > *, .dg-back-grid > *, .dg-cover-grid > * { min-width: 0; }
 section[id], header[id] { scroll-margin-top: 16px; }
 
 /* ---------- 1. cover ---------- */
@@ -150,29 +151,10 @@ section[id], header[id] { scroll-margin-top: 16px; }
 .dg-cover .dg-feeling-phrase, .dg-cover .dg-feeling-closest, .dg-cover .dg-ask { color: var(--night-soft); }
 .dg-cover .dg-feeling-essay p { color: var(--night-ink); }
 
-/* ---------- 2. in this issue ---------- */
-.dg-toc { display: grid; gap: 8px; }
-.dg-toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.dg-toc a {
-  display: flex; align-items: center; gap: 8px;
-  min-height: 44px; padding: 8px 12px;
-  border: 1px solid var(--rule); border-radius: var(--radius-control);
-  background: var(--bg-card);
-  color: var(--ink-soft); text-decoration: none;
-  font-size: 14px;
-  transition: border-color .15s, transform .15s;
-}
-.dg-toc a:hover { border-color: var(--brass); transform: translateY(-1px); }
-.dg-toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.dg-toc-n { font: 500 12px var(--font-mono); color: var(--brass-ink); }
-.dg-toc a > span:last-child::first-letter { text-transform: uppercase; }
-
-/* ---------- 3. the desk ---------- */
-.dg-desk { display: grid; gap: 22px; }
+/* ---------- 3–4. the pieces ---------- */
 .dg-piece { position: relative; padding: 22px clamp(18px, 4vw, 28px); border-radius: var(--radius-control); }
 .dg-piece-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: var(--ink-quiet); }
 .dg-piece-head .label-sm { color: inherit; }
-.dg-piece-n { font: 500 12px var(--font-mono); color: var(--brass-ink); }
 .dg-text { margin: 0 0 10px; line-height: 1.6; color: var(--ink-soft); }
 .dg-text-big { font-family: var(--font-display); font-size: 20px; line-height: 1.45; color: var(--ink); }
 .dg-ask { font-family: var(--font-display); font-style: italic; font-size: 20px; margin: 18px 0 10px; }
@@ -239,6 +221,7 @@ section[id], header[id] { scroll-margin-top: 16px; }
   transform: rotate(-8deg);
 }
 .dg-index-when { font-size: 40px; line-height: 1; color: var(--brass-ink); margin: 0 0 8px; }
+.dg-index .dg-kicker { margin-bottom: 10px; }
 /* Ruled only where the handwriting is, so the lines sit under the words. */
 .dg-slip {
   margin: 12px 0 0;
@@ -246,7 +229,7 @@ section[id], header[id] { scroll-margin-top: 16px; }
   background: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, #7aa2c9 40%, transparent) 31px 32px);
 }
 .dg-slip blockquote {
-  margin: 0; font-size: 20px; line-height: 32px; color: var(--ink-soft); white-space: pre-wrap;
+  margin: 0; font-size: 25px; line-height: 32px; color: var(--ink-soft); white-space: pre-wrap;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
 .dg-slip.is-open blockquote { -webkit-line-clamp: unset; display: block; }
@@ -347,10 +330,10 @@ a.dg-action-label::after { content: ""; position: absolute; inset: 0; border-rad
 .dg-signoff { font-size: 28px; color: var(--ink-quiet); margin: 8px 0 4px; }
 .dg-settings { font-size: 12px; color: var(--ink-faint); }
 
-/* ---------- wider screens: a two-up desk ---------- */
+/* ---------- wider screens: the back pages two-up ---------- */
 @media (min-width: 641px) {
-  .dg-desk { grid-template-columns: 1fr 1fr; align-items: start; }
-  .dg-desk > .dg-specimen:only-child, .dg-desk > :first-child:nth-last-child(1) { grid-column: 1 / -1; }
+  .dg-back-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+  .dg-back-grid > :only-child { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
   .dg-cover-grid { grid-template-columns: 1fr; }
@@ -366,14 +349,110 @@ a.dg-action-label::after { content: ""; position: absolute; inset: 0; border-rad
 .dg-preview-frame { width: 375px; max-width: 100%; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dg > * { animation: dg-in .5s cubic-bezier(.2, .7, .2, 1) both; }
-  .dg > :nth-child(2) { animation-delay: .06s; }
-  .dg > :nth-child(3) { animation-delay: .12s; }
-  .dg > :nth-child(4) { animation-delay: .18s; }
-  @keyframes dg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  /* The cover settles in, its books fan out from one stack; everything after
+     it rises as it scrolls into view (DigestPage's useReveal adds .is-in). */
+  .dg-cover { animation: dg-settle .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .dg-fan-book { animation: dg-fan .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.25s + var(--i) * .08s); }
+  .dg-rise { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .dg-rise.is-in { opacity: 1; transform: none; }
+  .dg-index.dg-rise.is-in { transform: rotate(-0.5deg); }
+  @keyframes dg-settle { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes dg-fan { from { transform: translateX(0) rotate(0deg); opacity: 0; } }
 }
 
 /* 390px pass, fix brief 2: "change when this arrives" was 16px tall, alone in the footer. */
 @media (pointer: coarse) {
   .dg-settings { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* ---------- the week (H) ---------- */
+.dg-hand { font-family: var(--font-hand); font-style: normal; }
+.dg-kicker {
+  margin: 0 0 14px; font: 500 12px var(--font-mono); letter-spacing: var(--track-caps);
+  text-transform: uppercase; color: var(--brass-ink);
+}
+.dg-kicker span { color: var(--ink-quiet); }
+
+/* the cover's books, fanned like a hand of cards */
+.dg-fan { position: relative; width: 210px; height: 230px; }
+.dg-fan.n1 { width: 160px; }
+.dg-fan-book {
+  position: absolute; bottom: 0; left: 50%; width: 130px; margin-left: -65px;
+  transform-origin: 50% 120%;
+  transform: translateX(calc((var(--i) - (var(--n) - 1) / 2) * 34px)) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg));
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .55));
+}
+.dg-fan-book img, .dg-fan-blank { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; }
+.dg-fan-blank {
+  display: grid; place-items: center; padding: 12px; text-align: center;
+  background: linear-gradient(160deg, #3a2c1a, #1d150c); color: var(--night-soft);
+  font: italic 16px/1.2 var(--font-display); border: 1px solid rgba(243, 231, 203, .15);
+}
+.dg-fan-book .book-cover-wrap { animation: none; }
+
+/* a sheet of paper you can see is paper */
+.dg-sheet {
+  position: relative;
+  padding: clamp(22px, 5vw, 36px) clamp(20px, 5vw, 40px);
+  background-color: var(--bg-card);
+  background-image:
+    radial-gradient(130% 90% at 50% 0%, transparent 60%, color-mix(in srgb, var(--brass) 9%, transparent) 100%),
+    var(--paper-grain), var(--paper-grain);
+  background-size: auto, 180px 180px, 260px 260px;
+  background-position: 0 0, 0 0, 57px 91px;
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-md);
+}
+.dg-lede {
+  margin: 0 0 14px; font-family: var(--font-display); font-size: clamp(24px, 6vw, 30px); line-height: 1.3;
+  letter-spacing: var(--track-tight); color: var(--ink); text-wrap: pretty;
+}
+.dg-lede::first-letter {
+  float: left; font-size: 3.1em; line-height: .82; padding: .06em 0 0 0; margin-right: -.06em; color: var(--brass-ink);
+}
+.dg-story { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(19px, 4.6vw, 21px); line-height: 1.5; color: var(--ink-soft); }
+
+.dg-ledger { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.dg-ledger-row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start;
+  padding: 14px 0; border-bottom: 1px dashed var(--rule);
+}
+.dg-ledger-cover { display: block; border-radius: 2px; overflow: hidden; box-shadow: var(--shadow-sm); text-decoration: none; }
+.dg-ledger-cover .book-cover-wrap { animation: none; }
+.dg-ledger-cover img, .dg-ledger-blank { display: block; width: 56px; aspect-ratio: 2 / 3; object-fit: cover; }
+.dg-ledger-blank {
+  display: grid; place-items: center; background: var(--bg-sunken);
+  font: italic 26px var(--font-display); color: var(--ink-quiet);
+}
+.dg-ledger-text { display: grid; gap: 3px; }
+.dg-ledger-when { font: 500 11px var(--font-mono); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-quiet); }
+.dg-ledger-title { font-family: var(--font-display); font-size: 19px; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.dg-ledger-feel { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink-soft); }
+.dg-ledger-feel i { width: 9px; height: 9px; border-radius: 50%; background: var(--emo); box-shadow: 0 0 0 2px color-mix(in srgb, var(--emo) 25%, transparent); }
+.dg-ledger-strength { color: var(--ink-quiet); }
+.dg-ledger-note {
+  margin: 6px 0 0; font-size: 23px; line-height: 28px; color: var(--ink-soft); white-space: pre-wrap;
+  background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, #7aa2c9 35%, transparent) 27px 28px);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* what changed: one sentence, set like a pull quote */
+.dg-change { padding: 6px 4px; text-align: center; }
+.dg-change .dg-kicker { display: flex; align-items: center; gap: 12px; }
+.dg-change .dg-kicker::before, .dg-change .dg-kicker::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.dg-pull {
+  margin: 0 auto; max-width: 30ch; font: italic 400 clamp(24px, 6.4vw, 32px)/1.28 var(--font-display);
+  color: var(--ink); text-wrap: balance;
+}
+.dg-change .dg-more { justify-content: center; }
+
+.dg-back { display: grid; gap: 14px; }
+.dg-back-grid { display: grid; gap: 22px; }
+.dg-signoff { font-size: 34px; color: var(--ink-quiet); margin: 8px 0 4px; }
+
+@media (max-width: 640px) {
+  .dg-cover-week .dg-cover-grid { grid-template-columns: 1fr; }
+  .dg-cover-week .dg-fan { order: -1; justify-self: center; height: 190px; margin: 6px 0 4px; }
+  .dg-fan-book { width: 104px; margin-left: -52px; }
 }

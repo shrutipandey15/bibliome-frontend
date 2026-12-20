@@ -37,6 +37,7 @@ const NOT_TEXT = {
   "pages/ResonancePage.css .rm-emo-bar.theirs": "bar in a chart",
   "pages/LandingPage.css .lrr-arch-glyph": "decorative glyph behind the card",
   "pages/LandingPage.css .lrr-stickycta": "opacity 0 until the reader scrolls, then 1",
+  "pages/DigestPage.css .dg-rise": "opacity 0 until the section scrolls into view (.is-in sets 1)",
   "components/dna/DNAView.css .evo-comp-leader": "dotted leader line",
   "pages/DigestPage.css .dg-cover::after": "paper grain",
   "pages/EchoesPage.css .ep-rail-write-mark": "glyph inside a labelled button, aria-hidden",

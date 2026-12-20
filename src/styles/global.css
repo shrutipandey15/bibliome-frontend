@@ -123,6 +123,7 @@ body {
   --font-display: "Newsreader Variable", "Newsreader", Georgia, serif;
   --font-body:    "DM Sans Variable", "DM Sans", -apple-system, Helvetica, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+  --font-hand:    "Caveat Variable", "Caveat", cursive;
 
   --track-tight: -0.02em;
   --track-caps:  0.14em;

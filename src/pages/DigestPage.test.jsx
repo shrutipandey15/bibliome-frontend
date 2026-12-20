@@ -71,10 +71,10 @@ describe("DigestPage", () => {
     expect(screen.getByRole("link", { name: /see your dna/i })).toHaveAttribute("href", "/?view=dna");
     expect(recordDigestClick).toHaveBeenCalledWith("2026-41", "open", "app");
     expect(screen.getByText("for Ada")).toBeInTheDocument();
-    // "In this issue" lists every section, numbered, as jump links.
-    const toc = screen.getByRole("navigation", { name: /in this issue/i });
-    expect([...toc.querySelectorAll("a")].map((a) => a.getAttribute("href")))
-      .toEqual(["#past_self", "#emotion_of_week", "#drift"]);
+    // An issue from before H still opens: its lead as the cover, the rest as
+    // back pages. The contents list is gone.
+    expect(screen.queryByRole("navigation", { name: /in this issue/i })).not.toBeInTheDocument();
+    expect(screen.getByText("also in this issue")).toBeInTheDocument();
   });
 
   it("counts a tap through a section", async () => {
@@ -167,6 +167,43 @@ describe("DigestPage: the weekly question", () => {
     await userEvent.click(screen.getByRole("button", { name: /^answer$/i }));
     expect(answerQuestion).toHaveBeenCalledWith("2026-41", { entry_id: "e1", book_title: null, note: null, share: false });
     expect(await screen.findByText(/it stays with you/i)).toBeInTheDocument();
+  });
+});
+
+const WEEK_ISSUE = {
+  period: "2026-51",
+  subject: "Klara and the Sun got a ten",
+  intro: null,
+  sections: [
+    { kind: "this_week", title: "this week", link: "/digest/2026-51#this_week",
+      body: "You finished Klara and the Sun on Tuesday and gave it a ten.\nThen The Hobbit on Thursday: comfort.",
+      data: { headline: "Klara and the Sun got a ten", event: "ten", older: 0, books: [
+        { entry_id: "e1", title: "klara and the sun", cover_url: null, state: "finished", day: "Tuesday", emotion: "grief", strength: 10 },
+        { entry_id: "e2", title: "The Hobbit", cover_url: null, state: "finished", day: "Thursday", emotion: "comfort", strength: 6 },
+      ] },
+      reveal: { notes: { e1: "the sun, the sun" } } },
+    { kind: "change", title: "what changed", link: "/?entry=e1",
+      body: "Klara and the Sun is the first book you've ever given a ten.", data: { change: "ten_first" } },
+    { kind: "drift", title: "the drift", body: "You've been leaning slightly more toward awe.", link: "/?view=dna", data: {} },
+  ],
+  action: { label: "Give The Hobbit a feeling", link: "/?entry=e2" },
+};
+
+describe("DigestPage: an issue that knows the week", () => {
+  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
+
+  it("opens on the week: its headline, the books in order with weekdays, the reader's note", async () => {
+    getDigest.mockResolvedValue(WEEK_ISSUE);
+    renderAt("/digest/2026-51", <DigestPage />, "/digest/:period");
+    expect(await screen.findByRole("heading", { level: 1, name: "Klara and the Sun got a ten" })).toBeInTheDocument();
+    expect(screen.getByText("You finished Klara and the Sun on Tuesday and gave it a ten.")).toBeInTheDocument();
+    expect(screen.getByText("Then The Hobbit on Thursday: comfort.")).toBeInTheDocument();
+    expect(screen.getAllByText(/^Finished · /).map((n) => n.textContent)).toEqual(["Finished · Tuesday", "Finished · Thursday"]);
+    expect(screen.getByRole("link", { name: "Klara and the Sun" })).toHaveAttribute("href", "/book/e1");
+    expect(screen.getByText("the sun, the sun")).toHaveClass("dg-hand");
+    expect(screen.getByText("Klara and the Sun is the first book you've ever given a ten.")).toBeInTheDocument();
+    expect(screen.getByText("also in this issue")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Give The Hobbit a feeling" })).toHaveAttribute("href", "/?entry=e2");
   });
 });
 
