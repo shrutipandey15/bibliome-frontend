@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 import { createServer, defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { CONTENT_ROUTES, SITE, urlFor } from "./src/data/pageHtml.js";
 import { FAQ } from "./src/data/faq.js";
@@ -58,8 +58,8 @@ function versionManifest() {
 // wholesale on mount, so there is no hydration to mismatch. That is the whole
 // reason this is 40 lines instead of a second build pass through react-dom/server.
 //
-// ponytail: static routes only. A /s/:token share card can't be baked at build
-// time — that one still needs the per-request OG middleware in the backend.
+// ponytail: static routes only. /s/:token and /books/:id can't be baked at build
+// time — the backend writes those per request (og.py, book_pages.py).
 // The landing page is the real component, rendered once at build time by a
 // throwaway Vite server, so the page is on screen as soon as the CSS is. The boot
 // script hides it, before the body exists, wherever index.html stands in for some other page, and for a
@@ -117,6 +117,16 @@ function prerenderContent() {
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, html);
       }
+
+      // The shell the server writes book pages into (backend, routers/book_pages.py):
+      // an empty #root, with the book page's own styles and code asked for up front.
+      const assets = readdirSync(resolve(outDir, "assets"));
+      const css = assets.filter((f) => f.endsWith(".css") && !shell.includes(f)
+        && readFileSync(resolve(outDir, "assets", f), "utf8").includes(".ab-actions"));
+      const js = assets.filter((f) => /^VisitorBooks-.*\.js$/.test(f));
+      if (css.length !== 1 || js.length !== 1) throw new Error("book.html: can't find the book page's styles or code");
+      writeFileSync(resolve(outDir, "book.html"), shell.replace("</head>",
+        `<link rel="stylesheet" href="/assets/${css[0]}" /><link rel="modulepreload" href="/assets/${js[0]}" crossorigin /></head>`));
 
       const faq = { "@context": "https://schema.org", "@type": "FAQPage",
         mainEntity: FAQ.map(({ q, d }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: d } })) };

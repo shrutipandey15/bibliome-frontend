@@ -91,3 +91,28 @@ it("Back from a book finds the same list without asking again", async () => {
   await new Promise((r) => setTimeout(r, 500));
   expect(searchPublicBooks).toHaveBeenCalledTimes(asked);
 });
+
+describe("a book page the server already wrote", () => {
+  const put = (book) => { const el = document.createElement("script"); el.type = "application/json"; el.id = "book-data"; el.textContent = JSON.stringify(book); document.body.append(el); return el; };
+  const robots = () => document.querySelector('meta[name="robots"]').content;
+
+  it("starts from it without asking again, and agrees with its tags", async () => {
+    const el = put({ ...BOOK, blurb: "Sent along.", complete: true, feelings: [], listed: true });
+    visit("/books/b1");
+    expect(screen.getByText("Sent along.")).toBeInTheDocument();
+    expect(getPublicBook).not.toHaveBeenCalled();
+    expect(document.title).toBe("Dracula by Bram Stoker — Bibliome");
+    expect(document.querySelector('link[rel="canonical"]').href).toBe("https://bibliome.app/books/b1");
+    expect(robots()).toBe("index, follow");
+    el.remove();
+  });
+
+  it("ignores another book's, and isn't offered to search unless the server says so", async () => {
+    const el = put({ ...BOOK, id: "other", blurb: "Not this one." });
+    visit("/books/b1");
+    expect(await screen.findByText("A count.")).toBeInTheDocument();
+    expect(screen.queryByText("Not this one.")).not.toBeInTheDocument();
+    expect(robots()).toBe("noindex, follow");
+    el.remove();
+  });
+});

@@ -90,9 +90,17 @@ export default function AboutBookPage() {
   );
 }
 
+/** What the server already put in this page (backend, routers/book_pages.py). */
+function embedded(bookId) {
+  try {
+    const book = JSON.parse(document.getElementById("book-data").textContent);
+    return book.id === bookId ? book : null;
+  } catch { return null; }
+}
+
 /** The book's details from `fetcher`, and a way to ask again. */
 export function useAbout(bookId, fetcher) {
-  const [about, setAbout] = useState(null);
+  const [about, setAbout] = useState(() => embedded(bookId));
   const [error, setError] = useState(null);
   const load = useCallback(async (alive = () => true) => {
     setError(null);
@@ -103,17 +111,32 @@ export function useAbout(bookId, fetcher) {
   }, [bookId, fetcher]);
   useEffect(() => {
     let live = true;
-    setAbout(null);
-    load(() => live);
+    const here = embedded(bookId);
+    setAbout(here);
+    if (!here) load(() => live);
     return () => { live = false; };
-  }, [load]);
+  }, [load, bookId]);
   return { about, error, load };
 }
+
+const shorten = (text, max = 155) => {
+  const t = text.trim().replace(/\s+/g, " ");
+  return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, "").replace(/[ ,;:.–—-]+$/, "")}…`;
+};
 
 /** The page itself, for readers and for visitors (VisitorBooks.jsx): the same
  *  book, with a different bar on top and a different thing to do about it. */
 export function AboutBookView({ book, about, error, onRetry, home, topbar, actions, children }) {
-  useHead({ title: book ? `${book.title} — Bibliome` : "Bibliome", robots: "noindex, nofollow" });
+  // Google reads this after the server's own tags (backend, routers/book_pages.py),
+  // so both say the same: `listed` is the server's answer to "may this be in search".
+  useHead({
+    title: book ? `${book.title}${book.author ? ` by ${book.author}` : ""} — Bibliome` : "Bibliome",
+    ...(book?.id && { canonical: `/books/${book.id}` }),
+    ...(about?.blurb && { description: shorten(about.blurb) }),
+    ...(book?.cover_url?.startsWith("https://") && { ogImage: book.cover_url }),
+    ogType: "book",
+    robots: about?.listed ? "index, follow" : "noindex, follow",
+  });
 
   if (error && !(book && !about && error.status !== 404)) {
     const gone = error instanceof ApiError && error.status === 404;

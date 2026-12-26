@@ -45,3 +45,4 @@ Disallow: /s/
 Disallow: /u/
 
 Sitemap: https://bibliome.app/sitemap.xml
+Sitemap: https://bibliome.app/sitemap-books.xml

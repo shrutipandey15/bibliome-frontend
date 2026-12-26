@@ -1353,7 +1353,13 @@ function AuthedLayout() {
   );
 }
 
-const RouteLoader = () => <div className="loading-screen" aria-busy="true" />;
+// A page that arrived already written (a book's, from the server) stays on screen
+// until the app can draw it, instead of blinking out for the loader.
+const SENT = document.querySelector("#root > .bk[data-static]")?.outerHTML;
+const SENT_AT = location.pathname;
+const RouteLoader = () => (SENT && location.pathname === SENT_AT
+  ? <div dangerouslySetInnerHTML={{ __html: SENT }} />
+  : <div className="loading-screen" aria-busy="true" />);
 
 // A React SPA answers every URL with 200, so an unknown path silently rendered
 // nothing. `noindex` is what keeps those soft-404s out of the index for any

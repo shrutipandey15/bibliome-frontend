@@ -17,9 +17,9 @@ import { useEffect } from "react";
  * scrapers (Facebook, Twitter/X, Slack, iMessage, WhatsApp, LinkedIn) do NOT
  * execute JS: they read the raw HTML and therefore always see the static
  * og:image and og:title from index.html. So this fixes titles, descriptions and
- * canonicals for search, but it does NOT give a shared /s/:token link its own
- * preview card — that needs the server to render the tags, which is the
- * separate per-card OG work.
+ * canonicals for search, and nothing else. /s/:token and /books/:id get their
+ * previews from the server (backend: og.py, book_pages.py); a page that sets the
+ * same tags here must say the same thing.
  */
 
 // Mirrors index.html. Anything a route does not override is restored to this
