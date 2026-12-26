@@ -60,6 +60,10 @@ const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const EchoesPage = lazy(() => import("./pages/EchoesPage"));
 const BookPage = lazy(() => import("./pages/BookPage"));
 const AboutBookPage = lazy(() => import("./pages/AboutBookPage"));
+const VisitorSearchPage = lazy(() =>
+  import("./pages/VisitorBooks").then((m) => ({ default: m.VisitorSearchPage })));
+const VisitorBookPage = lazy(() =>
+  import("./pages/VisitorBooks").then((m) => ({ default: m.VisitorBookPage })));
 const ResonancePage = lazy(() => import("./pages/ResonancePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
@@ -1383,6 +1387,9 @@ export default function App() {
         <Route path="/archetypes" element={<ArchetypeIndexPage />} />
         <Route path="/archetypes/:slug" element={<ArchetypePage />} />
         <Route path="/vs/:slug" element={<ComparePage />} />
+        {/* Books are open; signed in, these addresses are the member pages below. */}
+        {!authed && <Route path="/books" element={<VisitorSearchPage />} />}
+        {!authed && <Route path="/books/:bookId" element={<VisitorBookPage />} />}
         <Route path="/login" element={authed ? <Navigate to="/" replace /> : <AuthPage />} />
         {/* Top-level, like the other capability links: an invite has to open for
             a signed-out reader too, so it can name the collection and then send
@@ -1407,6 +1414,7 @@ export default function App() {
               Editing is behind its Edit button. Owner only (the API answers 404). */}
           <Route path="book/:entryId" element={<BookPage />} />
           {/* The book itself, on your shelf or not: blurb, opening, preview. */}
+          <Route path="books" element={<Navigate to="/" replace />} />
           <Route path="books/:bookId" element={<AboutBookPage />} />
           <Route path="echoes" element={<EchoesPage />} />
           <Route path="resonance" element={<ResonancePage />} />

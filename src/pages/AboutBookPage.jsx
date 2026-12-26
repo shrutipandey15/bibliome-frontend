@@ -10,6 +10,7 @@ import { useHead } from "../hooks/useHead";
 import Cover from "../components/Cover";
 import "./BookPage.css";
 
+const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
 const SOURCE = { google: "Google Books", openlibrary: "Open Library" };
 
 /**
@@ -24,43 +25,19 @@ export default function AboutBookPage() {
   const { state, key } = useLocation();
   const navigate = useNavigate();
   const { entries, shelveBook } = useJournal();
-  const [about, setAbout] = useState(null);
+  const { about, error, load } = useAbout(bookId, getBookAbout);
   const [readers, setReaders] = useState(null);
-  const [error, setError] = useState(null);
   const [shelving, setShelving] = useState("idle");   // idle | adding | added | error
-
-  const load = useCallback(async (alive = () => true) => {
-    setError(null);
-    try {
-      const found = await getBookAbout(bookId);
-      if (alive()) setAbout(found);
-    } catch (err) { if (alive()) setError(err); }
-  }, [bookId]);
 
   useEffect(() => {
     let live = true;
-    setAbout(null); setReaders(null); setShelving("idle");
-    load(() => live);
+    setReaders(null); setShelving("idle");
     // How it left readers is an extra: without it the page simply doesn't say.
     getBookProfile(bookId).then((p) => { if (live) setReaders(p); }).catch(() => {});
     return () => { live = false; };
-  }, [bookId, load]);
+  }, [bookId]);
 
   const book = about || state?.book;
-  useHead({ title: book ? `${book.title} — Bibliome` : "Bibliome", robots: "noindex, nofollow" });
-
-  if (error && !(book && !about && error.status !== 404)) {
-    const gone = error instanceof ApiError && error.status === 404;
-    return (
-      <div className="bk bk-state" role="alert">
-        <p>{gone ? "We don’t have that book." : "Couldn’t open this book."}</p>
-        {!gone && <button type="button" className="btn secondary" onClick={() => load()}>Try again</button>}
-        <Link className="bk-link" to="/">Back to your shelf</Link>
-      </div>
-    );
-  }
-  if (!book) return <div className="bk bk-state" aria-busy="true">Opening…</div>;
-
   const mine = (entries || []).find((e) => e.book_id === bookId);
   const shelve = async () => {
     setShelving("adding");
@@ -69,13 +46,74 @@ export default function AboutBookPage() {
   };
 
   return (
-    <div className="bk">
-      <div className="bk-topbar">
-        <button type="button" className="bk-back" onClick={() => (key === "default" ? navigate("/") : navigate(-1))}>
-          <ChevronLeft size={16} aria-hidden="true" />
-          Back
-        </button>
+    <AboutBookView
+      book={book} about={about} error={error} onRetry={() => load()}
+      home={<Link className="bk-link" to="/">Back to your shelf</Link>}
+      topbar={
+        <div className="bk-topbar">
+          <button type="button" className="bk-back" onClick={() => (key === "default" ? navigate("/") : navigate(-1))}>
+            <ChevronLeft size={16} aria-hidden="true" />
+            Back
+          </button>
+        </div>
+      }
+      actions={<>
+        {mine ? (
+          <Link className="btn primary" to={`/book/${mine.id}`}>On your shelf</Link>
+        ) : (
+          <button type="button" className="btn primary" onClick={shelve}
+            disabled={shelving === "adding" || shelving === "added"}>
+            {shelving === "added" ? "On your shelf" : shelving === "adding" ? "Adding…" : "Want to read"}
+          </button>
+        )}
+        {shelving === "error" && <p className="bk-muted" role="alert">Couldn’t add it. Try again.</p>}
+      </>}
+    >
+      <Readers profile={readers} />
+    </AboutBookView>
+  );
+}
+
+/** The book's details from `fetcher`, and a way to ask again. */
+export function useAbout(bookId, fetcher) {
+  const [about, setAbout] = useState(null);
+  const [error, setError] = useState(null);
+  const load = useCallback(async (alive = () => true) => {
+    setError(null);
+    try {
+      const found = await fetcher(bookId);
+      if (alive()) setAbout(found);
+    } catch (err) { if (alive()) setError(err); }
+  }, [bookId, fetcher]);
+  useEffect(() => {
+    let live = true;
+    setAbout(null);
+    load(() => live);
+    return () => { live = false; };
+  }, [load]);
+  return { about, error, load };
+}
+
+/** The page itself, for readers and for visitors (VisitorBooks.jsx): the same
+ *  book, with a different bar on top and a different thing to do about it. */
+export function AboutBookView({ book, about, error, onRetry, home, topbar, actions, children }) {
+  useHead({ title: book ? `${book.title} — Bibliome` : "Bibliome", robots: "noindex, nofollow" });
+
+  if (error && !(book && !about && error.status !== 404)) {
+    const gone = error instanceof ApiError && error.status === 404;
+    return (
+      <div className="bk bk-state" role="alert">
+        <p>{gone ? "We don’t have that book." : "Couldn’t open this book."}</p>
+        {!gone && <button type="button" className="btn secondary" onClick={onRetry}>Try again</button>}
+        {home}
       </div>
+    );
+  }
+  if (!book) return <div className="bk bk-state" aria-busy="true">Opening…</div>;
+
+  return (
+    <div className="bk">
+      {topbar}
 
       <main className="bk-main">
         <div className="bk-side">
@@ -87,17 +125,7 @@ export default function AboutBookPage() {
               {book.published_year && <div className="bk-dateline">{book.published_year}</div>}
             </div>
           </header>
-          <div className="bk-actions ab-actions">
-            {mine ? (
-              <Link className="btn primary" to={`/book/${mine.id}`}>On your shelf</Link>
-            ) : (
-              <button type="button" className="btn primary" onClick={shelve}
-                disabled={shelving === "adding" || shelving === "added"}>
-                {shelving === "added" ? "On your shelf" : shelving === "adding" ? "Adding…" : "Want to read"}
-              </button>
-            )}
-            {shelving === "error" && <p className="bk-muted" role="alert">Couldn’t add it. Try again.</p>}
-          </div>
+          <div className="bk-actions ab-actions">{actions}</div>
         </div>
 
         <div className="bk-body" aria-busy={!about && !error}>
@@ -105,11 +133,18 @@ export default function AboutBookPage() {
             : error ? (
               <div className="bk-section" role="alert">
                 <p className="bk-empty">Couldn’t fetch what this book is about.</p>
-                <button type="button" className="bk-link" onClick={() => load()}>Try again →</button>
+                <button type="button" className="bk-link" onClick={onRetry}>Try again →</button>
               </div>
             )
             : <p className="bk-muted bk-toread" role="status">Finding the blurb…</p>}
-          <Readers profile={readers} />
+          {children}
+          {/* Corrections, and anyone who holds the rights to a blurb. */}
+          {about && SUPPORT_EMAIL && (
+            <a className="bk-link ab-wrong"
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Something wrong: ${book.title} (${book.id})`)}`}>
+              Something wrong with this page?
+            </a>
+          )}
         </div>
       </main>
     </div>

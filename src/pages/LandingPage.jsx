@@ -277,6 +277,7 @@ export default function LandingPage({ onGetStarted }) {
                 Discover your DNA →
               </button>
               <a className="lrr-link-italic" href="#how-it-works">see how it works ↓</a>
+              <Link className="lrr-link-italic" to="/books">or look up a book</Link>
             </div>
             <div className="lrr-trust-row">
               {/* Every one of these is enforced in code: there is no follower

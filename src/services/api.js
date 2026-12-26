@@ -860,6 +860,10 @@ export async function resolveBook(book) {
 
 // The book itself: blurb, opening, preview. Slow the first time anyone opens it.
 export const getBookAbout = (bookId) => apiGet(`/books/${bookId}/about`);
+// The same two without an account: facts about books, nothing from readers.
+export const getPublicBook = (bookId) => apiGet(`/public/books/${bookId}`);
+export const searchPublicBooks = (q, everywhere = false) =>
+  apiGet(`/public/books/search?q=${encodeURIComponent(q)}${everywhere ? "&everywhere=true" : ""}`);
 // How it left readers in general; `available: false` when too few have tagged it.
 export const getBookProfile = (bookId) => apiGet(`/books/${bookId}/profile`);
 

@@ -26,10 +26,11 @@ export const OPERATOR = {
 };
 
 const UPDATED = "9 August 2026";
+const PRIVACY_UPDATED = "26 December 2026";
 
 export const PRIVACY = {
   title: "Privacy Policy",
-  updated: UPDATED,
+  updated: PRIVACY_UPDATED,
   sections: [
     {
       heading: "The short version",
@@ -73,7 +74,11 @@ export const PRIVACY = {
         "A small number of third parties are involved in running the service, and no others:",
         [
           "Our email provider, to deliver verification, password-reset, and digest email. It sees your email address.",
-          "Google Books and Open Library, queried when you search for a book. They see the search text, not who searched.",
+          "Google Books and Open Library, queried when you search for a book or open a book's page. They see the search text or the book, not who asked.",
+          "Google and Open Library also host most book covers, and your browser loads those pictures from them directly. They see your IP address and which cover was loaded, as any site hosting a picture does.",
+          "Project Gutenberg, for the opening of books old enough to be in the public domain. It sees which book, not who asked.",
+          "Wikipedia and Wikidata, for the book facts and author news in the digest. They see the author or title we look up, not whose shelf it is on.",
+          "Your browser's own push service (run by Google, Apple, Mozilla or Microsoft), only if you turn notifications on. It delivers them, and their contents are encrypted on the way.",
           "Cloudflare, which fronts the site and sees standard network-level request data.",
         ],
         "We do not sell or rent personal data, and we do not share it with advertisers or data brokers. We may disclose data if legally compelled — and note that for the journal, compulsion produces ciphertext we cannot open.",
