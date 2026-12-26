@@ -59,6 +59,7 @@ import "./App.css";
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const PublicProfile = lazy(() => import("./pages/PublicProfile"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
+const VisitorEchoesPage = lazy(() => import("./pages/VisitorEchoes"));
 const EchoesPage = lazy(() => import("./pages/EchoesPage"));
 const BookPage = lazy(() => import("./pages/BookPage"));
 const AboutBookPage = lazy(() => import("./pages/AboutBookPage"));
@@ -1411,6 +1412,7 @@ export default function App() {
         {/* Books are open; signed in, these addresses are the member pages below. */}
         {!authed && <Route path="/books" element={<VisitorSearchPage />} />}
         {!authed && <Route path="/books/:bookId" element={<VisitorBookPage />} />}
+        {!authed && <Route path="/echoes" element={<VisitorEchoesPage />} />}
         <Route path="/login" element={authed ? <Navigate to="/" replace /> : <AuthPage />} />
         {/* Top-level, like the other capability links: an invite has to open for
             a signed-out reader too, so it can name the collection and then send

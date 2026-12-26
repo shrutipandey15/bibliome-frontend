@@ -886,6 +886,26 @@ export async function getEchoFeed({ cursor = null, limit = 20, bookTitle = null,
   return apiGet(`/echoes/feed?${params.toString()}`);
 }
 
+// The ones their authors opened to anyone; no account needed.
+export function getPublicEchoes({ cursor = null, limit = 20, bookTitle = null, bookAuthor = null } = {}) {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (cursor) params.set("cursor", cursor);
+  if (bookTitle) params.set("book_title", bookTitle);
+  if (bookAuthor) params.set("book_author", bookAuthor);
+  return apiGet(`/public/echoes?${params}`);
+}
+
+export async function getPublicEchoThread(id) {
+  const res = await apiFetch(`/public/echoes/${id}`);
+  return res.ok ? res.json() : null;
+}
+
+/** Who may read your own echo: "public" (anyone) or "community" (signed-in readers). */
+export async function setEchoVisibility(id, visibility) {
+  const res = await apiFetch(`/echoes/${id}`, { method: "PATCH", body: JSON.stringify({ visibility }) });
+  if (!res.ok) throw new Error("Couldn't change who can read this");
+}
+
 // Publish an echo. Returns { echo, held_for_review, crisis }. `crisis` is the
 // supportive interstitial payload when the self-harm classifier fires. [F3.2/F3.6]
 export async function postEcho(data) {

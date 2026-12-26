@@ -104,6 +104,8 @@
   font-size: 12px; letter-spacing: var(--track-caps);
   color: var(--ink-quiet);
 }
+.eco-who { margin: 10px 0 0; font-size: 12px; color: var(--ink-quiet); }
+.eco-who button { padding: 4px 0; border: 0; background: none; font: inherit; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
 .eco-tally--quiet {
   background: none;
   padding: 12px 0 0;

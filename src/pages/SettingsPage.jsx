@@ -43,14 +43,14 @@ const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
 
 const VISIBILITY_OPTIONS = [
   { value: "private",   title: "Private",   desc: "Only you. Your profile page is visible to no one else." },
-  { value: "community", title: "Community", desc: "Any signed-in reader who visits your handle can see your profile. Nobody outside Bibliome can." },
+  { value: "community", title: "Signed-in readers", desc: "Any signed-in reader who visits your handle can see your profile. Nobody outside Bibliome can." },
 ];
 
 // Shown only to accounts already holding the retired value, so the radio group
 // still reflects reality for them and they can move off it.
 const LEGACY_PUBLIC = {
   value: "public", title: "Public (retired)",
-  desc: "Behaves exactly like Community — nothing on Bibliome is readable without an account. Pick Community to say so plainly.",
+  desc: "Behaves exactly like Signed-in readers: your profile was never readable without an account. Pick that one to say so plainly.",
 };
 
 export default function SettingsPage() {
@@ -413,10 +413,20 @@ export default function SettingsPage() {
           {section === "visibility" && (
             <div className="card editorial set-card">
               <div className="label" style={{ marginBottom: 12 }}>visibility</div>
+              <h3 className="set-card-h">Who can see what</h3>
+              <dl className="set-who">
+                <dt>Always only you</dt>
+                <dd>Your journal, private notes and saved lines.</dd>
+                <dt>You decide</dt>
+                <dd>Each echo, when you post it. Your profile and your card link, below. Your collections, one by one.</dd>
+                <dt>Everyone</dt>
+                <dd>Books, and the feelings many readers share about them. Never who.</dd>
+              </dl>
+
               <h3 className="set-card-h">Who can see your profile</h3>
               <p className="set-card-d">
-                Your journal is <em>always</em> private. This decides who can see your profile page:
-                what you&rsquo;re reading now, your recent books, your figures and your DNA card.
+                Your profile page has what you&rsquo;re reading now, your recent books with the strongest
+                feeling for each, your figures, your DNA card, and the collections you&rsquo;ve opened.
               </p>
 
               <div className="set-vis" role="radiogroup" aria-label="Profile visibility">
@@ -684,7 +694,7 @@ export default function SettingsPage() {
                 No ads. No selling. No third-party tracking. The shelf is private by default.
               </p>
               <p className="set-card-d">
-                Public echoes are explicitly opt-in, per entry.
+                You choose who can read each echo when you post it, and can change it after.
               </p>
               <button className="btn secondary" onClick={handleExport} disabled={exporting}>
                 {exporting ? "Packing it up…" : "Export everything (JSON)"}

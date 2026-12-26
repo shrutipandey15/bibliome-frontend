@@ -165,6 +165,7 @@ export default function AuthPage() {
           <h2 className={`auth-rr-h2${then?.book?.title || (guest && !isLogin) ? " auth-rr-h2--book" : ""}`}>
             {then?.book?.title
               ? (then.then === "log" ? <>Log <em>{then.book.title}</em>.</> : <>Save <em>{then.book.title}</em> to your shelf.</>)
+              : then?.then === "reply" ? <>Post your <em>reply</em>.</>
               : isLogin ? <>Sign <em>in</em>.</>
               : guest ? <>Keep your <em>{guest === 1 ? "book" : `${guest} books`}</em>.</> : <>Create <em>account</em>.</>}
           </h2>

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { useJournal } from "../contexts/JournalContext";
-import { ApiError, getBookAbout, getBookProfile } from "../services/api";
+import { ApiError, getBookAbout, getBookProfile, getEchoFeed } from "../services/api";
+import BookEchoes from "../components/echo/BookEchoes";
 import { EMOTIONS } from "../services/emotions";
 import { chipStyle } from "../services/contrast";
 import { notesParagraphs, titleSizePx } from "../services/bookPage";
@@ -12,6 +13,7 @@ import "./BookPage.css";
 
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
 const SOURCE = { google: "Google Books", openlibrary: "Open Library" };
+const OURS = "bibliome";       // a summary of our own (backend, scripts/import_summaries.py)
 
 /**
  * A book, whether or not it's on your shelf: what it's about and something real
@@ -86,6 +88,7 @@ export default function AboutBookPage() {
       </>}
     >
       <Readers profile={readers} />
+      <BookEchoes title={book?.title} author={book?.author} fetcher={getEchoFeed} />
     </AboutBookView>
   );
 }
@@ -202,6 +205,7 @@ function About({ about, children }) {
         {about.blurb ? (
           <>
             <Paragraphs text={about.blurb} />
+            {about.blurb_source === OURS && <p className="bk-muted bk-small">Written for Bibliome</p>}
             {source && (
               <p className="bk-muted bk-small">
                 From {about.blurb_url

@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { EMOTIONS } from "../../services/emotions";
 import { inkOf } from "../../services/contrast";
-import { getEchoThread, postReply, reactToEcho } from "../../services/api";
+import { getEchoThread, getPublicEchoThread, postReply, reactToEcho } from "../../services/api";
+import ReplyNote from "./ReplyNote";
+import "./EchoCard.css";
 import "./EchoThread.css";
 import { titleCase } from "../../utils/titleCase";
 import { feedDate, dateTimeTitle } from "../../services/dates";
@@ -13,6 +15,9 @@ import { feedDate, dateTimeTitle } from "../../services/dates";
  * Replies are shown BEFORE any reaction affordance — conversation is the point.
  * Reactions are private (the viewer never sees a count; only the author can, via
  * a separate endpoint), so here they are just silent personal toggles. [B3.5]
+ *
+ * `onSignInToReply` as on EchoCard: the viewer has no account. `draft` is the reply
+ * they had written when we asked for one, back in the box for them to post.
  */
 const REACTIONS = [
   { kind: "felt_this",        label: "underlined",         mark: "⌇" },
@@ -23,17 +28,18 @@ const REACTIONS = [
 const MAX_REPLY = 500;
 
 
-export default function EchoThread({ echoId, onReport, onClose }) {
+export default function EchoThread({ echoId, onReport, onClose, onSignInToReply, draft = "" }) {
   const [thread, setThread] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [reply, setReply] = useState("");
+  const [reply, setReply] = useState(draft);
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState("");
   const [myReactions, setMyReactions] = useState({});
 
+  const visitor = !!onSignInToReply;
   useEffect(() => {
     let alive = true;
-    getEchoThread(echoId)
+    (visitor ? getPublicEchoThread : getEchoThread)(echoId)
       .then((t) => {
         if (!alive) return;
         setThread(t);
@@ -46,10 +52,11 @@ export default function EchoThread({ echoId, onReport, onClose }) {
       })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [echoId]);
+  }, [echoId, visitor]);
 
   const submitReply = async () => {
     if (!reply.trim() || posting) return;
+    if (visitor) { onSignInToReply(echoId, reply.trim()); return; }
     setError("");
     setPosting(true);
     try {
@@ -70,7 +77,7 @@ export default function EchoThread({ echoId, onReport, onClose }) {
   };
 
   if (loading) return <div className="et et-loading">loading…</div>;
-  if (!thread?.echo) return <div className="et et-loading">This echo is no longer available.</div>;
+  if (!thread?.echo) return <div className="et et-loading">{visitor ? "This echo isn’t open to everyone, or it’s gone. Sign in to check." : "This echo is no longer available."}</div>;
 
   const echo = thread.echo;
   const emo = echo.primary_emotion ? EMOTIONS[echo.primary_emotion] : null;
@@ -105,7 +112,7 @@ export default function EchoThread({ echoId, onReport, onClose }) {
           <span className="et-handle">@{echo.handle}</span>
           <span className="et-date" title={dateTimeTitle(echo.created_at)}>{feedDate(echo.created_at)}</span>
         </div>
-        {!isMine && (
+        {!isMine && !visitor && (
           <div className="et-reactions" role="group" aria-label="Private reactions">
             {REACTIONS.map((r) => {
               if (r.requiresBook && !hasBook) return null;
@@ -161,11 +168,12 @@ export default function EchoThread({ echoId, onReport, onClose }) {
           rows={2}
           aria-label="Your reply"
         />
+        <ReplyNote signIn={visitor} open={echo.visibility === "public"} />
         {error && <div className="et-error" role="alert" aria-live="assertive">{error}</div>}
         <div className="et-replybox-foot">
           <span className="et-count">{reply.length} / {MAX_REPLY}</span>
           <button className="btn brass" onClick={submitReply} disabled={!reply.trim() || posting}>
-            {posting ? "Posting…" : "Reply"}
+            {posting ? "Posting…" : visitor ? "Sign in to post" : "Reply"}
           </button>
         </div>
       </div>

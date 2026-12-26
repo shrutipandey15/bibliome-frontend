@@ -126,6 +126,7 @@ export default function LandingPage({ onGetStarted }) {
         <nav className="lp-links" aria-label="Main">
           <a href="#how-it-works">How it works</a>
           <Link to="/archetypes/">Archetypes</Link>
+          <Link to="/echoes">Echoes</Link>
           <a href="#faq">Questions</a>
         </nav>
         <button type="button" className="btn ghost" onClick={() => onGetStarted("signin")}>Sign in</button>
@@ -221,6 +222,7 @@ export default function LandingPage({ onGetStarted }) {
       <footer className="lp-foot">
         <span>© {new Date().getFullYear()} Bibliome</span>
         <Link to="/reading-dna/">Reading DNA</Link>
+        <Link to="/echoes">Echoes</Link>
         <Link to="/archetypes/">Archetypes</Link>
         <Link to="/vs/goodreads/">vs Goodreads</Link>
         <Link to="/vs/storygraph/">vs StoryGraph</Link>

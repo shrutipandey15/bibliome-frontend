@@ -10,11 +10,11 @@ const MARKETING_PARAMS = /^(utm_|ref$|fbclid$|gclid$)/;
 const isDeep = (pathname, search) =>
   pathname !== "/" || [...new URLSearchParams(search).keys()].some((k) => !MARKETING_PARAMS.test(k));
 
-/** A first load of the landing page, or a book's, by someone with no shelf saved
+/** A first load of the landing page, a book's or Echoes, by someone with no shelf saved
  *  here: show it at once instead of a blank page while we ask whether they are
  *  signed in. For `/`, the boot script vite.config.js writes makes the same call. */
 export const looksLikeVisitor = () => !getCachedEntries()
-  && (/^\/books(\/|$)/.test(location.pathname) || !isDeep(location.pathname, location.search));
+  && (/^\/(books|echoes)(\/|$)/.test(location.pathname) || !isDeep(location.pathname, location.search));
 
 /**
  * Signed out, `/` is the landing page, and nothing else under it is: every other

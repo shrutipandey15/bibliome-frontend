@@ -270,6 +270,9 @@
 .set-vis-title { font-family: var(--font-display); font-size: 16px; color: var(--ink); }
 .set-vis-desc { font-size: 14px; color: var(--ink-quiet); line-height: 1.4; }
 
+.set-who { margin: 0 0 28px; font-size: 14px; line-height: 1.5; }
+.set-who dt { font-weight: 600; color: var(--ink); }
+.set-who dd { margin: 0 0 12px; color: var(--ink-soft); }
 .set-share-out { display: flex; gap: 8px; align-items: center; margin: 14px 0; }
 .set-share-out .set-input { flex: 1; font-size: 14px; font-family: var(--font-mono, monospace); }
 .set-share-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }

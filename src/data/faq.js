@@ -48,5 +48,5 @@ export const FAQ = [
   { q: "Can I read together with friends or share a reading list?",
     d: "Yes, through Collections. A collection is a curated set of books you can keep private or open to any signed-in reader, and you can invite specific people with a link. Each book in a shared collection has its own discussion page." },
   { q: "What are Echoes?",
-    d: "Echoes are Bibliome's one small public room: short notes about what a book did to you, in a chronological feed that ends with “you're caught up.” There's no path from an Echo to someone's profile or other posts, and you can block, mute, or report." },
+    d: "Echoes are Bibliome's one small public room: short notes about what a book did to you. Whoever writes one decides whether anyone can read it, or only signed-in readers. They come in a chronological feed that ends with “you're caught up.” There's no path from an Echo to someone's profile or other posts, and you can block, mute, or report." },
 ];

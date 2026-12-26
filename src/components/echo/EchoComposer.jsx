@@ -20,6 +20,10 @@ import "./EchoComposer.css";
  * click. Still one primary and an optional second: no sprawl.
  */
 const MAX_BODY = 500;
+const WHO = [
+  ["public", "Anyone", "No account needed. It can turn up in a search."],
+  ["community", "Signed-in readers", "Nobody outside Bibliome."],
+];
 
 // `book`: {title, author, entryId} to start anchored to one of the reader's own
 // shelf books (the book page's "Write an Echo").
@@ -39,9 +43,8 @@ export default function EchoComposer({ onPosted, onClose, book = null }) {
   };
   const [primary, setPrimary] = useState(null);
   const [secondary, setSecondary] = useState(null);
-  // Not a choice any more — see the note by "who sees this". The field stays in
-  // the payload because the API still requires one of community|public.
-  const visibility = "community";
+  // Open unless they say otherwise, and said in full beside the button.
+  const [visibility, setVisibility] = useState("public");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [crisis, setCrisis] = useState(null);
@@ -166,17 +169,18 @@ export default function EchoComposer({ onPosted, onClose, book = null }) {
           ))}
         </div>
 
-        {/* This was a choice between "community" and "public — anyone with the
-            link". There is no such link: every echo route requires a signed-in
-            user, and `/echoes` renders the landing page to anyone who isn't, so
-            a logged-out visitor has no URL that could show them an echo. The two
-            options selected the same audience. A statement of who actually sees
-            it beats a question with one real answer. */}
         <div className="ec-vis-block">
-          <div className="ec-label">who sees this</div>
-          <p className="ec-vis-note">
-            Every signed-in reader, in one shared room. Nobody outside Bibliome can reach it.
-          </p>
+          <div className="ec-label" id="ec-vis-h">who can read it</div>
+          <div className="ec-vis" role="group" aria-labelledby="ec-vis-h">
+            {WHO.map(([value, name, sub]) => (
+              <button key={value} type="button" aria-pressed={visibility === value}
+                className={`ec-vis-opt ${visibility === value ? "active" : ""}`} onClick={() => setVisibility(value)}>
+                <div className="ec-vis-name">{name}</div>
+                <div className="ec-vis-sub">{sub}</div>
+              </button>
+            ))}
+          </div>
+          <p className="ec-vis-note">It carries your handle, never your email. You can change this later.</p>
         </div>
 
         {error && <div className="ec-error" role="alert" aria-live="assertive">{error}</div>}

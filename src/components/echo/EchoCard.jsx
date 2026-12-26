@@ -2,10 +2,11 @@ import { Link } from "react-router-dom";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { EMOTIONS } from "../../services/emotions";
 import { inkOf } from "../../services/contrast";
-import { reactToEcho, postReply } from "../../services/api";
+import { reactToEcho, postReply, setEchoVisibility } from "../../services/api";
 import "./EchoCard.css";
 import { titleCase } from "../../utils/titleCase";
 import { feedDate, dateTimeTitle } from "../../services/dates";
+import ReplyNote from "./ReplyNote";
 
 /**
  * A single echo. [F3.3 → rebuilt F6.1 / F6.2]
@@ -25,6 +26,9 @@ import { feedDate, dateTimeTitle } from "../../services/dates";
  *   reaction_counts: { kind: n }  — present ONLY when the viewer is the author
  *   replies_preview: [{ id, handle, body, created_at }]  — first ~2 replies
  *   has_more_replies: bool
+ *
+ * `onSignInToReply(echoId, body)` is given when the viewer has no account: they
+ * read, and write a reply, and posting it is where we ask for one.
  */
 
 // Reactions are marginalia, not likes — what a reader does with a book. [F6.1]
@@ -44,7 +48,7 @@ function toReactionMap(my) {
   return { ...my };
 }
 
-export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, onToast, hiddenHandles }) {
+export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, onToast, hiddenHandles, onSignInToReply }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -58,6 +62,18 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
   const [replyText, setReplyText] = useState("");
   const [posting, setPosting] = useState(false);
   const [replyError, setReplyError] = useState("");
+
+  // Who can read it: the author's to change, as often as they like.
+  const [open, setOpen] = useState(echo.visibility === "public");
+  const [changing, setChanging] = useState(false);
+  const changeWhoReads = async () => {
+    setChanging(true);
+    try {
+      await setEchoVisibility(echo.id, open ? "community" : "public");
+      setOpen(!open);
+    } catch (err) { onToast?.(err.message, "error"); }
+    setChanging(false);
+  };
 
   const replyBtnRef = useRef(null);
   const textareaRef = useRef(null);
@@ -122,6 +138,7 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
   const submitReply = async () => {
     const body = replyText.trim();
     if (!body || posting) return;
+    if (onSignInToReply) { onSignInToReply(echo.id, body); return; }
     setPosting(true);
     setReplyError("");
     // Optimistic: show the reply inline immediately with a temporary id. [F6.2]
@@ -194,12 +211,21 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
             : <div className="eco-tally eco-tally--quiet">No replies. You didn't write it for them.</div>
         )}
 
+        {isMine && (
+          <p className="eco-who">
+            {open ? "Anyone on the internet can read this." : "Only signed-in readers can read this."}{" "}
+            <button type="button" onClick={changeWhoReads} disabled={changing}>
+              {open ? "Close it to signed-in readers" : "Open it to anyone"}
+            </button>
+          </p>
+        )}
+
         {/* ACTION ROW. On your own echo the REACTIONS drop away — you cannot underline
             or shelve yourself, and the tally above is what your card has to say — but
             REPLY stays: an author answering their own thread is the whole point of
             having one. [F6.1] */}
         <div className="eco-actions" role="group" aria-label="Echo actions">
-          {!isMine && REACTIONS.map((r) => {
+          {!isMine && !onSignInToReply && REACTIONS.map((r) => {
             if (r.requiresBook && !hasBook) return null; // hide "to my shelf" with no anchor
             const on = !!reactions[r.kind];
             return (
@@ -226,7 +252,7 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
             reply
           </button>
 
-          <div className="eco-menu-wrap" ref={menuRef}>
+          {!onSignInToReply && <div className="eco-menu-wrap" ref={menuRef}>
             <button
               className="eco-menu-btn"
               aria-haspopup="menu"
@@ -248,7 +274,7 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
                 <button role="menuitem" className="eco-menu-danger" onClick={act(onReport)}>Report</button>
               </div>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Inline reply composer — on the row, not a modal. [F6.2] */}
@@ -267,10 +293,11 @@ export default function EchoCard({ echo, onReadMore, onReport, onMute, onBlock, 
               onKeyDown={onComposerKeyDown}
             />
             {replyError && <div className="eco-reply-error" role="alert">{replyError}</div>}
+            <ReplyNote signIn={!!onSignInToReply} open={open} />
             <div className="eco-composer-foot">
               <button type="button" className="eco-composer-cancel" onClick={() => closeComposer()}>cancel</button>
               <button type="button" className="btn brass" onClick={submitReply} disabled={!replyText.trim() || posting}>
-                {posting ? "Posting…" : "Reply"}
+                {posting ? "Posting…" : onSignInToReply ? "Sign in to post" : "Reply"}
               </button>
             </div>
           </div>

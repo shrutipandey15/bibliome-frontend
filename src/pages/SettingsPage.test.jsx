@@ -55,16 +55,16 @@ describe("SettingsPage visibility control [F2.8 / B2.1]", () => {
 
   it("writes profile_visibility (not is_public) when a new option is chosen", async () => {
     await openVisibility();
-    await waitFor(() => screen.getByRole("radio", { name: /Community/i }));
-    await userEvent.click(screen.getByRole("radio", { name: /Community/i }));
+    await waitFor(() => screen.getByRole("radio", { name: /Signed-in readers/i }));
+    await userEvent.click(screen.getByRole("radio", { name: /Signed-in readers/i }));
     expect(updateSettings).toHaveBeenCalledWith({ profile_visibility: "community" });
   });
 
   it("reverts the selection if the update fails", async () => {
     updateSettings.mockRejectedValueOnce(new Error("nope"));
     await openVisibility();
-    await waitFor(() => screen.getByRole("radio", { name: /Community/i }));
-    await userEvent.click(screen.getByRole("radio", { name: /Community/i }));
+    await waitFor(() => screen.getByRole("radio", { name: /Signed-in readers/i }));
+    await userEvent.click(screen.getByRole("radio", { name: /Signed-in readers/i }));
     await waitFor(() =>
       expect(screen.getByRole("radio", { name: /Private/i })).toBeChecked(),
     );
@@ -72,7 +72,7 @@ describe("SettingsPage visibility control [F2.8 / B2.1]", () => {
 
   it("does not offer Public — nothing here is readable without an account", async () => {
     await openVisibility();
-    await waitFor(() => screen.getByRole("radio", { name: /Community/i }));
+    await waitFor(() => screen.getByRole("radio", { name: /Signed-in readers/i }));
     expect(screen.queryByRole("radio", { name: /Public/i })).not.toBeInTheDocument();
   });
 

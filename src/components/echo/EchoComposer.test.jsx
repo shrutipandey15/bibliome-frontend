@@ -25,6 +25,18 @@ describe("EchoComposer [F3.2 / B3.2]", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("is open to anyone unless the reader says otherwise, and says so", async () => {
+    postEcho.mockResolvedValue({ echo: { id: "e1" } });
+    render(<EchoComposer />);
+    expect(screen.getByRole("button", { name: /^Anyone/ })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.type(screen.getByLabelText(/your reflection/i), "mine");
+    await userEvent.click(screen.getByRole("button", { name: /post echo/i }));
+    expect(postEcho.mock.calls[0][0].visibility).toBe("public");
+    await userEvent.click(screen.getByRole("button", { name: /^Signed-in readers/ }));
+    await userEvent.click(screen.getByRole("button", { name: /post echo/i }));
+    expect(postEcho.mock.calls[1][0].visibility).toBe("community");
+  });
+
   it("shows the whole vocabulary, grouped, with nothing behind a reveal", async () => {
     render(<EchoComposer onPosted={vi.fn()} onClose={vi.fn()} />);
     const group = screen.getByRole("group", { name: /anchor emotions/i });

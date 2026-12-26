@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { getPublicBook } from "../services/api";
+import { getPublicBook, getPublicEchoes } from "../services/api";
 import { stashReturn } from "../services/pendingInvite";
 import { countBookPage, countOnce } from "../services/visitCounts";
 import { useHead } from "../hooks/useHead";
 import { guestHasRoom, saveGuest } from "../services/guestShelf";
 import BookSearch from "../components/BookSearch";
 import Modal from "../components/Modal";
+import BookEchoes from "../components/echo/BookEchoes";
 import QuickLog from "../components/firstweek/QuickLog";
 import ThemeToggle from "../components/ThemeToggle";
 import { AboutBookView, FeelingChips, useAbout } from "./AboutBookPage";
@@ -15,7 +16,7 @@ import "./BookPage.css";
 /**
  * Books without an account: search, and a book's page. Books are open, people are
  * private: all a page says about readers is which feelings several of them share,
- * leaving out anyone who opted out. Signed in, the same addresses are
+ * leaving out anyone who opted out, and the echoes they opened to anyone. Signed in, the same addresses are
  * the member pages (App.jsx), so a link works for both.
  */
 
@@ -26,6 +27,7 @@ export function VisitorBar({ search, back = null }) {
     <header className="bk-topbar vb-bar">
       <Link className="vb-mark" to="/">Biblio<em>me</em></Link>
       <nav className="vb-nav" aria-label="Main">
+        {search && <Link className="bk-link vb-wide" to="/echoes">Echoes</Link>}
         {search && <Link className="bk-link" to="/books">Search</Link>}
         <Link className="bk-link" to="/login" onClick={park}>Sign in</Link>
         <Link className="btn primary" to="/login?mode=register" onClick={park}>Begin →</Link>
@@ -90,6 +92,7 @@ export function VisitorBookPage() {
       </>}
     >
       <FeelingChips slugs={about?.feelings} note="Named by several readers here" />
+      <BookEchoes title={book?.title} author={book?.author} fetcher={getPublicEchoes} />
       {logging && <GuestLog book={book} onClose={() => setLogging(false)} onSaved={() => navigate("/reading-dna")} />}
     </AboutBookView>
   );

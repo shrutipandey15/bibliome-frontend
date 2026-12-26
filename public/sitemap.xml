@@ -5,8 +5,8 @@
   land — those are the ones actually worth crawling.
 
   Not listed, deliberately:
-    /echoes         authed-only (nested under the app layout); a crawler gets
-                    the landing page, not an echo feed.
+    /echoes         open since Dec 2026, but only holds what authors have opened.
+                    Add it here once there are enough to be worth a visit.
     /reset-password inert without a token from an email, so there is nothing
                     to index and nothing a searcher could want.
     /s/, /u/        reader surfaces, disallowed in robots.txt.

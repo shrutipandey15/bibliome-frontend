@@ -64,7 +64,7 @@ export const PRIVACY = {
     {
       heading: "What is public, and what never is",
       body: [
-        "Echoes are public to the community and appear under your handle, not your email or username. Your profile is private by default; making it public is a choice you make in settings and can reverse.",
+        "When you post an Echo you choose who can read it: anyone on the internet, which includes search engines, or signed-in readers only. It appears under your handle, never your email, and you can change your choice later, though a search engine may take a while to forget a page. Replies can be read by whoever can read the Echo. Echoes written before this choice existed stay with signed-in readers unless their author opens them. When an Echo is opened later, the replies already on it stay with signed-in readers. Your profile is private by default; you can let signed-in readers see it in Settings, and take that back.",
         "A book's page is open to anyone, and can name the feelings its readers share. Yours count towards that unless you turn it off in Settings, under Visibility, which takes effect at once. A feeling is named only when at least five readers have logged the book and at least three felt the same, and the page never shows who, how many or how strongly.",
         "Reactions to Echoes are private — the author sees an aggregate, nobody sees a public count. There are no public like counts, follower counts, or leaderboards anywhere in Bibliome. That is a design decision, not an oversight.",
         "Resonance matches show no identity to either side until both people have agreed to connect. Private threads between connected readers are visible to the two of you.",

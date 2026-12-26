@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { chipStyle } from "../services/contrast";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, Plus } from "lucide-react";
 import { EMOTIONS, getEmotionFamilies } from "../services/emotions";
 import {
@@ -30,19 +30,11 @@ import "./EchoesPage.css";
  * twenty-one equal buttons; in the rail they read as an index, grouped by the
  * families the vocabulary already has.
  */
-// The "your echoes" view needs `?mine=true` on GET /echoes/feed, which the
-// backend does not implement (app/routers/echo.py reads cursor/limit/book_title/
-// book_author/emotion/prompt_id and ignores anything else). An ignored param
-// returns the everyone-feed — so shipping the toggle labels a public feed as
-// "yours", which is the one lie this surface cannot afford: it invites someone
-// to reread what they think is only theirs.
-//
-// Everything downstream (state, queries, both empty states, the private-counts
-// note) is already written and correct. Flip this the day the param lands.
-export const MINE_FILTER_SUPPORTED = false;
-
 export default function EchoesPage() {
   const navigate = useNavigate();
+  // They wrote a reply, then made an account to post it: it's back in the box.
+  const { state } = useLocation();
+  const [draft] = useState(state?.then === "reply" ? state : null);
   const { entries } = useJournal();
   const fabHidden = useFabHidden();
   // `?echo=<id>` opens straight into that thread — the landing point for an
@@ -140,10 +132,10 @@ export default function EchoesPage() {
       <div className="ep-main">
         <header className="ep-masthead">
           <div>
-            <div className="label-plain">The one public room</div>
+            <div className="label-plain">What books did to people</div>
             <h1 className="page-h1 ep-h1">Echoes</h1>
             <p className="page-dek ep-dek">
-              No followers. No likes. Just what books did to people.
+              No followers. No likes. Whoever writes one decides who can read it.
             </p>
           </div>
         </header>
@@ -159,12 +151,10 @@ export default function EchoesPage() {
         {/* WHOSE — everyone vs your own. It composes with the feeling anchor in
             the rail: "your echoes" + "grief" is one query. */}
         <div className="ep-scope">
-          {MINE_FILTER_SUPPORTED && (
-            <div className="ep-seg" role="group" aria-label="Whose echoes">
-              <button aria-pressed={!mine} onClick={() => setMine(false)}>everyone</button>
-              <button aria-pressed={mine} onClick={() => setMine(true)}>your echoes</button>
-            </div>
-          )}
+          <div className="ep-seg" role="group" aria-label="Whose echoes">
+            <button aria-pressed={!mine} onClick={() => setMine(false)}>everyone</button>
+            <button aria-pressed={mine} onClick={() => setMine(true)}>your echoes</button>
+          </div>
           {activeEmo && (
             <button
               className="ep-active-filter"
@@ -200,7 +190,7 @@ export default function EchoesPage() {
         {/* The private-counts promise, stated where the counts appear. */}
         {mine && (
           <p className="ep-mine-note">
-            Your echoes, and what came back. Nobody else sees these numbers.
+            Your echoes, and what came back. Nobody else sees these numbers. You decide who can read each one.
           </p>
         )}
 
@@ -286,6 +276,7 @@ export default function EchoesPage() {
         <Modal onClose={() => setThreadEcho(null)} ariaLabel="Echo thread" className="et-modal-card" backdropClassName="rr-modal-backdrop">
           <EchoThread
             echoId={threadEcho.id}
+            draft={draft?.echoId === threadEcho.id ? draft.body : ""}
             onReport={(reply) => setReportTarget({ echo: threadEcho, reply })}
             onClose={() => setThreadEcho(null)}
           />

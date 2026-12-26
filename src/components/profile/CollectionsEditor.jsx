@@ -32,8 +32,9 @@ import "./CollectionsEditor.css";
 // only stops new ones being created under a label that promises more than it does.
 const VIS = [
   { value: "private", label: "private", sub: "only you" },
-  { value: "community", label: "community", sub: "any signed-in reader" },
+  { value: "community", label: "signed-in readers", sub: "on your profile, if that is open too" },
 ];
+const visLabel = (v) => (v === "private" ? "private" : "signed-in readers");
 
 // How many collections the study shows before it offers the rest. Past this the
 // grid stops being a shelf you can take in at a glance.
@@ -62,7 +63,7 @@ function CollectionCard({ collection, onOpen }) {
       type="button"
       className="col-card"
       onClick={onOpen}
-      aria-label={`${collection.title} — ${n} ${n === 1 ? "book" : "books"}, ${collection.visibility}. Open.`}
+      aria-label={`${collection.title} — ${n} ${n === 1 ? "book" : "books"}, ${visLabel(collection.visibility)}. Open.`}
     >
       <span className="col-covers" aria-hidden="true">
         {n > 0 ? books.slice(0, COVER_PEEK).map((b) => (
@@ -87,7 +88,7 @@ function CollectionCard({ collection, onOpen }) {
           {readers > 1 && ` · ${readers} readers`}
           {collection.last_activity && ` · active ${feedDate(collection.last_activity)}`}
         </span>
-        <span className={`col-vis col-vis--${collection.visibility}`}>{collection.visibility}</span>
+        <span className={`col-vis col-vis--${collection.visibility}`}>{visLabel(collection.visibility)}</span>
       </span>
     </button>
   );
@@ -274,7 +275,7 @@ function CollectionDrawer({ collection, shelf, onChanged, onClose }) {
     <Modal title={collection.title} onClose={close} className="col-drawer">
       <button type="button" className="col-drawer-x" onClick={close} aria-label="Close">×</button>
       <div className="col-drawer-head">
-        <span className={`col-vis col-vis--${collection.visibility}`}>{collection.visibility}</span>
+        <span className={`col-vis col-vis--${collection.visibility}`}>{visLabel(collection.visibility)}</span>
         {collection.description && <span className="col-drawer-desc">{collection.description}</span>}
       </div>
 
