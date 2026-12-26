@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("../services/api", () => ({ searchBooks: vi.fn() }));
+vi.mock("../services/api", () => ({ searchBooks: vi.fn(), resolveBook: vi.fn() }));
 
 import TbrQuickAdd from "./TbrQuickAdd";
-import { searchBooks } from "../services/api";
+import { resolveBook, searchBooks } from "../services/api";
 import { JournalContext } from "../contexts/JournalContext";
 
 const BOOK = { title: "Piranesi", author: "Susanna Clarke", cover_url: null, isbn: null };
@@ -13,17 +13,18 @@ const BOOK = { title: "Piranesi", author: "Susanna Clarke", cover_url: null, isb
 function renderWith({ shelveBook = vi.fn().mockResolvedValue(true), entries = [] } = {}) {
   const onLog = vi.fn();
   const onManual = vi.fn();
+  const onOpen = vi.fn();
   render(
     <JournalContext.Provider value={{ entries, shelveBook }}>
-      <TbrQuickAdd onClose={vi.fn()} onLog={onLog} onManual={onManual} />
+      <TbrQuickAdd onClose={vi.fn()} onOpen={onOpen} onLog={onLog} onManual={onManual} />
     </JournalContext.Provider>
   );
-  return { shelveBook, onLog, onManual };
+  return { shelveBook, onLog, onManual, onOpen };
 }
 
 // The row's Want to read button (its label follows its state); Log it is the other.
 const want = () => screen.getAllByRole("button", { name: /piranesi/i })
-  .find((b) => !/^log it/i.test(b.getAttribute("aria-label")));
+  .find((b) => !/^(log it|about)/i.test(b.getAttribute("aria-label")));
 
 async function search(term = "piranesi") {
   await userEvent.type(screen.getByLabelText(/search books/i), term);
@@ -48,6 +49,15 @@ describe("Add book search: Want to read [B2.2] and Log it [§11 item 2]", () => 
     // The whole point of the feature: no intensity, no emotions, no save step.
     expect(screen.queryByRole("slider")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^save$/i })).not.toBeInTheDocument();
+  });
+
+  it("opens the book's own page from its cover or title", async () => {
+    resolveBook.mockResolvedValue("b1");
+    const { onOpen, shelveBook } = renderWith();
+    await search();
+    await userEvent.click(screen.getByRole("button", { name: "About Piranesi" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith("b1", BOOK));
+    expect(shelveBook).not.toHaveBeenCalled();
   });
 
   it("stays open after an add, so shelving three books is one search", async () => {

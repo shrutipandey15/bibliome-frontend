@@ -59,6 +59,7 @@ const PublicProfile = lazy(() => import("./pages/PublicProfile"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const EchoesPage = lazy(() => import("./pages/EchoesPage"));
 const BookPage = lazy(() => import("./pages/BookPage"));
+const AboutBookPage = lazy(() => import("./pages/AboutBookPage"));
 const ResonancePage = lazy(() => import("./pages/ResonancePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
@@ -1113,6 +1114,7 @@ function Dashboard() {
         >
           <TbrQuickAdd
             onClose={() => setShowTbr(false)}
+            onOpen={(id, book) => { setShowTbr(false); navigate(`/books/${id}`, { state: { book } }); }}
             onLog={(book) => { setShowTbr(false); setQuickBook(book); }}
             onManual={() => { setShowTbr(false); setModal("new"); }}
             onImport={() => { setShowTbr(false); setShowImport(true); }}
@@ -1207,7 +1209,9 @@ function AddInPlace({ onClose }) {
   if (!form) {
     return (
       <Modal onClose={onClose} ariaLabel="Add a book" className="rr-modal-card" backdropClassName="rr-modal-backdrop">
-        <TbrQuickAdd onClose={onClose} onLog={(book) => setForm({ book, quick: true })} onManual={() => setForm({ book: null })}
+        <TbrQuickAdd onClose={onClose}
+          onOpen={(id, book) => { onClose(); navigate(`/books/${id}`, { state: { book } }); }}
+          onLog={(book) => setForm({ book, quick: true })} onManual={() => setForm({ book: null })}
           onImport={() => { onClose(); navigate("/?add=import"); }} />
       </Modal>
     );
@@ -1255,7 +1259,7 @@ export function RouteRibbon() {
   // The book page (and its edit form) is part of the shelf, so Shelf stays lit.
   const active = pathname.startsWith("/echoes") ? "echoes"
     : pathname.startsWith("/journal") ? "journal"
-    : pathname.startsWith("/book/") ? "shelf" : null;
+    : /^\/books?\//.test(pathname) ? "shelf" : null;
   return (
     <>
     <ReadingRoomHeader
@@ -1402,6 +1406,8 @@ export default function App() {
           {/* One shelf entry, read-only: what the reader recorded about the book.
               Editing is behind its Edit button. Owner only (the API answers 404). */}
           <Route path="book/:entryId" element={<BookPage />} />
+          {/* The book itself, on your shelf or not: blurb, opening, preview. */}
+          <Route path="books/:bookId" element={<AboutBookPage />} />
           <Route path="echoes" element={<EchoesPage />} />
           <Route path="resonance" element={<ResonancePage />} />
           <Route path="resonance/:threadId" element={<ResonancePage />} />

@@ -151,6 +151,8 @@ export default function BookPage() {
   // The finish flow works on the newest read: hand it that read's view of the book.
   const finishEntry = { ...formEntry(view, newest), id: view.entry.id };
 
+  const bookId = entries.find((e) => String(e.id) === String(entryId))?.book_id;
+
   return (
     <div className="bk">
       <div className="bk-topbar">
@@ -166,6 +168,7 @@ export default function BookPage() {
         <div className="bk-side">
           <BookHeader view={view} read={read} />
           <BookActions main={main} />
+          {bookId && <Link className="bk-link bk-aboutlink" to={`/books/${bookId}`}>About this book →</Link>}
         </div>
         <div className="bk-body">
         {toRead ? (

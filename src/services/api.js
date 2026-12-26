@@ -846,6 +846,23 @@ export async function searchBooks(query) {
   return data.results || [];
 }
 
+// A search result's catalog id, which is its page's address (/books/:id).
+export async function resolveBook(book) {
+  const res = await apiFetch("/books/resolve", {
+    method: "POST",
+    body: JSON.stringify({
+      title: book.title, author: book.author || null, cover_url: book.cover_url || null, isbn: book.isbn || null,
+    }),
+  });
+  if (!res.ok) throw new ApiError(res.status, errorKind(res.status));
+  return (await res.json()).id;
+}
+
+// The book itself: blurb, opening, preview. Slow the first time anyone opens it.
+export const getBookAbout = (bookId) => apiGet(`/books/${bookId}/about`);
+// How it left readers in general; `available: false` when too few have tagged it.
+export const getBookProfile = (bookId) => apiGet(`/books/${bookId}/profile`);
+
 // ── Echo — the single public surface [Phase 3 / B3.x] ──
 // Design rules enforced by this contract: the feed is chronological, ENDS
 // (caught_up), and carries NO counts of any kind. Never render a count/ranking.

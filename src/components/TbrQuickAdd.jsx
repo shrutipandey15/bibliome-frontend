@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { searchBooks } from "../services/api";
+import { resolveBook, searchBooks } from "../services/api";
 import { useJournal } from "../contexts/JournalContext";
 import "./TbrQuickAdd.css";
 
@@ -10,7 +10,8 @@ const MAX_RESULTS = 6;
  * Add book (§11 item 2): the one way in from the header and the + button. Search
  * first; each result offers "Want to read" (the TBR fast-add below, unchanged)
  * and "Log it" (the full form, book filled in, via `onLog`). `onManual` opens
- * the empty form for a book search can't find.
+ * the empty form for a book search can't find. The book itself opens its page
+ * (`onOpen`): the blurb and a taste of it, before deciding anything.
  *
  * Want to read [B2.2] — search, one tap, done.
  *
@@ -21,13 +22,15 @@ const MAX_RESULTS = 6;
  * shelving three books in a row, and a surface that dismisses itself after each
  * one turns that into three searches.
  */
-export default function TbrQuickAdd({ onClose, onLog, onManual, onImport }) {
+export default function TbrQuickAdd({ onClose, onOpen, onLog, onManual, onImport }) {
   const { entries, shelveBook } = useJournal();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
   // Keyed by result key: "adding" | "added" | "already" | "error".
   const [rowState, setRowState] = useState({});
+  const [opening, setOpening] = useState(null);      // the row whose page is opening
+  const [openError, setOpenError] = useState(null);
   const timer = useRef(null);
   const inputRef = useRef(null);
 
@@ -58,6 +61,13 @@ export default function TbrQuickAdd({ onClose, onLog, onManual, onImport }) {
     } catch {
       setRowState((s) => ({ ...s, [key]: "error" }));
     }
+  };
+
+  const open = async (book, key) => {
+    if (opening) return;
+    setOpening(key); setOpenError(null);
+    try { onOpen(await resolveBook(book), book); }
+    catch { setOpening(null); setOpenError(key); }
   };
 
   // Books already shelved before this session, so the row opens in the right
@@ -97,13 +107,17 @@ export default function TbrQuickAdd({ onClose, onLog, onManual, onImport }) {
             || (shelved.has(normKey(book.title, book.author)) ? "already" : "idle");
           return (
             <li key={key} className={`tbr-quick-row is-${state}`}>
-              {book.cover_url
-                ? <img className="tbr-quick-cover" src={book.cover_url} alt="" loading="lazy" />
-                : <span className="tbr-quick-cover tbr-quick-cover-blank" aria-hidden="true" />}
-              <span className="tbr-quick-meta">
-                <span className="tbr-quick-title">{book.title}</span>
-                {book.author && <span className="tbr-quick-author">{book.author}</span>}
-              </span>
+              <button type="button" className="tbr-quick-open" onClick={() => open(book, key)}
+                disabled={!onOpen} aria-busy={opening === key} aria-label={`About ${book.title}`}>
+                {book.cover_url
+                  ? <img className="tbr-quick-cover" src={book.cover_url} alt="" loading="lazy" />
+                  : <span className="tbr-quick-cover tbr-quick-cover-blank" aria-hidden="true" />}
+                <span className="tbr-quick-meta">
+                  <span className="tbr-quick-title">{book.title}</span>
+                  {book.author && <span className="tbr-quick-author">{book.author}</span>}
+                  {openError === key && <span className="tbr-quick-author" role="alert">Couldn’t open it. Try again.</span>}
+                </span>
+              </button>
               {/* Want to read: one tap, nothing else asked, and the search stays
                   open. Log it: the full form, with this book filled in. */}
               <button
