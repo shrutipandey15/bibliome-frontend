@@ -12,10 +12,13 @@ const TYPING_CLEAR_MS = 6000; // drop a "typing" handle this long after the last
  *   typing      Set<handle> — other people typing right now (auto-expires)
  *   notifyTyping()          — call on every keystroke; throttled downstream
  *
+ * Pass the newest message held as `latest`: once someone's message arrives, they
+ * are no longer writing it.
+ *
  * The server never echoes your own handle back, so both sets are "other people"
  * only. Everything degrades to empty sets when the socket is down.
  */
-export default function useScopePresence(scope) {
+export default function useScopePresence(scope, latest) {
   const [present, setPresent] = useState(() => new Set());
   const [typing, setTyping] = useState(() => new Set());
   const typingTimers = useRef(new Map());
@@ -61,6 +64,15 @@ export default function useScopePresence(scope) {
       setTyping(new Set());
     };
   }, [scope]);
+
+  useEffect(() => {
+    const who = latest?.handle;
+    if (!who) return;
+    clearTimeout(typingTimers.current.get(who));
+    typingTimers.current.delete(who);
+    setTyping((prev) => (prev.has(who) ? new Set([...prev].filter((h) => h !== who)) : prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new message, not a new object
+  }, [latest?.id]);
 
   const notifyTyping = useCallback(() => { if (scope) sendTyping(scope); }, [scope]);
 

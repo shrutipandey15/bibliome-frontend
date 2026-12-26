@@ -56,6 +56,15 @@ describe("useScopePresence", () => {
     expect(result.current.typing.has("quiet_reader")).toBe(false);
   });
 
+  it("stops showing someone as typing once their message arrives", () => {
+    const { result, rerender } = renderHook(({ m }) => useScopePresence("thread:t1", m), { initialProps: { m: undefined } });
+    act(() => emit({ type: "typing", scope: "thread:t1", user: "mara" }));
+    rerender({ m: { id: "m1", handle: "someone_else" } });
+    expect(result.current.typing.has("mara")).toBe(true);
+    rerender({ m: { id: "m2", handle: "mara" } });
+    expect(result.current.typing.has("mara")).toBe(false);
+  });
+
   it("notifyTyping forwards to the service for the current scope", () => {
     const { result } = renderHook(() => useScopePresence("thread:t1"));
     act(() => result.current.notifyTyping());

@@ -1,260 +1,78 @@
-import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { ImagePlus } from "lucide-react";
 import {
   getThreadMessages, sendThreadMessage, sendThreadImageMessage, reactToThreadMessage, blockThread, reportThread,
 } from "../../services/api";
-import useRealtimeEvent from "../../hooks/useRealtimeEvent";
-import useRealtimeStatus from "../../hooks/useRealtimeStatus";
 import useScopePresence from "../../hooks/useScopePresence";
+import useSessionState from "../../hooks/useSessionState";
+import { titleCase } from "../../utils/titleCase";
+import CrisisInterstitial from "../echo/CrisisInterstitial";
 import Modal from "../Modal";
-import PendingImage from "../PendingImage";
-import ChatMessage, { OverflowMenu, withDays } from "../chat/ChatMessage";
+import ChatMessage, { withDays } from "../chat/ChatMessage";
+import ChatShell, { REPORT_CATEGORIES } from "../chat/ChatShell";
+import Composer from "../chat/Composer";
+import useConversation from "../chat/useConversation";
+
+const POLL_MS = 45000;
 
 /**
- * The conversation, once both readers have said yes.
+ * The letters, once both readers have said yes.
  *
- * This started life as "letters, not chat" — no live signals of any kind. That
- * was revisited deliberately (2026-08): it now carries the live signals a real
- * conversation has, over the realtime socket —
- *   - a reply appears at the end of the transcript as it lands (with a slow
- *     timer + tab-focus refetch as the socket-down fallback; see "Refresh")
- *   - the other reader's presence shows as "here now"
- *   - their typing shows in the compose footer
+ * Live: a reply appears as it lands, and the header says when the other reader
+ * is here or writing. Loading, scrolling and sending are shared with collection
+ * rooms (useConversation).
  *
  * The one line NOT crossed: read state stays private. No read receipts, no
- * "seen at", no notice of when a letter was opened — that is still promised in
- * the UI copy and enforced by the backend serving nothing of the sort.
- */
-
-const MAX_MESSAGE = 2000; // matches resonance_service.MAX_MESSAGE_CHARS
-const REPORT_CATEGORIES = [
-  { id: "harassment", label: "harassment" },
-  { id: "hate", label: "hate" },
-  { id: "spam", label: "spam" },
-  { id: "self_harm", label: "concern for their safety" },
-  { id: "pii", label: "personal information" },
-  { id: "other", label: "something else" },
-];
-
-/**
- * Scroll the transcript's tail into view, if the environment can.
+ * "seen at", no notice of when a letter was opened — promised in the copy below
+ * and enforced by the backend serving nothing of the sort.
  *
- * `endRef.current?.scrollIntoView(...)` guarded the ref but not the METHOD, and
- * jsdom implements no scrolling at all — so the effect below threw on mount,
- * React unmounted the tree, and the whole thread rendered as an empty div. It
- * failed as "the letters didn't appear", which points at the fetch rather than
- * at a scroll nicety three lines away.
- *
- * Landing on the newest letter is a courtesy, not a requirement: where it isn't
- * available the transcript simply opens at the top, which is what it did before
- * the courtesy existed.
+ * Mount it with a `key` per thread: a draft to one reader must never turn up in
+ * the box for another.
  */
-function scrollToEnd(el, opts) {
-  el?.scrollIntoView?.(opts);
-}
-
-
-
-export default function ResonanceThread({ threadId, bookTitle, handle, onClose, onEnded }) {
-  const [messages, setMessages] = useState([]);
-  const [before, setBefore] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [body, setBody] = useState("");
-  const [error, setError] = useState("");
-  const [safety, setSafety] = useState(null); // "block" | "report"
-  const [stale, setStale] = useState(false);
+export default function ResonanceThread({ threadId, bookTitle, coverUrl, handle, notice, onClose, onEnded, onSent }) {
+  const [query, setQuery] = useState("");
+  const [draft, setDraft] = useSessionState(`chat-draft:${threadId}`, "");
+  const [file, setFile] = useState(null);
   const [replyTo, setReplyTo] = useState(null);
+  const [error, setError] = useState("");
+  const [crisis, setCrisis] = useState(null);
+  const [safety, setSafety] = useState(null); // "block" | "report"
   const [justSent, setJustSent] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [pendingImage, setPendingImage] = useState(null);
-  const [imageError, setImageError] = useState("");
+  const inputRef = useRef(null);
 
-  // ── Scroll ──
-  // The transcript is not its own scroll container; the PAGE scrolls. So opening
-  // a thread put you at the top of it — on the oldest letter, with the whole
-  // history and the reply box below. Every messaging surface ever built opens at
-  // the newest message, and this one is a conversation whatever we style it as.
-  const endRef = useRef(null);
-  const composeRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const didLandRef = useRef(false);
-  // Height of the document immediately before older letters are prepended, so
-  // the restore below can put the viewport back where the reader's eyes were.
-  const prependFromRef = useRef(null);
-  const latestRef = useRef(null);
-  const sendingRef = useRef(false);
-
-  const remember = (list) => {
-    const last = list[list.length - 1];
-    if (last) latestRef.current = last.created_at;
-  };
-
-  const updateMessage = (mid, updater) => {
-    setMessages((prev) => prev.map((m) => (m.id === mid ? updater(m) : m)));
-  };
-
-  // One reaction per person per message, like a tapback — picking a new kind
-  // replaces whatever this reader had here, it doesn't add a second one. The
-  // server has no "replace" verb, so a switch is two calls: unset the old
-  // kind, then set the new one.
-  const toggleReaction = async (m, kind) => {
-    const mine = m.my_reactions || [];
-    const already = mine.includes(kind);
-    const prior = mine[0];
-    const before = m;
-
-    updateMessage(m.id, (cur) => {
-      const counts = { ...cur.reaction_counts };
-      if (prior) {
-        counts[prior] = (counts[prior] || 1) - 1;
-        if (counts[prior] <= 0) delete counts[prior];
-      }
-      if (!already) counts[kind] = (counts[kind] || 0) + 1;
-      return { ...cur, reaction_counts: counts, my_reactions: already ? [] : [kind] };
-    });
-    try {
-      if (prior && prior !== kind) {
-        await reactToThreadMessage(threadId, m.id, prior, false);
-      }
-      const r = await reactToThreadMessage(threadId, m.id, kind, !already);
-      updateMessage(m.id, (cur) => ({ ...cur, reaction_counts: r.reaction_counts, my_reactions: r.my_reactions }));
-    } catch {
-      updateMessage(m.id, () => before);
-    }
-  };
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await getThreadMessages(threadId);
-      setMessages(data.messages || []);
-      remember(data.messages || []);
-      setBefore(data.next_before || null);
-    } catch {
-      setError("Couldn't open this conversation.");
-    }
-    setLoading(false);
-  }, [threadId]);
-
-  useEffect(() => { load(); }, [load]);
-
-  // ── Refresh ──
-  // Merges by id and appends: never touches `loading` (so the transcript
-  // doesn't flash "opening…"), never re-runs the open-on-newest scroll, never
-  // scrolls the page under someone reading history. A letter just shows up at
-  // the end.
-  const refresh = useCallback(async () => {
-    if (document.visibilityState !== "visible") return;
-    let data;
-    try {
-      data = await getThreadMessages(threadId, { after: latestRef.current || undefined });
-    } catch {
-      setStale(true); // poll retries next interval regardless
-      return;
-    }
-    setStale(false);
-    const incoming = data.messages || [];
-    if (!incoming.length) return;
-    setMessages((prev) => {
-      const have = new Set(prev.map((m) => m.id));
-      const fresh = incoming.filter((m) => !have.has(m.id));
-      return fresh.length ? [...prev, ...fresh] : prev;
-    });
-    remember(incoming);
-  }, [threadId]);
-
-  // Realtime is the fast path — a reply pushes a "notify" event and this picks
-  // it up in ~100ms. The slow timer + tab-focus catch-up cover a dropped socket.
-  useRealtimeEvent("notify", (ev) => { if (ev.kind === "resonance_message") refresh(); });
-
-  const { present, typing, notifyTyping } = useScopePresence(threadId ? `thread:${threadId}` : null);
-  const partnerHere = !!handle && present.has(handle);
-  const partnerTyping = !!handle && typing.has(handle);
-  const connected = useRealtimeStatus();
+  const chat = useConversation({
+    fetchPage: useCallback((p) => (p ? getThreadMessages(threadId, p) : getThreadMessages(threadId)), [threadId]),
+    post: ({ body, file: photo, replyTo: re }) => (photo
+      ? sendThreadImageMessage(threadId, body, photo, re?.id || null)
+      : sendThreadMessage(threadId, body, re?.id || null)),
+    react: (mid, kind, on) => reactToThreadMessage(threadId, mid, kind, on),
+    kind: "resonance_message",
+    scope: `thread:${threadId}`,
+    pollMs: POLL_MS,
+  });
+  const { present, typing, notifyTyping } = useScopePresence(threadId ? `thread:${threadId}` : null, chat.messages.at(-1));
 
   useEffect(() => {
-    const FALLBACK_MS = 45000;
-    const id = setInterval(refresh, FALLBACK_MS);
-    const onFocus = () => refresh();
-    document.addEventListener("visibilitychange", onFocus);
-    window.addEventListener("focus", onFocus);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", onFocus);
-      window.removeEventListener("focus", onFocus);
-    };
-  }, [refresh]);
-
-  // Land on the newest letter, once, on open. `auto` rather than `smooth`: this
-  // should read as where the thread opened, not as a journey it took you on.
-  useEffect(() => {
-    if (loading || didLandRef.current || !messages.length) return;
-    didLandRef.current = true;
-    scrollToEnd(endRef.current, { block: "end" });
-  }, [loading, messages.length]);
-
-  // Prepending 50 letters above the viewport moves everything the reader was
-  // looking at down by the height of what arrived. Re-anchoring by the exact
-  // delta leaves the letter they were reading under their eyes, which is what
-  // "read what came before" should feel like.
-  useLayoutEffect(() => {
-    const from = prependFromRef.current;
-    if (from == null) return;
-    prependFromRef.current = null;
-    window.scrollBy(0, document.documentElement.scrollHeight - from);
-  }, [messages]);
-
-  const loadEarlier = async () => {
-    if (!before) return;
-    prependFromRef.current = document.documentElement.scrollHeight;
-    try {
-      const data = await getThreadMessages(threadId, { before });
-      setMessages((prev) => [...(data.messages || []), ...prev]);
-      setBefore(data.next_before || null);
-    } catch {
-      setError("Couldn't load what came before.");
-    }
-  };
+    if (!justSent) return undefined;
+    const t = setTimeout(() => setJustSent(false), 2500);
+    return () => clearTimeout(t);
+  }, [justSent]);
 
   const send = async () => {
-    const text = body.trim();
-    if ((!text && !pendingImage) || sendingRef.current) return;
-    sendingRef.current = true;
-    setError("");
-    setImageError("");
-    setSending(true);
+    const message = { body: draft.trim() || "(a photo)", file, replyTo };
+    setDraft(""); setFile(null); setReplyTo(null); setError("");
     try {
-      const saved = pendingImage
-        ? await sendThreadImageMessage(threadId, text || "(a photo)", pendingImage, replyTo?.id || null)
-        : await sendThreadMessage(threadId, text, replyTo?.id || null);
-      setMessages((prev) => [...prev, saved]);
-      remember([saved]);
-      setBody("");
-      setReplyTo(null);
-      setPendingImage(null);
-      // A brief acknowledgment, not a feature — a small seal-stamp flourish on
-      // "send the letter", not gamification.
+      const saved = await chat.send(message);
       setJustSent(true);
-      setTimeout(() => setJustSent(false), 2500);
-      // Your own letter should be the thing you're looking at after you send it.
-      requestAnimationFrame(() => scrollToEnd(endRef.current, { behavior: "smooth", block: "end" }));
+      onSent?.();
+      if (saved.crisis) setCrisis(saved.crisis);
     } catch (err) {
+      // Still unsent: the letter goes back in the box, ahead of anything typed since.
       setError(err?.message || "Couldn't send that.");
+      setDraft((now) => [draft, now].filter(Boolean).join("\n"));
+      setFile((now) => now || file);
+      setReplyTo((now) => now || replyTo);
     }
-    sendingRef.current = false;
-    setSending(false);
-  };
-
-  const pickImage = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // allow picking the same file again later
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
-      setImageError("Only PNG, JPEG or WEBP images are supported.");
-      return;
-    }
-    setImageError("");
-    setPendingImage(file);
   };
 
   // Block and report both end the conversation silently — the other reader is
@@ -262,212 +80,110 @@ export default function ResonanceThread({ threadId, bookTitle, handle, onClose, 
   // confirmation flourish.
   const endIt = async (fn) => {
     try { await fn(); onEnded?.(); }
-    catch { setError("Couldn't do that just now."); }
+    catch { setSafety(null); setError("Couldn't do that just now."); }
   };
 
-  const searchTerm = searchQuery.trim().toLowerCase();
-  const visibleMessages = searchTerm
-    ? messages.filter((m) => m.body.toLowerCase().includes(searchTerm))
-    : messages;
+  const q = query.trim().toLowerCase();
+  const visible = q ? chat.messages.filter((m) => m.body.toLowerCase().includes(q)) : chat.messages;
+  const about = bookTitle ? `about ${titleCase(bookTitle)}` : "";
+  const status = handle && typing.has(handle) ? "writing…"
+    : handle && present.has(handle) ? <><span className="chat-here-dot" aria-hidden="true" />here now{about && ` · ${about}`}</>
+      : about;
 
   return (
     <>
-    <div className="rt">
-      {/* Who and what this is, held permanently in the left column, so no letter
-          has to carry it and the transcript can be nothing but the letters. */}
-      <aside className="rt-aside">
-        <button className="rt-back" onClick={onClose}>← Resonance</button>
-
-        {bookTitle && (
-          <div className="rt-plate">
-            <div className="rm-plate" aria-hidden="true">
-              <div className="rm-plate-title">{bookTitle}</div>
-            </div>
-          </div>
+      <ChatShell
+        back={(
+          <button type="button" className="chat-back" onClick={onClose}>← <span className="chat-back-word">Resonance</span></button>
         )}
-
-        <div className="rt-who">
-          <div className="rt-kicker">letters with</div>
-          <div className="rt-with">{handle ? `@${handle}` : "your reader"}</div>
-          {partnerHere && (
-            <div className="rt-here"><span className="rt-here-dot" aria-hidden="true" /> here now</div>
-          )}
-        </div>
-
-        <div className="rt-facts">
-          {bookTitle ? <>about {bookTitle}<br /></> : null}
-          one letter each turn<br />
-          no receipts, ever
-        </div>
-      </aside>
-
-      <div className="rt-main">
-        {/* Report and block live in the thread's own menu; the back button is
-            the only way out (UI brief). */}
-        <div className="rt-thread-menu">
-          <OverflowMenu
-            label="Thread options"
-            items={[
-              { label: "Report…", onSelect: () => setSafety("report") },
-              { label: "Block and end…", onSelect: () => setSafety("block"), danger: true },
-            ]}
-          />
-        </div>
-        {/* Read state is still private: you can see when they're here and when
-            they're writing, but never whether a letter has been opened. */}
-        <p className="rt-pace">
-          You'll see when they're here and when they're writing. A letter being
-          read is never reported — no receipts, no “seen”.
-        </p>
-
-        {messages.length > 0 && (
-          <input
-            type="search"
-            className="rt-search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search these letters…"
-            aria-label="Search letters"
-          />
-        )}
-
-        <div className="rt-scroll">
-          {loading ? (
-            <div className="rt-loading">opening…</div>
-          ) : searchTerm && visibleMessages.length === 0 ? (
-            <p className="rt-loading">No letters match “{searchQuery.trim()}”.</p>
-          ) : (
-            <>
-              {before && !searchTerm && (
-                <button className="rt-earlier" onClick={loadEarlier}>read what came before</button>
-              )}
-              {/* The first two messages are the notes you each wrote before you
-                  knew who the other was — the server seeds the thread with them,
-                  so the conversation starts where you left off. */}
-              {withDays(visibleMessages, (m) => (
-                <ChatMessage
-                  as="article"
-                  variant="letter"
-                  m={m}
-                  onReact={(kind) => toggleReaction(m, kind)}
-                  onReply={() => {
-                    setReplyTo({ id: m.id, handle: m.is_mine ? "yourself" : m.handle, body: m.body });
-                    // The compose box is below the fold on a long thread — without
-                    // this, "reply" silently attached a quote to a text field the
-                    // reader couldn't see, and looked like it had done nothing.
-                    requestAnimationFrame(() => {
-                      scrollToEnd(composeRef.current, { behavior: "smooth", block: "center" });
-                      composeRef.current?.focus();
-                    });
-                  }}
-                />
-              ), { as: "div" })}
-            </>
-          )}
-        </div>
-
-        {error && <div className="rt-error" role="alert">{error}</div>}
-        {!connected && !error && (
-          <div className="rt-error" role="status">Reconnecting… letters still arrive, just slower</div>
-        )}
-        {stale && !error && connected && (
-          <div className="rt-error" role="status">Trouble checking for new letters — retrying…</div>
-        )}
-
-        <div className="rt-compose">
-          <div className="rt-compose-label">write back</div>
-          {replyTo && (
-            <div className="rt-replying">
-              <div className="rt-replying-text">
-                <span className="rt-replying-who">
-                  Replying to {replyTo.handle === "yourself" ? "yourself" : `@${replyTo.handle}`}
-                </span>
-                <p className="rt-replying-body">{replyTo.body}</p>
-              </div>
-              <button type="button" className="rt-replying-cancel" onClick={() => setReplyTo(null)} aria-label="Cancel reply">
-                ×
-              </button>
-            </div>
-          )}
-          <textarea
-            ref={composeRef}
-            className="rt-compose-field"
-            value={body}
-            onChange={(e) => { setBody(e.target.value); notifyTyping(); }}
+        cover={coverUrl}
+        title={handle ? `@${handle}` : "Your reader"}
+        status={status}
+        label="Letters"
+        notice={notice}
+        chat={chat}
+        search={{ value: query, onChange: setQuery, label: "Search letters" }}
+        menuLabel="Thread options"
+        menu={[
+          { label: "Report…", onSelect: () => setSafety("report") },
+          { label: "Block and end…", onSelect: () => setSafety("block"), danger: true },
+        ]}
+        composer={(
+          <Composer
+            inputRef={inputRef}
+            value={draft}
+            sendLabel="Send the letter"
             placeholder="Take the time you'd take with paper."
-            rows={3}
-            maxLength={MAX_MESSAGE}
-            aria-label="Your message"
-          />
-          {pendingImage && (
-            <PendingImage file={pendingImage} sending={sending} onRemove={() => setPendingImage(null)} />
-          )}
-          {imageError && <div className="rt-error" role="alert">{imageError}</div>}
-          <div className="rt-compose-foot">
-            <span className="rt-compose-note" aria-live="polite">
-              {justSent ? "Sent. No edits after." : partnerTyping ? `@${handle} is writing…` : "sent once · no edits after"}
-            </span>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={pickImage}
-              hidden
-            />
-            <button
-              type="button"
-              className="rt-tool-btn"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="Attach a photo"
-            >
-              photo
-            </button>
-            <button
-              className={`btn brass ${justSent ? "is-sent" : ""}`}
-              onClick={send}
-              disabled={(!body.trim() && !pendingImage) || sending}
-            >
-              {sending ? "Sending…" : "Send the letter"}
-            </button>
-          </div>
-        </div>
-        {/* Scroll target for "open at the newest letter": below the pinned
-            composer, so landing here shows the newest letter above it, not under it. */}
-        <div ref={endRef} />
-      </div>
-    </div>
-
-    {safety && (
-      <Modal
-        onClose={() => setSafety(null)}
-        title={safety === "block" ? "Block and end this conversation?" : "Report this conversation?"}
-        className="rt-safety-modal"
-        backdropClassName="rr-modal-backdrop"
-      >
-        <p className="rt-safety-line">
-          {safety === "block"
-            ? "This ends the letters for good and blocks them everywhere. It's silent — they aren't told, the conversation just stops."
-            : "A moderator will look. Reporting also ends the letters and blocks them — silently; they aren't told."}
-        </p>
-        {safety === "block" ? (
-          <button className="btn danger" onClick={() => endIt(() => blockThread(threadId))}>
-            Block and end
-          </button>
-        ) : (
-          <div className="rt-safety-actions">
-            {REPORT_CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                className="rt-report-btn"
-                onClick={() => endIt(() => reportThread(threadId, c.id, true))}
-              >
-                {c.label}
+            onSend={send}
+            onChange={(e) => { setDraft(e.target.value); setError(""); notifyTyping(); }}
+            file={file}
+            onFile={setFile}
+            replyTo={replyTo}
+            onCancelReply={() => setReplyTo(null)}
+            error={error}
+            hint={justSent ? "Sent. No edits after." : "sent once · no edits after"}
+            tools={(openPicker) => (
+              <button type="button" className="chat-act" onClick={openPicker} aria-label="Attach a photo" data-tip="Attach a photo">
+                <ImagePlus size={20} aria-hidden="true" />
               </button>
-            ))}
-          </div>
+            )}
+          />
         )}
-      </Modal>
-    )}
+      >
+        {/* The first two messages are the notes you each wrote before you knew
+            who the other was; the server seeds the thread with them. */}
+        {!chat.hasOlder && !q && (
+          <p className="chat-preface">
+            You'll see when they're here and when they're writing. A letter being
+            read is never reported — no receipts, no “seen”.
+          </p>
+        )}
+        {q && visible.length === 0 ? <p className="chat-note">No letters match “{query.trim()}”.</p> : (
+          <ul className="chat-list">
+            {withDays(visible, (m, run) => (
+              <ChatMessage
+                {...run}
+                variant="letter"
+                m={m}
+                onJump={(mid) => { setQuery(""); chat.jumpTo(mid); }}
+                onReact={(kind) => chat.toggleReaction(m, kind)}
+                onReply={() => {
+                  setReplyTo({ id: m.id, handle: m.handle, mine: m.is_mine, body: m.body });
+                  inputRef.current?.focus();
+                }}
+              />
+            ), { group: !q })}
+          </ul>
+        )}
+      </ChatShell>
+
+      {crisis && <CrisisInterstitial crisis={crisis} onClose={() => setCrisis(null)} />}
+
+      {safety && (
+        <Modal
+          onClose={() => setSafety(null)}
+          title={safety === "block" ? "Block and end this conversation?" : "Report this conversation?"}
+          className="chat-report"
+          backdropClassName="rr-modal-backdrop"
+        >
+          <p className="chat-report-line">
+            {safety === "block"
+              ? "This ends the letters for good and blocks them everywhere. It's silent — they aren't told, the conversation just stops."
+              : "A moderator will look. Reporting also ends the letters and blocks them — silently; they aren't told."}
+          </p>
+          {safety === "block" ? (
+            <button className="btn danger" onClick={() => endIt(() => blockThread(threadId))}>Block and end</button>
+          ) : (
+            <div className="chat-report-actions">
+              {REPORT_CATEGORIES.map((c) => (
+                <button key={c.id} className="chat-report-btn" onClick={() => endIt(() => reportThread(threadId, c.id, true))}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
     </>
   );
 }

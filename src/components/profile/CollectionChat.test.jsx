@@ -45,6 +45,8 @@ const page = (messages = [], over = {}) =>
 
 async function mount() {
   render(<CollectionChat collectionId="c1" />);
+  // The box is usable before the messages land; the tests want both.
+  await waitFor(() => expect(screen.queryByText("Opening…")).toBeNull());
   return screen.findByLabelText(/your message/i);
 }
 
@@ -126,6 +128,24 @@ describe("CollectionChat — one room per collection [#6]", () => {
     expect(await screen.findByText("pushed in")).toBeInTheDocument();
   });
 
+  it("drops a message someone else deleted, and its quote, and follows their reactions", async () => {
+    getCollectionMessages.mockResolvedValue(page([
+      msg({ id: "a", body: "regrettable" }),
+      msg({ id: "b", body: "wait what", reply_to: { id: "a", handle: "mara", body: "regrettable" } }),
+    ]));
+    await mount();
+    const event = (ev) => act(async () => {
+      await Promise.all(rtHandlers.map((h) => h({ type: "notify", scope: "collection:c1", ...ev })));
+    });
+    await event({ kind: "chat_reactions", message_id: "b", reaction_counts: { warm: 2 } });
+    expect(screen.getByRole("button", { name: "grateful (2)" })).toBeInTheDocument();
+    await event({ kind: "chat_message_deleted", message_id: "b", scope: "collection:other" });
+    expect(screen.getByText("wait what")).toBeInTheDocument(); // another room's news
+    await event({ kind: "chat_message_deleted", message_id: "a" });
+    expect(screen.queryByText("regrettable")).toBeNull();
+    expect(screen.getByText("wait what")).toBeInTheDocument();
+  });
+
   it("refetches the pinned banner on a realtime collection_pinned nudge", async () => {
     // This event is never a stored notification (see the backend test) — it's
     // a live-only nudge so another open tab doesn't wait ~20s for the poll or
@@ -143,7 +163,7 @@ describe("CollectionChat — one room per collection [#6]", () => {
 
   it("shows a jump-to-latest pill for a message that arrives while scrolled up in history", async () => {
     await mount();
-    const scroller = document.querySelector(".cc-messages");
+    const scroller = document.querySelector(".chat-log");
     Object.defineProperty(scroller, "scrollHeight", { value: 1000, configurable: true });
     Object.defineProperty(scroller, "clientHeight", { value: 300, configurable: true });
     Object.defineProperty(scroller, "scrollTop", { value: 0, configurable: true, writable: true });
@@ -180,6 +200,25 @@ describe("CollectionChat — one room per collection [#6]", () => {
     await act(async () => { vi.advanceTimersByTime(21000); });
 
     expect(await screen.findByText("arrived later")).toBeInTheDocument();
+  });
+
+  it("shows your message at once, and keeps two quick ones in order", async () => {
+    const release = [];
+    sendCollectionMessage.mockImplementation((_c, body) => new Promise((ok) => {
+      release.push(() => ok(msg({ id: `s-${body}`, is_mine: true, body, created_at: new Date().toISOString() })));
+    }));
+    const input = await mount();
+    await userEvent.type(input, "first{Enter}second{Enter}");
+    // Both are on screen before the server has answered either.
+    expect(screen.getByText("first")).toBeInTheDocument();
+    expect(screen.getByText("second")).toBeInTheDocument();
+    expect(input).toHaveValue("");
+    await waitFor(() => expect(sendCollectionMessage).toHaveBeenCalledTimes(1)); // the second waits its turn
+    await act(async () => release[0]());
+    await waitFor(() => expect(sendCollectionMessage).toHaveBeenCalledTimes(2));
+    await act(async () => release[1]());
+    await waitFor(() => expect(document.querySelectorAll(".is-pending")).toHaveLength(0));
+    expect([...document.querySelectorAll(".chat-msg-body")].map((e) => e.textContent)).toEqual(["the statues", "first", "second"]);
   });
 
   it("does not duplicate a message it already holds", async () => {
@@ -283,6 +322,7 @@ describe("CollectionChat — one room per collection [#6]", () => {
 
   it("narrows the same room by book rather than opening another", async () => {
     await mount();
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
     await userEvent.selectOptions(screen.getByLabelText(/which books to show|showing/i), "b1");
 
     await waitFor(() => expect(getCollectionMessages)
@@ -378,6 +418,7 @@ describe("CollectionChat — one room per collection [#6]", () => {
     ]));
     await mount();
 
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
     await userEvent.type(screen.getByLabelText(/search messages/i), "ending");
     expect(screen.getByText("let's talk about the ending")).toBeInTheDocument();
     expect(screen.queryByText("unrelated chatter")).not.toBeInTheDocument();
@@ -401,13 +442,11 @@ describe("CollectionChat — one room per collection [#6]", () => {
     await waitFor(() => expect(screen.queryByText("the schedule", { selector: ".cc-pinned-body" })).not.toBeInTheDocument());
   });
 
-  it("prepends a page citation to the draft without sending it", async () => {
+  it("starts a page citation in the draft without sending it", async () => {
     const input = await mount();
-    vi.spyOn(window, "prompt").mockReturnValue("142");
-
     await userEvent.click(screen.getByRole("button", { name: /more options/i }));
     await userEvent.click(screen.getByRole("button", { name: /cite a page/i }));
-    expect(input).toHaveValue("p. 142 — ");
+    expect(input).toHaveValue("p. ");
     expect(sendCollectionMessage).not.toHaveBeenCalled();
   });
 

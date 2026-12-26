@@ -30,6 +30,8 @@ async function mount(props = {}) {
   render(
     <ResonanceThread threadId="t1" bookTitle="A Little Life" handle="abc" onClose={() => {}} {...props} />,
   );
+  // The box is usable before the messages land; the tests want both.
+  await waitFor(() => expect(screen.queryByText("Opening…")).toBeNull());
   return screen.findByLabelText(/your message/i);
 }
 
@@ -111,9 +113,40 @@ describe("ResonanceThread — reply and reactions", () => {
     await mount();
     await screen.findByText("the ending wrecked me");
 
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
     await userEvent.type(screen.getByLabelText(/search letters/i), "ending");
     expect(screen.getByText("the ending wrecked me")).toBeInTheDocument();
     expect(screen.queryByText("totally unrelated aside")).not.toBeInTheDocument();
+  });
+
+  it("puts the letter and its reply back in the box when sending fails", async () => {
+    sendThreadMessage.mockRejectedValue(new Error("The post is down."));
+    const input = await mount();
+    await screen.findByText("the ending wrecked me");
+    await userEvent.click(screen.getByRole("button", { name: "Reply" }));
+    await userEvent.type(input, "a long letter{Enter}second paragraph");
+    expect(sendThreadMessage).not.toHaveBeenCalled(); // Enter is a paragraph here
+    await userEvent.click(screen.getByRole("button", { name: /send the letter/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The post is down.");
+    expect(input).toHaveValue("a long letter\nsecond paragraph");
+    expect(screen.getByText(/replying to @abc/i)).toBeInTheDocument();
+    expect(document.querySelectorAll(".chat-msg")).toHaveLength(1);
+  });
+
+  it("keeps an unsent draft for the next time the thread opens", async () => {
+    const { unmount } = render(<ResonanceThread threadId="t1" handle="abc" onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText(/your message/i), "half a thought");
+    unmount();
+    expect(await mount()).toHaveValue("half a thought");
+  });
+
+  it("shows the support note when the server hears someone at risk", async () => {
+    sendThreadMessage.mockResolvedValue(msg({
+      id: "m2", is_mine: true, crisis: { message: "You matter here.", resources: [] },
+    }));
+    await userEvent.type(await mount(), "x");
+    await userEvent.click(screen.getByRole("button", { name: /send the letter/i }));
+    expect(await screen.findByText("You matter here.")).toBeInTheDocument();
   });
 
   it("attaches a photo and sends it through the image endpoint", async () => {

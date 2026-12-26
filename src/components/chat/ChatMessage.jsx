@@ -1,99 +1,139 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { MoreHorizontal, SmilePlus } from "lucide-react";
+import { MoreHorizontal, Reply, SmilePlus } from "lucide-react";
 import { REACTION_KINDS } from "../../lib/reactions";
 import { avatarColor } from "../../lib/avatar";
 import { clockTime, dateTimeTitle, fullDate, localDay } from "../../services/dates";
 import ChatImage from "../ChatImage";
+import PendingImage from "../PendingImage";
 import "./chat.css";
 
 /**
- * One message, for both conversations (UI brief, Phase 5): Resonance letters
- * (`variant="letter"`) and collection rooms (`variant="room"`).
+ * One message, for both conversations: Resonance letters (`variant="letter"`)
+ * and collection rooms (`variant="room"`).
  *
- * - Yours are told apart at a glance (accent rule and tint, `.is-mine`).
- * - Reactions someone has given always show, with counts and their names; the
- *   palette for adding one, Reply and the "…" menu stay hidden until hover,
- *   keyboard focus, or a long press on touch.
- * - `body` is what to draw for the text (rooms pass mention-highlighted parts);
+ * - Side and tint say whose it is. Only a room, with more than two people in it,
+ *   also names and pictures the sender, once per run of messages.
+ * - `first` / `last` place it in that run (see withDays); the time shows once,
+ *   under the last.
+ * - Reactions given always show, with counts. Adding one, Reply and the "…" menu
+ *   appear on hover, keyboard focus, or a long press on touch.
+ * - `body` is what to draw for the text (rooms pass highlighted mentions);
  *   `menu` is the message's own "…" items ({ label, onSelect, danger }).
  */
 const LONG_PRESS_MS = 450;
+const NO_CAPTION = "(a photo)"; // what a photo sent without words is stored as
 
 export default function ChatMessage({
-  m, variant = "room", grouped = false, as: Tag = "li",
-  body, extraMeta, onReact, onReply, menu = [],
+  m, variant = "room", first = true, last = true, tag, body, onReact, onReply, onJump, menu = [],
 }) {
   const [active, setActive] = useState(false);     // touch: actions shown
   const [palette, setPalette] = useState(false);
   const press = useRef(null);
   const root = useRef(null);
 
+  const done = () => { setPalette(false); setActive(false); };
   // Close the palette (and the long-press tools) on a tap elsewhere or Escape.
-  useDismiss(root, palette || active, () => { setPalette(false); setActive(false); });
+  useDismiss(root, palette || active, done);
 
   const startPress = (e) => {
     if (e.pointerType !== "touch") return;
     press.current = setTimeout(() => setActive(true), LONG_PRESS_MS);
   };
   const endPress = () => clearTimeout(press.current);
+  useEffect(() => endPress, []);
 
   const mine = m.is_mine;
   const counts = m.reaction_counts || {};
   const given = REACTION_KINDS.filter((r) => counts[r.kind] > 0);
-  const who = mine ? "You" : `@${m.handle || "a reader"}`;
-  const react = (kind) => { onReact?.(kind); setPalette(false); };
+  const handle = `@${m.handle || "a reader"}`;
+  const named = variant === "room" && !mine;
+  const photo = m.attachment_url || m.file;
+  const items = [
+    ...(navigator.clipboard ? [{ label: "Copy text", onSelect: () => navigator.clipboard.writeText(m.body).catch(() => {}) }] : []),
+    ...menu,
+  ].map((it) => ({ ...it, onSelect: () => { done(); it.onSelect(); } }));
 
   return (
-    <Tag
+    <li
       ref={root}
-      className={`chat-msg chat-msg--${variant} ${mine ? "is-mine" : ""} ${grouped ? "is-grouped" : ""} ${active || palette ? "is-active" : ""}`}
-      onPointerDown={startPress}
-      onPointerUp={endPress}
-      onPointerLeave={endPress}
-      onContextMenu={(e) => { if (active) e.preventDefault(); }}
+      data-mid={m.id}
+      className={["chat-msg", `chat-msg--${variant}`, mine && "is-mine", first && "is-first", last && "is-last",
+        m.pending && "is-pending", (active || palette) && "is-active"].filter(Boolean).join(" ")}
     >
-      {!grouped && (
-        <div className="chat-msg-head">
-          <span
-            className="chat-avatar"
-            style={{ "--avatar-c": mine ? "var(--accent)" : avatarColor(m.handle || "reader") }}
-            aria-hidden="true"
-          >
-            {mine ? "Y" : (m.handle?.[0] || "?").toUpperCase()}
-          </span>
-          <span className="chat-msg-who">{who}{extraMeta}</span>
-          <time className="chat-msg-time" dateTime={m.created_at} title={dateTimeTitle(m.created_at)}>
-            {clockTime(m.created_at)}
-          </time>
-        </div>
-      )}
+      {named && first && <span className="chat-msg-who" aria-hidden="true">{handle}</span>}
+      <div className="chat-msg-row">
+        {named && (last
+          ? <span className="chat-avatar" style={{ "--avatar-c": avatarColor(m.handle || "reader") }} aria-hidden="true">
+              {(m.handle?.[0] || "?").toUpperCase()}
+            </span>
+          : <span className="chat-avatar-gap" />)}
 
-      {m.reply_to && (
-        <div className="chat-quote">
-          <span className="chat-quote-who">{m.reply_to.handle ? `@${m.reply_to.handle}` : "Earlier"}</span>
-          <p className="chat-quote-body">{m.reply_to.body}</p>
+        <div
+          className={["chat-bubble", ...given.map((r) => `chat-bubble--${r.kind}`)].join(" ")}
+          title={dateTimeTitle(m.created_at)}
+          onPointerDown={startPress}
+          onPointerUp={endPress}
+          onPointerCancel={endPress}
+          onPointerLeave={endPress}
+          onContextMenu={(e) => { if (active) e.preventDefault(); }}
+        >
+          <span className="sr-only">{mine ? "You" : handle}, {clockTime(m.created_at)}: </span>
+          {m.reply_to && (
+            <button type="button" className="chat-quote" onClick={() => onJump?.(m.reply_to.id)}>
+              <span className="chat-quote-who">{m.reply_to.handle ? `@${m.reply_to.handle}` : "Earlier"}</span>
+              <span className="chat-quote-body">{m.reply_to.body}</span>
+            </button>
+          )}
+          {tag}
+          {!(photo && m.body === NO_CAPTION) && (
+            <div className={["chat-msg-body", ...given.map((r) => `chat-msg-body--${r.kind}`)].join(" ")}>
+              {body ?? m.body}
+            </div>
+          )}
+          {m.attachment_url && <ChatImage url={m.attachment_url} alt="Attached photo" />}
+          {m.file && <PendingImage file={m.file} sending />}
         </div>
-      )}
 
-      <div className={`chat-msg-body ${Object.keys(counts).filter((k) => counts[k] > 0).map((k) => `chat-msg-body--${k}`).join(" ")}`}>
-        {body ?? m.body}
+        {!m.pending && (
+          <div className="chat-msg-actions">
+            {onReact && (
+              <button type="button" className="chat-act" aria-label="React" aria-expanded={palette}
+                data-tip="React" onClick={() => setPalette((v) => !v)}>
+                <SmilePlus size={16} aria-hidden="true" />
+              </button>
+            )}
+            {onReply && (
+              <button type="button" className="chat-act" aria-label="Reply" data-tip="Reply" onClick={() => { done(); onReply(); }}>
+                <Reply size={16} aria-hidden="true" />
+              </button>
+            )}
+            {items.length > 0 && <OverflowMenu label="More" items={items} onOpen={() => setPalette(false)} />}
+            {palette && (
+              <div className="chat-palette" role="group" aria-label="Choose a reaction">
+                {REACTION_KINDS.map((r) => {
+                  const on = (m.my_reactions || []).includes(r.kind);
+                  return (
+                    <button key={r.kind} type="button" className={`chat-react ${on ? "on" : ""}`}
+                      aria-pressed={on} aria-label={r.label} data-tip={r.label}
+                      onClick={() => { done(); onReact(r.kind); }}>
+                      <span aria-hidden="true">{r.mark}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
-      {m.attachment_url && <div className="chat-msg-image"><ChatImage url={m.attachment_url} alt="Attached photo" /></div>}
 
       {given.length > 0 && (
         <div className="chat-reactions">
           {given.map((r) => {
             const on = (m.my_reactions || []).includes(r.kind);
             return (
-              <button
-                key={r.kind}
-                type="button"
-                className={`chat-react ${on ? "on" : ""}`}
-                aria-pressed={on}
-                aria-label={`${r.label} (${counts[r.kind]})`}
-                data-tip={r.label}
-                onClick={() => onReact?.(r.kind)}
-              >
+              <button key={r.kind} type="button" className={`chat-react ${on ? "on" : ""}`}
+                aria-pressed={on} aria-label={`${r.label} (${counts[r.kind]})`} data-tip={r.label}
+                onClick={() => onReact?.(r.kind)}>
                 <span aria-hidden="true">{r.mark}</span>
                 <span className="chat-react-count">{counts[r.kind]}</span>
               </button>
@@ -101,31 +141,12 @@ export default function ChatMessage({
           })}
         </div>
       )}
-
-      <div className="chat-msg-actions">
-        {onReact && (
-          <button type="button" className="chat-act" aria-label="React" aria-expanded={palette}
-            data-tip="React" onClick={() => setPalette((v) => !v)}>
-            <SmilePlus size={16} aria-hidden="true" />
-          </button>
-        )}
-        {onReply && <button type="button" className="chat-act chat-act--text" onClick={onReply}>Reply</button>}
-        {menu.length > 0 && <OverflowMenu label="More" items={menu} buttonClass="chat-act" onOpen={() => setPalette(false)} />}
-        {palette && (
-          <div className="chat-palette" role="group" aria-label="Choose a reaction">
-            {REACTION_KINDS.map((r) => {
-              const on = (m.my_reactions || []).includes(r.kind);
-              return (
-                <button key={r.kind} type="button" className={`chat-react ${on ? "on" : ""}`}
-                  aria-pressed={on} aria-label={r.label} data-tip={r.label} onClick={() => react(r.kind)}>
-                  <span aria-hidden="true">{r.mark}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </Tag>
+      {(last || m.pending) && (
+        <time className="chat-msg-time" dateTime={m.created_at} aria-hidden="true">
+          {m.pending ? "Sending…" : clockTime(m.created_at)}
+        </time>
+      )}
+    </li>
   );
 }
 
@@ -169,17 +190,24 @@ export function OverflowMenu({ label = "More", items, buttonClass = "chat-act", 
   );
 }
 
-/** Messages with a separator before each new day, in the shared date format. */
-export function withDays(messages, render, { as: Sep = "li" } = {}) {
-  let last = null;
+// Messages from one person inside this window read as one run.
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
+
+/** Messages in runs, with a separator before each new day in the shared date
+ *  format. `render(m, { first, last })` places each one in its run; pass
+ *  `group: false` for search results, whose neighbours weren't neighbours. */
+export function withDays(messages, render, { group = true } = {}) {
+  const joined = (a, b) => !!(group && a && b
+    && a.is_mine === b.is_mine && (a.is_mine || a.handle === b.handle)
+    && localDay(a.created_at) === localDay(b.created_at)
+    && new Date(b.created_at) - new Date(a.created_at) < GROUP_WINDOW_MS);
   return messages.map((m, i) => {
-    const day = localDay(m.created_at);
-    const sep = day !== last;
-    last = day;
+    const prev = messages[i - 1];
+    const newDay = !prev || localDay(prev.created_at) !== localDay(m.created_at);
     return (
       <Fragment key={m.id}>
-        {sep && <Sep className="chat-day" role="separator"><span>{fullDate(m.created_at)}</span></Sep>}
-        {render(m, i, sep)}
+        {newDay && <li className="chat-day" role="separator"><span>{fullDate(m.created_at)}</span></li>}
+        {render(m, { first: !joined(prev, m), last: !joined(m, messages[i + 1]) })}
       </Fragment>
     );
   });

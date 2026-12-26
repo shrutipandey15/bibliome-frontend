@@ -6,6 +6,7 @@ import MatchCard, { ThreadRow } from "../components/resonance/MatchCard";
 import ResonanceThread from "../components/resonance/ResonanceThread";
 import TabBar from "../components/TabBar";
 import PushPrompt from "../components/PushPrompt";
+import useRealtimeEvent from "../hooks/useRealtimeEvent";
 import "./ResonancePage.css";
 
 /**
@@ -42,9 +43,9 @@ export default function ResonancePage() {
   // `load` fires both on mount and after closing a thread — a slow first
   // response landing after the second call would otherwise clobber it.
   const loadSeq = useRef(0);
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ quiet = false } = {}) => {
     const seq = ++loadSeq.current;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const data = await getResonanceMatches();
@@ -57,12 +58,22 @@ export default function ResonancePage() {
       markSeen(list);
     } catch (err) {
       if (seq !== loadSeq.current) return;
-      setError(err?.kind ? err : { kind: "server" });
+      if (!quiet) setError(err?.kind ? err : { kind: "server" });
     }
     if (seq === loadSeq.current) setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  // Keep the list's dots and dates true while you move between threads and as
+  // letters land in the ones you aren't reading.
+  const wasThread = useRef(threadId);
+  useEffect(() => {
+    if (wasThread.current === threadId) return;
+    wasThread.current = threadId;
+    load({ quiet: true });
+  }, [threadId, load]);
+  useRealtimeEvent("resonance_message", () => load({ quiet: true }));
 
   // The server returns the whole updated card, so we swap it in rather than
   // guessing the next state client-side. A mutual reach, for instance, jumps
@@ -109,38 +120,36 @@ export default function ResonancePage() {
 
   const suggested = matches.filter((m) => m.status === "suggested");
   const waiting = matches.filter((m) => m.status === "pending");
-  const connected = matches.filter((m) => m.status === "connected");
+  const connected = matches.filter((m) => m.status === "connected")
+    .sort((a, b) => (b.last_activity_at || "").localeCompare(a.last_activity_at || ""));
   const outOfReaches = reachesLeft === 0;
   const openThread = threadId ? connected.find((m) => String(m.thread_id) === threadId) : null;
   const setOpenThread = (m) => navigate(m ? `/resonance/${m.thread_id}` : "/resonance");
 
+  // A thread's own link, before we know who it is with: wait for that rather than
+  // flash the whole Resonance page first.
+  if (threadId && !loaded && !error) {
+    return <div className="resonance-page"><div className="rp-loading" role="status">Opening…</div></div>;
+  }
+
   if (openThread) {
     const thread = (
       <ResonanceThread
+        key={openThread.thread_id}
         threadId={openThread.thread_id}
         bookTitle={openThread.book_title}
+        coverUrl={openThread.cover_url}
         handle={openThread.handle}
+        notice={<PushPrompt />}
         onClose={() => setOpenThread(null)}
+        onSent={() => load({ quiet: true })}
         onEnded={() => { navigate("/resonance", { replace: true }); load(); }}
       />
     );
-    return (
-      <div className="resonance-page">
-        {/* Same moment as the collection discussion: standing in a conversation
-            with another person in it. Asking only there meant a reader who lives
-            in Resonance was never asked at all, and so never heard a thing with
-            the app closed. The component self-gates and shares one dismissal. */}
-        <PushPrompt />
-        {connected.length >= 2 ? (
-          <div className="rp-inbox">
-            <ThreadList
-              matches={connected}
-              activeId={openThread.match_id}
-              onSelect={setOpenThread}
-            />
-            {thread}
-          </div>
-        ) : thread}
+    return connected.length < 2 ? thread : (
+      <div className="rp-inbox">
+        <ThreadList matches={connected} activeId={openThread.match_id} onSelect={setOpenThread} />
+        {thread}
       </div>
     );
   }
@@ -164,7 +173,7 @@ export default function ResonancePage() {
       ) : error ? (
         <div className="rp-empty">
           <div className="rp-empty-line">This page couldn't be reached.</div>
-          <button className="btn ghost" onClick={load} style={{ marginTop: 16 }}>Try again</button>
+          <button className="btn ghost" onClick={() => load()} style={{ marginTop: 16 }}>Try again</button>
         </div>
       ) : matches.length === 0 ? (
         <div className="rp-empty">
@@ -262,10 +271,9 @@ function Section({ title, note, matches, variant, foldable, busyId, onReach, onA
 }
 
 function ThreadList({ matches, activeId, onSelect }) {
-  if (matches.length < 2) return null; // nothing to switch to
   return (
     <nav className="rp-thread-list" aria-label="Open letters">
-      <div className="rp-thread-list-title">open letters</div>
+      <h2 className="rp-thread-list-title">Open letters</h2>
       <div className="rp-cards-rows">
         {matches.map((m) => (
           <ThreadRow

@@ -13,12 +13,12 @@ describe("notificationTarget — every notice lands somewhere real", () => {
     expect(notificationTarget(n("echo_reply", {}))).toBe("/echoes");
   });
 
-  it("sends every resonance notice to the room, never to a card", () => {
+  it("sends a resonance notice to its letters once there is a thread, else to the page", () => {
     // The payloads carry ids, but the API withholds handle and book until both
     // readers say yes — so there is nothing honest to deep-link to.
     expect(notificationTarget(n("resonance_reach", { match_id: "m1" }))).toBe("/resonance");
-    expect(notificationTarget(n("resonance_connected", { match_id: "m1", thread_id: "t1" }))).toBe("/resonance");
-    expect(notificationTarget(n("resonance_message", { thread_id: "t1" }))).toBe("/resonance");
+    expect(notificationTarget(n("resonance_connected", { match_id: "m1", thread_id: "t1" }))).toBe("/resonance/t1");
+    expect(notificationTarget(n("resonance_message", { thread_id: "t1" }))).toBe("/resonance/t1");
   });
 
   it("sends a DNA shift to the DNA tab and the digest to that week's digest page", () => {
@@ -73,8 +73,8 @@ describe("collection_message", () => {
 
 // ── Reactions + mentions ──
 describe("chat_reaction and chat_mention", () => {
-  it("sends a thread reaction to the resonance room", () => {
-    expect(notificationTarget(n("chat_reaction", { thread_id: "t1" }))).toBe("/resonance");
+  it("sends a thread reaction to that thread", () => {
+    expect(notificationTarget(n("chat_reaction", { thread_id: "t1" }))).toBe("/resonance/t1");
   });
 
   it("sends a collection reaction to that room's discussion", () => {

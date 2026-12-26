@@ -288,7 +288,7 @@ export function ThreadRow({ match, onOpen, active = false }) {
       className={`rt-row ${active ? "is-active" : ""}`}
       onClick={onOpen}
       aria-current={active || undefined}
-      aria-label={`Open the letters with @${match.handle || "your reader"}${match.unread ? ", new letter" : ""}`}
+      aria-label={`Open the letters with @${match.handle || "your reader"}${match.unread && !active ? ", new letter" : ""}`}
     >
       {cover
         ? <img className="rt-row-cover" src={cover} alt="" />
@@ -304,7 +304,7 @@ export function ThreadRow({ match, onOpen, active = false }) {
         {match.last_activity_at && (
           <span className="rt-row-when" title={dateTimeTitle(match.last_activity_at)}>{feedDate(match.last_activity_at)}</span>
         )}
-        {match.unread && <span className="unread-dot" aria-hidden="true" />}
+        {match.unread && !active && <span className="unread-dot" aria-hidden="true" />}
       </span>
       <span className="rt-row-chev" aria-hidden="true">→</span>
     </button>

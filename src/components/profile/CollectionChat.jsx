@@ -1,25 +1,20 @@
-import { useState, useEffect, useRef, useCallback, useLayoutEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Pin, Plus, X } from "lucide-react";
 import {
-  getCollectionConversations,
-  getCollectionMessages,
-  sendCollectionMessage,
-  sendCollectionImageMessage,
-  deleteCollectionMessage,
-  reactToCollectionMessage,
-  reportCollectionConversation,
-  getCollectionSparks,
-  getCollectionMembers,
-  getCollectionPinned,
-  setCollectionPinned,
+  getCollectionConversations, getCollectionMessages, sendCollectionMessage, sendCollectionImageMessage,
+  deleteCollectionMessage, reactToCollectionMessage, reportCollectionConversation, getCollectionSparks,
+  getCollectionMembers, getCollectionPinned, setCollectionPinned,
 } from "../../services/api";
 import CrisisInterstitial from "../echo/CrisisInterstitial";
 import useRealtimeEvent from "../../hooks/useRealtimeEvent";
-import useRealtimeStatus from "../../hooks/useRealtimeStatus";
 import useScopePresence from "../../hooks/useScopePresence";
+import useSessionState from "../../hooks/useSessionState";
 import { splitMentions, activeMentionQuery, insertMention } from "../../lib/mentions";
 import Modal from "../Modal";
-import PendingImage from "../PendingImage";
-import ChatMessage, { OverflowMenu, withDays } from "../chat/ChatMessage";
+import ChatMessage, { withDays } from "../chat/ChatMessage";
+import ChatShell, { REPORT_CATEGORIES } from "../chat/ChatShell";
+import Composer from "../chat/Composer";
+import useConversation from "../chat/useConversation";
 import "./CollectionChat.css";
 
 // A select can't ellipsise its options: cut long titles by hand.
@@ -32,659 +27,327 @@ function typingLabel(handles) {
   return "Several people are typing…";
 }
 
-const REPORT_CATEGORIES = [
-  { id: "harassment", label: "harassment" },
-  { id: "hate", label: "hate" },
-  { id: "spam", label: "spam" },
-  { id: "self_harm", label: "concern for their safety" },
-  { id: "pii", label: "personal information" },
-  { id: "other", label: "something else" },
-];
-
 const PAGE = 50;
-// The realtime socket is the fast path — a new message pushes a "notify" event
-// and this catches up instantly. The poll is the fallback for a dropped socket,
-// so it can be gentler than the old 5s. Still visible-only.
 const POLL_MS = 20000;
-// Messages from the same person inside this window render as one block — the
-// difference between a conversation and a list of stamped records.
-const GROUP_WINDOW_MS = 5 * 60 * 1000;
 
 /**
  * A collection's room [#6, revised].
  *
- * ONE room per collection. The first version gave every book its own, which
- * scattered a small group across mostly-empty rooms; a book is now an optional
- * label on a message and a filter over the same room.
+ * ONE room per collection; a book is an optional tag on a message and a filter
+ * over the same room. Loading, live updates, scrolling and sending are shared
+ * with letters (useConversation); this adds what only a group needs: mentions,
+ * a pinned message, book tags, delete, and sparks for a silent room.
  *
- * What makes it usable rather than merely correct:
- * - it polls while visible, so other people's messages arrive on their own;
- * - Enter sends, Shift+Enter is a newline;
- * - consecutive messages from one person group under a single name;
- * - times are relative ("2m"), with the exact stamp on hover;
- * - sparks give you something to say when a room is new and silent.
+ * Mount it with a `key` per collection: the draft belongs to one room.
  */
-export default function CollectionChat({ collectionId, collection }) {
-  const id = collectionId || collection?.id;
-
-  const [messages, setMessages] = useState([]);
-  const [cursor, setCursor] = useState(null);
-  const [loading, setLoading] = useState(true);
+export default function CollectionChat({ collectionId: id, title = "Discussion", back, notice }) {
   const [books, setBooks] = useState([]);
-  const [attach, setAttach] = useState("");
-  const [filter, setFilter] = useState("");
-  const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
-  const [refusal, setRefusal] = useState(null);
-  const [crisis, setCrisis] = useState(null);
-  const [reported, setReported] = useState(false);
-  const [reporting, setReporting] = useState(false);
-  const [sparks, setSparks] = useState([]);
-  const [stale, setStale] = useState(false);
-  const [newBelow, setNewBelow] = useState(false);
-  const [replyTo, setReplyTo] = useState(null);
-  const [justSent, setJustSent] = useState(false);
   const [members, setMembers] = useState([]);
-  const [mentionQuery, setMentionQuery] = useState(null);
+  const [sparks, setSparks] = useState([]);
   const [pinned, setPinned] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [pendingImage, setPendingImage] = useState(null);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const toolsRef = useRef(null);
-  const [imageError, setImageError] = useState("");
+  const [filter, setFilter] = useState("");
+  const [query, setQuery] = useState("");
 
-  const bottomRef = useRef(null);
-  const scrollerRef = useRef(null);
-  const composeRef = useRef(null);
-  const fileInputRef = useRef(null);
-  // Newest timestamp we hold, so the poll can ask "anything after this?" without
-  // a stale-closure race inside the interval.
-  const latestRef = useRef(null);
-  const pinnedRef = useRef(true);
-  const sendingRef = useRef(false);
-  const messagesRef = useRef([]);
-  // Height of the scroller immediately before older messages are prepended, so
-  // the layout effect below can restore the exact spot the reader was at —
-  // otherwise prepending pushes everything they were looking at further down.
-  const prependFromRef = useRef(null);
+  const [draft, setDraft] = useSessionState(`chat-draft:${id}`, "");
+  const [attach, setAttach] = useState("");
+  const [file, setFile] = useState(null);
+  const [replyTo, setReplyTo] = useState(null);
+  const [mentionQuery, setMentionQuery] = useState(null);
 
-  const remember = (list) => {
-    const last = list[list.length - 1];
-    if (last) latestRef.current = last.created_at;
-  };
+  const [error, setError] = useState("");
+  const [crisis, setCrisis] = useState(null);
+  const [reporting, setReporting] = useState(false);
+  const [reported, setReported] = useState(false);
+  const inputRef = useRef(null);
 
-  const updateMessage = (mid, updater) => {
-    messagesRef.current = messagesRef.current.map((m) => (m.id === mid ? updater(m) : m));
-    setMessages(messagesRef.current);
-  };
+  const chat = useConversation({
+    fetchPage: useCallback(
+      (p) => getCollectionMessages(id, { ...p, bookId: filter || null, limit: PAGE }), [id, filter],
+    ),
+    post: ({ body, file: photo, bookId, replyTo: re }) => (photo
+      ? sendCollectionImageMessage(id, body, photo, bookId, re?.id || null)
+      : sendCollectionMessage(id, body, bookId, re?.id || null)),
+    react: (mid, kind, on) => reactToCollectionMessage(id, mid, kind, on),
+    kind: "collection_message",
+    scope: `collection:${id}`,
+    pollMs: POLL_MS,
+  });
+  const { present, typing, notifyTyping } = useScopePresence(id ? `collection:${id}` : null, chat.messages.at(-1));
 
-  // One reaction per person per message, like a tapback — picking a new kind
-  // replaces whatever this reader had here, it doesn't add a second one. The
-  // server has no "replace" verb, so a switch is two calls: unset the old
-  // kind, then set the new one.
-  const toggleReaction = async (m, kind) => {
-    const mine = m.my_reactions || [];
-    const already = mine.includes(kind);
-    const prior = mine[0];
-    const before = m;
-
-    updateMessage(m.id, (cur) => {
-      const counts = { ...cur.reaction_counts };
-      if (prior) {
-        counts[prior] = (counts[prior] || 1) - 1;
-        if (counts[prior] <= 0) delete counts[prior];
-      }
-      if (!already) counts[kind] = (counts[kind] || 0) + 1;
-      return { ...cur, reaction_counts: counts, my_reactions: already ? [] : [kind] };
-    });
-    try {
-      if (prior && prior !== kind) {
-        await reactToCollectionMessage(id, m.id, prior, false);
-      }
-      const r = await reactToCollectionMessage(id, m.id, kind, !already);
-      updateMessage(m.id, (cur) => ({ ...cur, reaction_counts: r.reaction_counts, my_reactions: r.my_reactions }));
-    } catch {
-      updateMessage(m.id, () => before);
-    }
-  };
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const page = await getCollectionMessages(id, {
-        limit: PAGE, bookId: filter || null,
-      });
-      setMessages(page.messages);
-      messagesRef.current = page.messages;
-      remember(page.messages);
-      setCursor(page.next_before
-        ? { before: page.next_before, beforeId: page.next_before_id } : null);
-    } finally {
-      setLoading(false);
-    }
-  }, [id, filter]);
-
-  useEffect(() => { load(); }, [load]);
-
+  const loadPinned = useCallback(
+    () => getCollectionPinned(id).then((r) => setPinned(r.pinned || null)).catch(() => {}), [id],
+  );
   useEffect(() => {
     getCollectionConversations(id).then(setBooks).catch(() => setBooks([]));
     getCollectionSparks(id).then((r) => setSparks(r.sparks || [])).catch(() => {});
     getCollectionMembers(id).then(setMembers).catch(() => setMembers([]));
-    getCollectionPinned(id).then((r) => setPinned(r.pinned || null)).catch(() => setPinned(null));
-  }, [id]);
+    loadPinned();
+  }, [id, loadPinned]);
+  // Quiet nudges, never stored notifications: another member moved the pin, or
+  // the pinned message may be the one just deleted.
+  useRealtimeEvent("notify", (ev) => (
+    ["collection_pinned", "chat_message_deleted"].includes(ev.kind) ? loadPinned() : undefined));
 
-  const memberHandles = members.map((m) => m.handle).filter(Boolean);
-  const mentionMatches = mentionQuery === null
-    ? []
-    : memberHandles.filter((h) => h.toLowerCase().startsWith(mentionQuery.toLowerCase())).slice(0, 6);
+  const handles = members.map((m) => m.handle).filter(Boolean);
+  const matches = mentionQuery === null ? []
+    : handles.filter((h) => h.toLowerCase().startsWith(mentionQuery.toLowerCase())).slice(0, 6);
+  const attached = books.find((b) => b.book_id === attach);
+
+  // Going to a message leaves any search or filter that could be hiding it. A
+  // filter reloads the room, so the jump waits for that.
+  const goal = useRef(null);
+  const { loading, jumpTo } = chat;
+  const goTo = (mid) => {
+    setQuery("");
+    if (filter) { goal.current = mid; setFilter(""); } else jumpTo(mid);
+  };
+  useEffect(() => {
+    if (loading || !goal.current) return;
+    jumpTo(goal.current);
+    goal.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when a load ends
+  }, [loading]);
+
+  /** Put text in the box and leave the caret after it. */
+  const write = (text, caret = text.length) => {
+    setDraft(text);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(caret, caret);
+    });
+  };
 
   const pickMention = (handle) => {
-    const el = composeRef.current;
-    const caret = el ? el.selectionStart : draft.length;
-    const { text, caret: nextCaret } = insertMention(draft, caret, handle);
-    setDraft(text);
+    const { text, caret } = insertMention(draft, inputRef.current?.selectionStart ?? draft.length, handle);
     setMentionQuery(null);
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(nextCaret, nextCaret);
-    });
+    write(text, caret);
   };
 
-  const togglePin = async (messageId) => {
-    const next = pinned?.id === messageId ? null : messageId;
-    try {
-      const r = await setCollectionPinned(id, next);
-      setPinned(r.pinned || null);
-    } catch (err) { setRefusal(err.message); }
-  };
-
-  const citePage = () => {
-    const n = window.prompt("Which page (or chapter)?");
-    if (!n || !n.trim()) return;
-    const cite = `p. ${n.trim()} — `;
-    setDraft((d) => (d && !d.endsWith("\n") && !d.endsWith(" ") ? `${d} ${cite}` : `${d}${cite}`));
-    composeRef.current?.focus();
-  };
-
-  // The "+" tools menu closes on a click outside it or Escape — without this
-  // it only ever closed by picking one of its own options, so a reader who
-  // opened it just to look had no way back out except reloading the page.
-  useEffect(() => {
-    if (!toolsOpen) return;
-    const onPointerDown = (e) => {
-      if (!toolsRef.current?.contains(e.target)) setToolsOpen(false);
+  const send = async () => {
+    const message = {
+      body: draft.trim() || "(a photo)", file, replyTo,
+      bookId: attach || null, bookTitle: attached?.title,
     };
-    const onKeyDown = (e) => { if (e.key === "Escape") setToolsOpen(false); };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [toolsOpen]);
-
-  // Pull anything that has arrived since the newest message we hold. Shared by
-  // the realtime handler, the poll, and the tab-focus catch-up.
-  const catchUp = useCallback(async () => {
-    if (document.visibilityState !== "visible") return;
+    setDraft(""); setAttach(""); setFile(null); setReplyTo(null); setMentionQuery(null); setError("");
     try {
-      // No `after` yet means the room was empty when it opened (or the first
-      // page came back empty). Without this the poll never starts and the very
-      // first message from someone else only appears on a reload.
-      const page = await getCollectionMessages(id, {
-        after: latestRef.current || undefined, bookId: filter || null, limit: PAGE,
-      });
-      if (!page.messages.length) return;
-
-      const have = new Set(messagesRef.current.map((m) => m.id));
-      // Our own send appends locally and this will see it again, so a dedupe
-      // by id is required, not defensive.
-      const fresh = page.messages.filter((m) => !have.has(m.id));
-      if (fresh.length) {
-        const next = [...messagesRef.current, ...fresh];
-        messagesRef.current = next;
-        setMessages(next);
-        if (!pinnedRef.current) setNewBelow(true);
-      }
-      remember(page.messages);
-      setStale(false);
-    } catch { setStale(true); /* poll retries next interval regardless */ }
-  }, [id, filter]);
-
-  // ── Live: realtime first, poll as fallback, both visible-only ──
-  useRealtimeEvent("notify", (ev) => {
-    if (ev.kind === "collection_message") catchUp();
-    // A quiet nudge (never a stored notification — see the backend's
-    // publish_scope call) so a pin/unpin another member makes shows up here
-    // live instead of waiting for the next poll or a reload.
-    if (ev.kind === "collection_pinned") {
-      getCollectionPinned(id).then((r) => setPinned(r.pinned || null)).catch(() => {});
-    }
-  });
-
-  const { present, typing, notifyTyping } = useScopePresence(id ? `collection:${id}` : null);
-  const connected = useRealtimeStatus();
-
-  useEffect(() => {
-    const timer = setInterval(catchUp, POLL_MS);
-    document.addEventListener("visibilitychange", catchUp);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", catchUp);
-    };
-  }, [catchUp]);
-
-  // Follow new messages only if the reader is already at the bottom. Yanking
-  // someone away from history they are reading is worse than a missed scroll.
-  useEffect(() => {
-    if (pinnedRef.current) bottomRef.current?.scrollIntoView?.({ block: "end" });
-  }, [messages.length]);
-
-  const onScroll = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const pinned = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-    pinnedRef.current = pinned;
-    if (pinned) setNewBelow(false);
-  };
-
-  const jumpToLatest = () => {
-    pinnedRef.current = true;
-    setNewBelow(false);
-    bottomRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
-  };
-
-  // Grow the box with what you're typing, up to the CSS max-height (which
-  // takes over with its own scrollbar). A fixed one-line box made every second
-  // message an exercise in scrolling inside a slit while you typed it.
-  useLayoutEffect(() => {
-    const el = composeRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [draft]);
-
-  // Restore the reader's spot after older messages are prepended above it —
-  // same technique ResonanceThread uses for "read what came before".
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    const from = prependFromRef.current;
-    if (!el || from == null) return;
-    prependFromRef.current = null;
-    el.scrollTop += el.scrollHeight - from;
-  }, [messages]);
-
-  const older = async () => {
-    if (!cursor) return;
-    const page = await getCollectionMessages(id, {
-      ...cursor, bookId: filter || null, limit: PAGE,
-    });
-    pinnedRef.current = false;
-    prependFromRef.current = scrollerRef.current?.scrollHeight ?? null;
-    messagesRef.current = [...page.messages, ...messagesRef.current];
-    setMessages(messagesRef.current);
-    setCursor(page.next_before
-      ? { before: page.next_before, beforeId: page.next_before_id } : null);
-  };
-
-  const send = async (e) => {
-    e?.preventDefault();
-    const body = draft.trim();
-    if ((!body && !pendingImage) || sendingRef.current) return;
-    sendingRef.current = true;
-    setSending(true);
-    setRefusal(null);
-    try {
-      const saved = pendingImage
-        ? await sendCollectionImageMessage(id, body || "(a photo)", pendingImage, attach || null, replyTo?.id || null)
-        : await sendCollectionMessage(id, body, attach || null, replyTo?.id || null);
-      pinnedRef.current = true;
-      messagesRef.current = [...messagesRef.current, saved];
-      setMessages(messagesRef.current);
-      remember([saved]);
-      setDraft("");
-      setAttach("");
-      setReplyTo(null);
-      setPendingImage(null);
-      setJustSent(true);
-      setTimeout(() => setJustSent(false), 500);
+      const saved = await chat.send(message);
       if (saved.crisis) setCrisis(saved.crisis);
     } catch (err) {
-      // A refusal is not a network hiccup. Keep the draft — it is still unsaid.
-      setRefusal(err.message);
-    } finally {
-      sendingRef.current = false;
-      setSending(false);
+      // Still unsaid: everything goes back where it was, ahead of anything typed since.
+      setError(err.message);
+      setDraft((now) => [draft, now].filter(Boolean).join("\n"));
+      setAttach((now) => now || attach);
+      setFile((now) => now || file);
+      setReplyTo((now) => now || replyTo);
     }
   };
 
-  const pickImage = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
-      setImageError("Only PNG, JPEG or WEBP images are supported.");
-      return;
-    }
-    setImageError("");
-    setPendingImage(file);
-  };
-
-  const onKeyDown = (e) => {
-    // Enter sends, Shift+Enter is a newline. isComposing guards IME input —
-    // without it, Enter to confirm a character would fire off a half-typed line.
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent?.isComposing) {
-      e.preventDefault();
-      send();
-    }
+  const togglePin = async (mid) => {
+    try {
+      const r = await setCollectionPinned(id, pinned?.id === mid ? null : mid);
+      setPinned(r.pinned || null);
+    } catch (err) { setError(err.message); }
   };
 
   const remove = async (mid) => {
     if (!window.confirm("Delete this message? It can't be undone.")) return;
-    try {
-      await deleteCollectionMessage(id, mid);
-      messagesRef.current = messagesRef.current.filter((m) => m.id !== mid);
-      setMessages(messagesRef.current);
-    } catch (err) { setRefusal(err.message); }
+    try { await deleteCollectionMessage(id, mid); chat.remove(mid); loadPinned(); }
+    catch (err) { setError(err.message); }
   };
 
   const report = async (category) => {
-    try { await reportCollectionConversation(id, category); setReported(true); setReporting(false); }
-    catch (err) { setRefusal(err.message); }
+    setReporting(false);
+    try { await reportCollectionConversation(id, category); setReported(true); }
+    catch (err) { setError(err.message); }
   };
+
+  const q = query.trim().toLowerCase();
+  const visible = q ? chat.messages.filter((m) => m.body.toLowerCase().includes(q)) : chat.messages;
+
+  const here = [...present];
+  const status = typing.size > 0 ? typingLabel(typing)
+    : here.length ? <><span className="chat-here-dot" aria-hidden="true" />{here.map((h) => `@${h}`).join(", ")} here now</>
+      : members.length > 1 ? `${members.length} readers` : "";
 
   return (
     <>
-    <div className="cc-room">
-      <div className="cc-room-head">
-        {books.length > 0 && (
-          <div className="cc-filter">
-            <label className="label-sm" htmlFor="cc-filter">Showing</label>
-            <select
-              id="cc-filter"
-              className="cc-select"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="">Everything</option>
-              {books.map((b) => (
-                <option key={b.book_id} value={b.book_id} title={b.title}>Only “{shortTitle(b.title)}”</option>
-              ))}
+      <ChatShell
+        back={back}
+        title={title}
+        status={status}
+        label="Messages"
+        chat={chat}
+        search={{ value: query, onChange: setQuery, label: "Search messages" }}
+        filter={books.length > 0 ? {
+          active: !!filter,
+          clear: () => setFilter(""),
+          control: (
+            <select className="cc-select" aria-label="Showing" value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="">Every book</option>
+              {books.map((b) => <option key={b.book_id} value={b.book_id}>{shortTitle(b.title)}</option>)}
             </select>
-          </div>
-        )}
-        {/* The room's own menu (UI brief): reporting lives here, not at the foot. */}
-        <OverflowMenu
-          label="Room options"
-          items={[{ label: "Report this conversation…", onSelect: () => setReporting(true) }]}
-        />
-      </div>
-
-      {present.size > 0 && (
-        <p className="cc-here-strip">
-          <span className="cc-here-dot" aria-hidden="true" />
-          {[...present].map((h) => `@${h}`).join(", ")} {present.size === 1 ? "is" : "are"} here now
-        </p>
-      )}
-
-      {messages.length > 0 && (
-        <div className="cc-search">
-          <input
-            type="search"
-            className="cc-search-input"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search this room…"
-            aria-label="Search messages"
-          />
-        </div>
-      )}
-
-      {pinned && (
-        <div className="cc-pinned">
-          <div className="cc-pinned-text">
-            <span className="cc-pinned-who">pinned · {pinned.handle ? `@${pinned.handle}` : "a reader"}</span>
-            <p className="cc-pinned-body">{pinned.body}</p>
-          </div>
-          <button type="button" className="cc-pinned-clear" onClick={() => togglePin(pinned.id)}>
-            Unpin
-          </button>
-        </div>
-      )}
-
-      {cursor && !searchQuery && (
-        <button className="cc-older" onClick={older}>load earlier messages</button>
-      )}
-
-      <div className="cc-messages" ref={scrollerRef} onScroll={onScroll}>
-        {loading ? (
-          <p className="cc-quiet">Loading…</p>
-        ) : messages.length === 0 ? (
-          <Empty sparks={sparks} onUse={setDraft} />
-        ) : (() => {
-          const q = searchQuery.trim().toLowerCase();
-          const visible = q ? messages.filter((m) => m.body.toLowerCase().includes(q)) : messages;
-          if (q && visible.length === 0) {
-            return <p className="cc-quiet">No messages match “{searchQuery.trim()}”.</p>;
-          }
-          return (
-          <ul className="cc-list-msgs">
-            {withDays(visible, (m, i, newDay) => {
-              const prev = visible[i - 1];
-              // A book label always starts a fresh block — it is a change of
-              // subject, and hiding it under a grouped run would lose it. A
-              // search result never groups: adjacent matches weren't
-              // necessarily adjacent in the real conversation. Nor does a new day.
-              const grouped =
-                !q &&
-                !newDay &&
-                prev &&
-                prev.handle === m.handle &&
-                prev.is_mine === m.is_mine &&
-                new Date(m.created_at) - new Date(prev.created_at) < GROUP_WINDOW_MS &&
-                !m.book_title;
-              const isPinned = pinned?.id === m.id;
-              return (
-                <ChatMessage
-                  variant="room"
-                  m={m}
-                  grouped={grouped}
-                  extraMeta={!m.is_mine && m.handle && present.has(m.handle) && (
-                    <span className="cc-here-dot" title="here now" aria-label="here now" />
-                  )}
-                  body={(
-                    <>
-                      {m.book_title && <span className="cc-msg-book">on “{m.book_title}”</span>}
-                      {splitMentions(m.body, memberHandles).map((part, pi) =>
-                        part.mention
-                          ? <span key={pi} className="cc-mention">{part.text}</span>
-                          : <span key={pi}>{part.text}</span>
-                      )}
-                    </>
-                  )}
-                  onReact={(kind) => toggleReaction(m, kind)}
-                  onReply={() => setReplyTo({ id: m.id, handle: m.is_mine ? "yourself" : m.handle, body: m.body })}
-                  menu={[
-                    { label: isPinned ? "Unpin" : "Pin", onSelect: () => togglePin(m.id) },
-                    ...(m.is_mine ? [{ label: "Delete…", danger: true, onSelect: () => remove(m.id) }] : []),
-                  ]}
-                />
-              );
-            })}
-            <div ref={bottomRef} />
-          </ul>
-          );
-        })()}
-        {newBelow && (
-          <button className="cc-jump" onClick={jumpToLatest}>↓ new messages</button>
-        )}
-      </div>
-
-      {typing.size > 0 && <p className="cc-typing" aria-live="polite">{typingLabel(typing)}</p>}
-      {!connected && <p className="cc-quiet" role="status">Reconnecting… messages still update every {POLL_MS / 1000}s</p>}
-      {stale && <p className="cc-quiet" role="status">Trouble checking for new messages — retrying…</p>}
-
-      {crisis && <CrisisInterstitial crisis={crisis} onClose={() => setCrisis(null)} />}
-
-      {/* Above the composer: nothing sits below it (13 Dec #8). */}
-      {refusal && <p className="cc-refusal" role="alert">{refusal}</p>}
-
-      {reported && (
-        <div className="cc-room-foot">
-          <span className="cc-quiet">
-            Reported. A moderator will look. Nothing here changes for anyone else —
-            block someone if you don’t want to see them.
-          </span>
-        </div>
-      )}
-      {/* Textarea first, controls beneath. A select + textarea + button on one
-          row has no good phone layout — it either squeezes the box you type in
-          or wraps into something ragged. */}
-      <form className="cc-compose" onSubmit={send}>
-        {replyTo && (
-          <div className="cc-replying">
-            <div className="cc-replying-text">
-              <span className="cc-replying-who">
-                Replying to {replyTo.handle === "yourself" ? "yourself" : replyTo.handle ? `@${replyTo.handle}` : "a reader"}
-              </span>
-              <p className="cc-replying-body">{replyTo.body}</p>
-            </div>
-            <button type="button" className="cc-replying-cancel" onClick={() => setReplyTo(null)} aria-label="Cancel reply">
-              ×
+          ),
+        } : null}
+        menuLabel="Room options"
+        menu={[{ label: "Report this conversation…", onSelect: () => setReporting(true) }]}
+        notice={notice}
+        banner={pinned && (
+          <div className="cc-pinned">
+            <Pin size={14} aria-hidden="true" />
+            <button type="button" className="cc-pinned-go" onClick={() => goTo(pinned.id)}>
+              <span className="sr-only">Pinned by {pinned.handle ? `@${pinned.handle}` : "a reader"}: </span>
+              <span className="cc-pinned-body">{pinned.body}</span>
+            </button>
+            <button type="button" className="chat-act cc-pinned-clear" aria-label="Unpin" data-tip="Unpin" onClick={() => togglePin(pinned.id)}>
+              <X size={14} aria-hidden="true" />
             </button>
           </div>
         )}
-        <div className="cc-compose-field-wrap">
-          <textarea
-            ref={composeRef}
-            className="cc-compose-input"
+        composer={(
+          <Composer
+            inputRef={inputRef}
             value={draft}
+            enterSends
+            sendLabel="Send"
+            placeholder="Say something…"
+            onSend={send}
             onChange={(e) => {
               setDraft(e.target.value);
-              setRefusal(null);
+              setError("");
               notifyTyping();
               setMentionQuery(activeMentionQuery(e.target.value, e.target.selectionStart));
             }}
             onKeyDown={(e) => {
-              if (mentionQuery !== null && mentionMatches.length && (e.key === "Enter" || e.key === "Tab")) {
-                e.preventDefault();
-                pickMention(mentionMatches[0]);
-                return;
-              }
-              if (e.key === "Escape" && mentionQuery !== null) { setMentionQuery(null); return; }
-              onKeyDown(e);
+              if (mentionQuery === null) return;
+              if (matches.length && (e.key === "Enter" || e.key === "Tab")) { e.preventDefault(); pickMention(matches[0]); }
+              else if (e.key === "Escape") setMentionQuery(null);
             }}
-            placeholder="Say something… (@ to mention someone)"
-            rows={1}
-            maxLength={2000}
-            aria-label="Your message"
-          />
-          {mentionQuery !== null && mentionMatches.length > 0 && (
-            <ul className="cc-mention-menu" role="listbox">
-              {mentionMatches.map((h) => (
-                <li key={h}>
-                  <button type="button" onMouseDown={(e) => { e.preventDefault(); pickMention(h); }}>
-                    @{h}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        {pendingImage && (
-          <PendingImage file={pendingImage} sending={sending} onRemove={() => setPendingImage(null)} />
-        )}
-        {attach && (
-          <div className="cc-pending-image">
-            <span>about “{books.find((b) => b.book_id === attach)?.title}”</span>
-            <button type="button" onClick={() => setAttach("")} aria-label="Remove book tag">×</button>
-          </div>
-        )}
-        {imageError && <p className="cc-refusal" role="alert">{imageError}</p>}
-        <div className="cc-compose-row">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={pickImage}
-            hidden
-          />
-          <div className="cc-tools" ref={toolsRef}>
-            <button
-              type="button"
-              className="cc-tool-toggle"
-              onClick={() => setToolsOpen((v) => !v)}
-              aria-expanded={toolsOpen}
-              aria-label="More options"
-            >
-              +
-            </button>
-            {toolsOpen && (
-              <ul className="cc-tools-menu" role="menu">
-                <li>
-                  <button type="button" onClick={() => { fileInputRef.current?.click(); setToolsOpen(false); }}>
-                    attach a photo
-                  </button>
-                </li>
-                <li>
-                  <button type="button" onClick={() => { citePage(); setToolsOpen(false); }}>
-                    cite a page
-                  </button>
-                </li>
-                {books.length > 0 && (
-                  <li className="cc-tools-books">
-                    <span className="cc-tools-books-label">tag a book</span>
-                    {books.map((b) => (
-                      <button
-                        key={b.book_id}
-                        type="button"
-                        className={attach === b.book_id ? "on" : ""}
-                        onClick={() => { setAttach(attach === b.book_id ? "" : b.book_id); setToolsOpen(false); }}
-                      >
-                        {b.title}
-                      </button>
-                    ))}
+            file={file}
+            onFile={setFile}
+            replyTo={replyTo}
+            onCancelReply={() => setReplyTo(null)}
+            error={error}
+            hint={reported ? "Reported. A moderator will look. Nothing here changes for anyone else — block someone if you don’t want to see them." : null}
+            tools={(openPicker) => (
+              <Tools
+                books={books}
+                attach={attach}
+                onPhoto={openPicker}
+                onCite={() => write(`${draft}${draft && !/\s$/.test(draft) ? " " : ""}p. `)}
+                onBook={(b) => setAttach(attach === b ? "" : b)}
+              />
+            )}
+          >
+            {attached && (
+              <div className="cc-tag cc-tag--draft">
+                <span>about “{attached.title}”</span>
+                <button type="button" className="chat-x" onClick={() => setAttach("")} aria-label="Remove book tag">×</button>
+              </div>
+            )}
+            {matches.length > 0 && (
+              <ul className="cc-mention-menu">
+                {matches.map((h) => (
+                  <li key={h}>
+                    <button type="button" onMouseDown={(e) => { e.preventDefault(); pickMention(h); }}>@{h}</button>
                   </li>
-                )}
+                ))}
               </ul>
             )}
-          </div>
-          <span className="cc-hint">Enter to send</span>
-          <button className={`btn brass cc-send ${justSent ? "is-sent" : ""}`} disabled={sending || (!draft.trim() && !pendingImage)}>
-            {sending ? "…" : "Send"}
-          </button>
-        </div>
-      </form>
-
-    </div>
-
-    {reporting && (
-      // A modal, not an inline reveal at the bottom of a scrolled chat: the
-      // trigger is easy to lose track of once the panel unfolds somewhere
-      // else on a long room. Same fix, same reasoning, as ResonanceThread's
-      // "end this conversation" dialog — rendered as a sibling of `.cc-room`,
-      // not inside it, so no host page's own transform animation can turn an
-      // ancestor into a containing block that traps this fixed overlay.
-      <Modal
-        onClose={() => setReporting(false)}
-        title="Report this conversation?"
-        className="cc-report-modal"
-        backdropClassName="rr-modal-backdrop"
+          </Composer>
+        )}
       >
-        <p className="cc-report-line">
-          A moderator will take a look. Nothing changes here for anyone else —
-          block someone directly if you don't want to see them.
-        </p>
-        <div className="cc-report-actions">
-          {REPORT_CATEGORIES.map((c) => (
-            <button key={c.id} className="cc-report-btn" onClick={() => report(c.id)}>
-              {c.label}
-            </button>
-          ))}
-        </div>
-      </Modal>
-    )}
+        {chat.messages.length === 0 ? <Empty sparks={sparks} onUse={write} />
+          : visible.length === 0 ? <p className="chat-note">No messages match “{query.trim()}”.</p> : (
+            <ul className="chat-list">
+              {withDays(visible, (m, run) => (
+                <ChatMessage
+                  {...run}
+                  m={m}
+                  tag={m.book_title && (
+                    <button type="button" className="cc-tag" onClick={() => m.book_id && setFilter(m.book_id)}
+                      data-tip="Show only this book">
+                      on “{m.book_title}”
+                    </button>
+                  )}
+                  body={splitMentions(m.body, handles).map((part, i) => (
+                    <span key={i} className={part.mention ? "cc-mention" : undefined}>{part.text}</span>
+                  ))}
+                  onJump={goTo}
+                  onReact={(kind) => chat.toggleReaction(m, kind)}
+                  onReply={() => {
+                    setReplyTo({ id: m.id, handle: m.handle, mine: m.is_mine, body: m.body });
+                    inputRef.current?.focus();
+                  }}
+                  menu={[
+                    { label: pinned?.id === m.id ? "Unpin" : "Pin", onSelect: () => togglePin(m.id) },
+                    ...(m.is_mine ? [{ label: "Delete…", danger: true, onSelect: () => remove(m.id) }] : []),
+                  ]}
+                />
+              ), { group: !q })}
+            </ul>
+          )}
+      </ChatShell>
+
+      {crisis && <CrisisInterstitial crisis={crisis} onClose={() => setCrisis(null)} />}
+
+      {reporting && (
+        <Modal
+          onClose={() => setReporting(false)}
+          title="Report this conversation?"
+          className="chat-report"
+          backdropClassName="rr-modal-backdrop"
+        >
+          <p className="chat-report-line">
+            A moderator will take a look. Nothing changes here for anyone else —
+            block someone directly if you don't want to see them.
+          </p>
+          <div className="chat-report-actions">
+            {REPORT_CATEGORIES.map((c) => (
+              <button key={c.id} className="chat-report-btn" onClick={() => report(c.id)}>{c.label}</button>
+            ))}
+          </div>
+        </Modal>
+      )}
     </>
+  );
+}
+
+/** The "+": photo, page citation, book tag. */
+function Tools({ books, attach, onPhoto, onCite, onBook }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const pick = (fn) => () => { fn(); setOpen(false); };
+
+  return (
+    <div className="cc-tools" ref={ref}>
+      <button type="button" className="chat-act" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="More options">
+        <Plus size={20} aria-hidden="true" />
+      </button>
+      {open && (
+        <ul className="cc-tools-menu">
+          <li><button type="button" onClick={pick(onPhoto)}>Attach a photo</button></li>
+          <li><button type="button" onClick={pick(onCite)}>Cite a page</button></li>
+          {books.length > 0 && (
+            <li className="cc-tools-books">
+              <span className="cc-tools-books-label">Tag a book</span>
+              {books.map((b) => (
+                <button key={b.book_id} type="button" className={attach === b.book_id ? "on" : ""} onClick={pick(() => onBook(b.book_id))}>
+                  {b.title}
+                </button>
+              ))}
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -693,14 +356,12 @@ export default function CollectionChat({ collectionId, collection }) {
 function Empty({ sparks, onUse }) {
   return (
     <div className="cc-empty">
-      <p className="cc-quiet">Nothing said here yet. Someone has to go first.</p>
+      <p className="chat-note">Nothing said here yet. Someone has to go first.</p>
       {sparks.length > 0 && (
         <ul className="cc-sparks">
           {sparks.map((s, i) => (
             <li key={i}>
-              <button className={`cc-spark is-${s.kind}`} onClick={() => onUse(s.text)}>
-                {s.text}
-              </button>
+              <button type="button" className={`cc-spark is-${s.kind}`} onClick={() => onUse(s.text)}>{s.text}</button>
             </li>
           ))}
         </ul>
@@ -708,4 +369,3 @@ function Empty({ sparks, onUse }) {
     </div>
   );
 }
-

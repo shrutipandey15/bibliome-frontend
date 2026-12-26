@@ -45,9 +45,11 @@ export function notificationTarget(n) {
       return p.echo_id ? `/echoes?echo=${encodeURIComponent(p.echo_id)}` : "/echoes";
     case "resonance_match":
     case "resonance_reach":
+      return "/resonance";
     case "resonance_connected":
     case "resonance_message":
-      return "/resonance";
+      // The thread has its own URL. If it has ended, the page falls back to the list.
+      return p.thread_id ? `/resonance/${p.thread_id}` : "/resonance";
     case "collection_message":
       // Straight into the book's room. Both ids are in the payload, and the
       // route is membership-gated server-side, so a stale link 404s rather than
@@ -59,9 +61,7 @@ export function notificationTarget(n) {
       return p.collection_id ? `/collections/${p.collection_id}/discussion` : null;
     case "chat_reaction":
       // Shared by both chat surfaces — the payload shape tells them apart.
-      // Neither carries enough to deep-link a single letter/message, same as
-      // resonance_message above.
-      return p.thread_id ? "/resonance" : (p.collection_id ? `/collections/${p.collection_id}/discussion` : null);
+      return p.thread_id ? `/resonance/${p.thread_id}` : (p.collection_id ? `/collections/${p.collection_id}/discussion` : null);
     case "chat_mention":
     case "collection_joined":
       return p.collection_id ? `/collections/${p.collection_id}/discussion` : null;
