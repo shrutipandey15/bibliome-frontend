@@ -137,16 +137,14 @@ export async function apiFetch(path, opts = {}) {
 // `via: "card"` when the reader arrived from a shared card's "Find yours". The
 // backend adds one to a daily total and keeps nothing else — not on the account,
 // and never tied to whoever shared the card.
-export async function register(email, username, password, displayName, { via } = {}) {
+export async function register(email, password, { via } = {}) {
   const res = await fetch(`${API_BASE}/auth/register`, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       email,
-      username,
       password,
-      display_name: displayName || username,
       ...(via === "card" ? { via } : {}),
     }),
   });

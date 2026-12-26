@@ -43,7 +43,7 @@ export const PRIVACY = {
     {
       heading: "What we collect",
       body: [
-        "Account details you give us: an email address, a username, a pseudonymous handle, and optionally a display name and bio. The email is used to sign you in, verify the account, and reset a password.",
+        "Account details you give us: an email address, and optionally a display name and bio. We give you a pseudonymous handle, which you can change. The email is used to sign you in, to reset a password, and for the digest. We do not send anything to confirm the address is yours.",
         "What you log: books, the emotions and intensity you record against them, reading progress, check-ins, collections, and any Echoes you post.",
         "Derived material: your Reading DNA snapshots and insights, computed from your entries.",
         "Your private journal, as ciphertext only — see the section below.",
@@ -73,7 +73,7 @@ export const PRIVACY = {
       body: [
         "A small number of third parties are involved in running the service, and no others:",
         [
-          "Our email provider, to deliver verification, password-reset, and digest email. It sees your email address.",
+          "Our email provider, to deliver password-reset and digest email. It sees your email address.",
           "Google Books and Open Library, queried when you search for a book or open a book's page. They see the search text or the book, not who asked.",
           "Google and Open Library also host most book covers, and your browser loads those pictures from them directly. They see your IP address and which cover was loaded, as any site hosting a picture does.",
           "Project Gutenberg, for the opening of books old enough to be in the public domain. It sees which book, not who asked.",

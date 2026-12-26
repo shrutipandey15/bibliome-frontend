@@ -143,6 +143,7 @@
 .bk-aboutlink { margin-top: 12px; }
 /* Up by the title on phones too, not under a page of excerpt. */
 .ab-actions { order: 0; padding: 20px 0 0; }
+.ab-actions .btn { text-decoration: none; }
 .ab-first { font-size: 24px; }
 .ab-google { display: block; margin: 24px 0 0; padding: 4px 6px; background: #fff; border-radius: var(--radius-control); }
 

@@ -1,5 +1,7 @@
 import { useState, useRef } from "react";
 import { ASK_READ_FOR } from "../services/firstWeek";
+import { emailTypo } from "../services/emailTypo";
+import { peekThen } from "../services/pendingInvite";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import PasswordField from "../components/PasswordField";
@@ -42,9 +44,12 @@ export default function AuthPage() {
   });
 
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
+  const [typo, setTypo] = useState(null);       // the address we think they meant
+  const [askedTypo, setAskedTypo] = useState(null);
+  // What they tapped before being asked for an account: named, so the form is
+  // plainly a step in it and not a wall.
+  const [then] = useState(peekThen);
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -63,8 +68,6 @@ export default function AuthPage() {
 
   const validate = () => {
     if (mode === "register") {
-      if (!username.trim() || username.length < 3) return "Username must be at least 3 characters";
-      if (!/^[a-zA-Z0-9_-]+$/.test(username)) return "Username: letters, numbers, _ and - only";
       if (password.length < 8) return "Password must be at least 8 characters";
       const s = passwordStrength(password);
       if (s.score < 2) return "Password is too weak. Add uppercase, numbers, or symbols.";
@@ -78,6 +81,9 @@ export default function AuthPage() {
     const validationError = validate();
     if (validationError) { setError(validationError); return; }
     setError("");
+    // Enter can skip the blur that offers it. Asked once per address, then taken at their word.
+    const meant = mode === "register" ? emailTypo(email) : null;
+    if (meant && askedTypo !== email) { setTypo(meant); setAskedTypo(email); return; }
     setLoading(true);
     try {
       // register auto-logs-in (returns tokens + user, sets the refresh cookie),
@@ -90,7 +96,7 @@ export default function AuthPage() {
         // signing up swaps this page for the shelf before `await` returns here.
         try { sessionStorage.setItem(ASK_READ_FOR, "1"); } catch { /* private mode: not asked */ }
         try {
-          await register(email.toLowerCase().trim(), username.trim(), password, displayName.trim() || undefined, { via });
+          await register(email.toLowerCase().trim(), password, { via });
         } catch (err) {
           try { sessionStorage.removeItem(ASK_READ_FOR); } catch { /* ignore */ }
           throw err;
@@ -103,7 +109,7 @@ export default function AuthPage() {
       setError(msg);
       const minuteMatch = msg.match(/(\d+)\s*minute/);
       if (minuteMatch) startCooldown(parseInt(minuteMatch[1]) * 60);
-      else if (msg.includes("Too many")) startCooldown(60);
+      else if (msg.includes("Too many")) startCooldown(parseInt(msg.match(/(\d+)s/)?.[1]) || 60);
     } finally {
       setLoading(false);
     }
@@ -149,56 +155,14 @@ export default function AuthPage() {
 
       <div className="auth-rr-right">
         <div className="auth-rr-form">
-          <div className="label auth-rr-eyebrow">{isLogin ? "return to your shelf" : "begin your shelf"}</div>
-          <h2 className="auth-rr-h2">
-            {isLogin ? <>Sign <em>in</em>.</> : <>Create <em>account</em>.</>}
+          <div className="label auth-rr-eyebrow">{then ? (isLogin ? "sign in to save it" : "one step to save it") : isLogin ? "return to your shelf" : "begin your shelf"}</div>
+          <h2 className={`auth-rr-h2${then?.book?.title ? " auth-rr-h2--book" : ""}`}>
+            {then?.book?.title
+              ? (then.then === "log" ? <>Log <em>{then.book.title}</em>.</> : <>Save <em>{then.book.title}</em> to your shelf.</>)
+              : isLogin ? <>Sign <em>in</em>.</> : <>Create <em>account</em>.</>}
           </h2>
 
           <form onSubmit={submit}>
-            {!isLogin && (
-              <>
-                {/* On a phone a bare text input is auto-capitalised, auto-
-                    corrected and spell-checked by default. For a handle that
-                    means iOS quietly offers "Shruti" for `shruti` and underlines
-                    the whole thing in red — and the value it capitalises is the
-                    one the reader is judged against by `/^[a-zA-Z0-9_-]+$/`
-                    below, so the first submit fails for a reason nothing on
-                    screen explains. `enterKeyHint` labels the return key with
-                    what it will actually do, which is the only affordance a
-                    software keyboard has for "there is another field after
-                    this one". */}
-                <div className="auth-rr-field">
-                  <div className="label-sm auth-rr-fl">username</div>
-                  <input
-                    className="auth-rr-input"
-                    type="text"
-                    placeholder="letters, numbers, _ and -"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
-                    required minLength={3} maxLength={50}
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    enterKeyHint="next"
-                  />
-                </div>
-                <div className="auth-rr-field">
-                  <div className="label-sm auth-rr-fl">display name <span style={{ fontStyle: "italic" }}>(optional)</span></div>
-                  <input
-                    className="auth-rr-input"
-                    type="text"
-                    placeholder="how the world sees you"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    maxLength={100}
-                    autoComplete="nickname"
-                    enterKeyHint="next"
-                  />
-                </div>
-              </>
-            )}
-
             <div className="auth-rr-field">
               <div className="label-sm auth-rr-fl">email</div>
               <input
@@ -206,7 +170,8 @@ export default function AuthPage() {
                 type="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setTypo(null); }}
+                onBlur={() => { if (!isLogin) { const meant = emailTypo(email); setTypo(meant); if (meant) setAskedTypo(email); } }}
                 required autoComplete="email"
                 /* `type="email"` gets the @-bearing keyboard but does NOT stop
                    iOS capitalising the first letter or autocorrecting the
@@ -218,6 +183,13 @@ export default function AuthPage() {
                 inputMode="email"
                 enterKeyHint="next"
               />
+              {!isLogin && typo && (
+                <p className="auth-rr-hint" role="alert">
+                  Did you mean{" "}
+                  <button type="button" className="auth-rr-link-italic auth-rr-switch"
+                    onClick={() => { setEmail(typo); setTypo(null); }}>{typo}</button>?
+                </p>
+              )}
             </div>
 
             <div className="auth-rr-field">
@@ -249,6 +221,10 @@ export default function AuthPage() {
               )}
             </div>
 
+            {!isLogin && (
+              <p className="auth-rr-hint">You’ll get a made-up name, like quiet-lantern-4821. You can change it in Settings.</p>
+            )}
+
             {/* Announced, not merely drawn. On a phone the field that caused it
                 is often scrolled under the keyboard when this appears. */}
             {error && <div className="auth-rr-error" role="alert">{error}</div>}
@@ -276,7 +252,7 @@ export default function AuthPage() {
               onClick={() => {
                 setMode(isLogin ? "register" : "login");
                 setError("");
-                setPassword("");
+                setTypo(null);
               }}
             >
               {isLogin ? "New here? Create an account" : "Have an account? Sign in"}

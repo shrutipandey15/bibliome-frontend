@@ -48,7 +48,7 @@ import { titleCase } from "./utils/titleCase";
 import { EMO_LIST, EMOTIONS, getPrimaryEmotion, hydrateEmotions, isLiveEmotion } from "./services/emotions";
 import { clearCache } from "./services/offline";
 import { findDuplicateEntry, foldText } from "./utils/findDuplicate";
-import { takeReturn } from "./services/pendingInvite";
+import { takeReturn, takeThen } from "./services/pendingInvite";
 import SignedOutRoot from "./components/SignedOutRoot";
 import { autoSubscribeIfGranted } from "./services/push";
 import { trackEvent } from "./services/events";
@@ -125,7 +125,7 @@ function buildDashboardStats(allEntries) {
  * which reads as "not known yet" rather than as a stranger's initial.
  */
 function avatarInitial(user) {
-  const source = [user?.display_name, user?.username, user?.email?.split("@")[0]]
+  const source = [user?.display_name, user?.handle, user?.username, user?.email?.split("@")[0]]
     .map((s) => (typeof s === "string" ? s.trim() : ""))
     .find(Boolean);
   if (!source) return "·";
@@ -214,7 +214,7 @@ export function ReadingRoomHeader({ user, tab, onAddBook, onRevealDNA, canGenera
           backdropClassName="rr-modal-backdrop rr-menu-backdrop"
         >
           <div className="rr-sheet">
-            <div className="label rr-sheet-head">{user?.display_name || user?.username || "menu"}</div>
+            <div className="label rr-sheet-head">{user?.display_name || user?.handle || user?.username || "menu"}</div>
             {/* Phones only: on wide screens the hero and the header carry these. */}
             {showDNA && (
               <button className="rr-sheet-item rr-narrow-only" onClick={fromSheet(onRevealDNA)} disabled={generating}>
@@ -1190,9 +1190,9 @@ function wantsFeeling(data, entries) {
 /* Add book, opened over whatever page the reader is on (ui brief 3) rather than
    sending them to the shelf first: the search, then the form for "Log it" or a
    book added by hand. A new book still lands on its own page, as from the shelf. */
-function AddInPlace({ onClose }) {
+function AddInPlace({ onClose, book = null }) {
   // null: the search · { book }: the form, with that book or none filled in.
-  const [form, setForm] = useState(null);
+  const [form, setForm] = useState(book && { book, quick: true });
   const { entries, addEntry } = useJournal();
   const navigate = useNavigate();
   const [error, setError] = useState(null);
@@ -1255,10 +1255,17 @@ function AddInPlace({ onClose }) {
    shelf (fix brief #21). The tabs stay desktop-only here — phones get the fixed
    bottom bar from each page. */
 export function RouteRibbon() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(null);      // null | { book? }
+  // "I've read it" on a book's page, tapped now or before signing up. Used once:
+  // cleared from the history entry, so Back and a refresh don't open it again.
+  useEffect(() => {
+    if (state?.then !== "log" || !state.book) return;
+    setAdding({ book: state.book });
+    navigate(pathname, { replace: true, state: { book: state.book } });
+  }, [state, pathname, navigate]);
   if (pathname === "/") return null;
   // The book page (and its edit form) is part of the shelf, so Shelf stays lit.
   const active = pathname.startsWith("/echoes") ? "echoes"
@@ -1269,12 +1276,12 @@ export function RouteRibbon() {
     <ReadingRoomHeader
       user={user}
       tab={active}
-      onAddBook={() => setAdding(true)}
+      onAddBook={() => setAdding({})}
       canGenerate={false}
       navigate={navigate}
       ribbonOnly
     />
-    {adding && <AddInPlace onClose={() => setAdding(false)} />}
+    {adding && <AddInPlace book={adding.book} onClose={() => setAdding(null)} />}
     </>
   );
 }
@@ -1319,8 +1326,9 @@ function AuthedLayout() {
   // invitation. Parked by SignedOutRoot (or the invite page). [#5]
   useEffect(() => {
     if (!authed) return;
+    const then = takeThen();               // and what they had tapped there
     const to = takeReturn();
-    if (to) navigate(to, { replace: true });
+    if (to) navigate(to, { replace: true, state: then });
   }, [authed, navigate]);
 
   if (!authed) return <Navigate to="/login" replace />;

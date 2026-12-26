@@ -11,13 +11,33 @@
 // cookies) and a return path is never worth crashing the page over.
 
 const KEY = "bibliome_return_to";
+const THEN = "bibliome_return_then";
 
 // Only ever a path inside this app: "/x", never "//evil.com" or a full URL.
 const isAppPath = (p) => typeof p === "string" && p.startsWith("/") && !p.startsWith("//") && !p.includes("\\");
 
-export function stashReturn(path) {
+/** `then` is what they had tapped when we asked for an account, so signing up
+ *  finishes it: { then: "want" | "log", book }. Kept here and never in the
+ *  address, where a link could put a book on somebody's shelf. A new destination
+ *  always replaces the old one's. */
+export function stashReturn(path, then = null) {
   if (!isAppPath(path)) return;
-  try { sessionStorage.setItem(KEY, path); } catch { /* storage unavailable */ }
+  try {
+    sessionStorage.setItem(KEY, path);
+    if (then) sessionStorage.setItem(THEN, JSON.stringify(then));
+    else sessionStorage.removeItem(THEN);
+  } catch { /* storage unavailable */ }
+}
+
+export function peekThen() {
+  try { return JSON.parse(sessionStorage.getItem(THEN)); } catch { return null; }
+}
+
+/** Read and clear, like takeReturn. */
+export function takeThen() {
+  const then = peekThen();
+  try { sessionStorage.removeItem(THEN); } catch { /* storage unavailable */ }
+  return then;
 }
 
 /** Read and clear in one step — a parked destination is used exactly once. */

@@ -8,7 +8,7 @@ vi.mock("../contexts/ThemeContext", () => ({ useTheme: () => ({ theme: "light", 
 
 import { VisitorBookPage, VisitorSearchPage } from "./VisitorBooks";
 import { ApiError, getBookProfile, getPublicBook, searchPublicBooks } from "../services/api";
-import { takeReturn } from "../services/pendingInvite";
+import { takeReturn, takeThen } from "../services/pendingInvite";
 
 const BOOK = { id: "b1", title: "Dracula", author: "Bram Stoker", cover_url: null, published_year: "1897" };
 const visit = (url) => render(
@@ -55,6 +55,8 @@ describe("books without an account", () => {
     await userEvent.click(screen.getByRole("button", { name: "Want to read" }));
     expect(screen.getByText("sign-up form")).toBeInTheDocument();
     expect(takeReturn()).toBe("/books/b1");
+    expect(takeThen()).toMatchObject({ then: "want", book: { id: "b1", title: "Dracula" } });
+    expect(takeThen()).toBeNull();
   });
 
   it("Sign in comes back to the same search", async () => {

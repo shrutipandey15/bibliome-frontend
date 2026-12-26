@@ -73,7 +73,7 @@ export default function DigestPage() {
       {state === "ready" && (
         <>
           {stale && <p className="dg-stale">Offline · showing the copy saved on this device</p>}
-          <DigestView digest={digest} period={period} name={user?.display_name || user?.username} />
+          <DigestView digest={digest} period={period} name={user?.display_name || user?.handle || user?.username} />
         </>
       )}
     </div>

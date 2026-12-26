@@ -24,7 +24,7 @@ export default function AboutBookPage() {
   const { bookId } = useParams();
   const { state, key } = useLocation();
   const navigate = useNavigate();
-  const { entries, shelveBook } = useJournal();
+  const { entries, loading, shelveBook } = useJournal();
   const { about, error, load } = useAbout(bookId, getBookAbout);
   const [readers, setReaders] = useState(null);
   const [shelving, setShelving] = useState("idle");   // idle | adding | added | error
@@ -45,6 +45,15 @@ export default function AboutBookPage() {
     catch { setShelving("error"); }
   };
 
+  // They tapped Want to read, and we asked for an account first: finish it. After
+  // the shelf has loaded, or its arrival would drop the book from the list again.
+  const finish = state?.then === "want" && !!about && !loading;
+  useEffect(() => {
+    if (!finish) return;
+    navigate(`/books/${bookId}`, { replace: true, state: { book } });
+    if (!mine) shelve();
+  }, [finish]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <AboutBookView
       book={book} about={about} error={error} onRetry={() => load()}
@@ -64,6 +73,13 @@ export default function AboutBookPage() {
           <button type="button" className="btn primary" onClick={shelve}
             disabled={shelving === "adding" || shelving === "added"}>
             {shelving === "added" ? "On your shelf" : shelving === "adding" ? "Adding…" : "Want to read"}
+          </button>
+        )}
+        {/* The quick log, opened over this page by the header (App.jsx RouteRibbon). */}
+        {!mine && shelving !== "added" && (
+          <button type="button" className="btn secondary"
+            onClick={() => navigate(`/books/${bookId}`, { replace: true, state: { then: "log", book } })}>
+            I’ve read it
           </button>
         )}
         {shelving === "error" && <p className="bk-muted" role="alert">Couldn’t add it. Try again.</p>}

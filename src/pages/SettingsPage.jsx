@@ -101,8 +101,8 @@ export default function SettingsPage() {
       if (s) {
         setDisplayName(s.display_name || "");
         setVisibility(s.profile_visibility || "private");
-        setHandle(s.username || "");
-        setSavedHandle(s.username || "");
+        setHandle(s.handle || s.username || "");
+        setSavedHandle(s.handle || s.username || "");
         setReadForState(s.reads_for || []); // stated preference lives on /user/settings [F7.7]
       }
     });
@@ -616,7 +616,6 @@ export default function SettingsPage() {
             <div className="card editorial set-card">
               <div className="label" style={{ marginBottom: 12 }}>account</div>
               <h3 className="set-card-h">The boring particulars.</h3>
-              <Field label="username" value={user?.username || "—"} />
               <Field label="email"    value={user?.email || "—"} />
               {SUPPORT_EMAIL && (
                 <p className="set-card-d set-email-how">

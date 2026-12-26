@@ -112,15 +112,21 @@ export function VisitorBookPage() {
   const { state } = useLocation();
   const navigate = useNavigate();
   const { about, error, load } = useAbout(bookId, getPublicBook);
-  const want = () => { stashReturn(`/books/${bookId}`); navigate("/login?mode=register"); };
+  const book = about || state?.book;
+  const signUpTo = (then) => {
+    const { id, title, author, cover_url } = book;
+    stashReturn(`/books/${bookId}`, { then, book: { id, title, author, cover_url } });
+    navigate("/login?mode=register");
+  };
   return (
     <AboutBookView
-      book={about || state?.book} about={about} error={error} onRetry={() => load()}
+      book={book} about={about} error={error} onRetry={() => load()}
       home={<Link className="bk-link" to="/books">Look up another book</Link>}
       topbar={<VisitorBar search />}
       actions={<>
-        <button type="button" className="btn primary" onClick={want}>Want to read</button>
-        <p className="bk-muted bk-small">Needs a free account. You’ll come straight back here.</p>
+        <button type="button" className="btn primary" onClick={() => signUpTo("want")}>Want to read</button>
+        <button type="button" className="btn secondary" onClick={() => signUpTo("log")}>I’ve read it</button>
+        <p className="bk-muted bk-small">Saving it needs a free account: an email and a password.</p>
       </>}
     />
   );

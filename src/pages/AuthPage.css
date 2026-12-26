@@ -241,6 +241,8 @@
   .auth-rr-form { display: flex; flex-direction: column; flex: 1; max-width: none; }
 
   .auth-rr-eyebrow, .auth-rr-h2 { display: none; }
+  /* Naming the book they were saving is the reason to fill this in. */
+  .auth-rr-h2--book { display: block; font-size: 28px; margin-bottom: 22px; }
 
   .auth-rr-field { margin-bottom: 18px; }
   .auth-rr-fl {
@@ -310,3 +312,6 @@
    element would sit beneath it. Appended at the end of the file so the rule sits
    after this file's own media queries; resolves to 0 without a cutout. */
 .auth-rr { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+.auth-rr-hint { margin: 8px 0 14px; font-size: 14px; line-height: 1.5; color: var(--ink-quiet); overflow-wrap: anywhere; }
+.auth-rr-h2 { overflow-wrap: anywhere; }

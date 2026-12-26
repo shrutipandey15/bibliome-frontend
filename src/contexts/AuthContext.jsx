@@ -62,9 +62,9 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const register = async (email, username, password, displayName, opts) => {
+  const register = async (email, password, opts) => {
     // register auto-logs-in (same shape as login).
-    const data = await apiRegister(email, username, password, displayName, opts);
+    const data = await apiRegister(email, password, opts);
     if (data.user) {
       setUser(data.user);
       setAuthed(true);

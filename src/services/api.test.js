@@ -170,11 +170,11 @@ describe("the share card's calls", () => {
     const { register } = await import("./api");
     const fetchMock = vi.fn(async () => jsonResponse({ access_token: "a", expires_in: 900, user: {} }, 201));
     vi.stubGlobal("fetch", fetchMock);
-    await register("a@b.co", "reader", "hunter2pass", "", { via: "card" });
+    await register("a@b.co", "hunter2pass", { via: "card" });
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).via).toBe("card");
-    await register("a@b.co", "reader", "hunter2pass", "", { via: "somebody-else" });
+    await register("a@b.co", "hunter2pass", { via: "somebody-else" });
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).not.toHaveProperty("via");
-    await register("a@b.co", "reader", "hunter2pass");
+    await register("a@b.co", "hunter2pass");
     expect(JSON.parse(fetchMock.mock.calls[2][1].body)).not.toHaveProperty("via");
   });
 

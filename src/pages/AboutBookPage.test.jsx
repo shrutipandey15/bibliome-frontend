@@ -76,6 +76,22 @@ describe("a book, on your shelf or not", () => {
     expect(await screen.findByRole("link", { name: "On your shelf" })).toHaveAttribute("href", "/book/e9");
   });
 
+  it("finishes the Want to read tapped before signing up, once, after the shelf loads", async () => {
+    journal.loading = true;
+    const page = () => (
+      <MemoryRouter initialEntries={[{ pathname: "/books/b1", state: { then: "want", book: A() } }]}>
+        <Routes><Route path="/books/:bookId" element={<AboutBookPage />} /></Routes>
+      </MemoryRouter>
+    );
+    const { rerender } = render(page());
+    await screen.findByText("A count.");
+    expect(journal.shelveBook).not.toHaveBeenCalled();
+    journal.loading = false;
+    rerender(page());
+    expect(await screen.findByRole("button", { name: "On your shelf" })).toBeDisabled();
+    expect(journal.shelveBook).toHaveBeenCalledTimes(1);
+  });
+
   it("names what it did to readers, with how sure we are", async () => {
     getBookProfile.mockResolvedValue({
       confidence_label: "early readings",
