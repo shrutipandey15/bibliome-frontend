@@ -158,18 +158,15 @@
 .vb-nav .btn { white-space: nowrap; text-decoration: none; }
 .vb-main { max-width: 680px; margin: 0 auto; padding: 36px 0 0; }
 .vb-h1 { font-size: 32px; margin-bottom: 8px; }
-.vb-main > .bk-author { margin: 0; }
-.vb-form { display: flex; gap: 10px; margin: 24px 0 0; }
-.vb-form .btn { min-height: 44px; }
-.vb-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-card); color: var(--ink); font: 16px var(--font-body); }
-.vb-note { min-height: 20px; margin: 12px 0; }
-.vb-results { list-style: none; margin: 0; padding: 0; }
-.vb-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
-.vb-row:hover .vb-title { text-decoration: underline; }
-.vb-cover { width: 44px; height: auto; flex-shrink: 0; }
-.vb-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.vb-title { font-family: var(--font-display); font-size: 18px; }
+.vb-main > .bk-author { margin: 0 0 24px; }
 @media (max-width: 480px) {
   .vb-nav { gap: 10px; }
   .vb-nav .btn { padding: 0 10px; }
 }
+
+/* /reading-dna: the tool between the two prerendered halves (ContentPages.css). */
+.cp-shell > .vb-bar { max-width: 44rem; margin-bottom: 1.5rem; }
+.gd-intro .cp-head { margin-bottom: 1.5rem; }
+.cp.gd { margin-bottom: 3.5rem; }
+.gd p.gd-line { margin: 0.75rem 0; }
+.gd-keep { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-sunken); }

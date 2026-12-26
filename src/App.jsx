@@ -37,6 +37,7 @@ import DNAView from "./components/dna/DNAView";
 import DigestLetterPin from "./components/DigestLetterPin";
 import { FactBookmark, FactSlip, useTodayFact } from "./components/facts/FactBookmark";
 import SharedCardPage from "./pages/SharedCardPage";
+import GuestShelfMove from "./components/GuestShelfMove";
 import ReadForQuestion from "./components/dna/ReadForQuestion";
 import { MIN_BOOKS, openedBooks } from "./components/dna/constants";
 import { formatAvg, readingFigures, shownIntensity } from "./services/shelfFigures";
@@ -50,7 +51,7 @@ import { EMO_LIST, EMOTIONS, getPrimaryEmotion, hydrateEmotions, isLiveEmotion }
 import { clearCache } from "./services/offline";
 import { findDuplicateEntry, foldText } from "./utils/findDuplicate";
 import { takeReturn, takeThen } from "./services/pendingInvite";
-import SignedOutRoot from "./components/SignedOutRoot";
+import SignedOutRoot, { looksLikeVisitor } from "./components/SignedOutRoot";
 import { autoSubscribeIfGranted } from "./services/push";
 import { trackEvent } from "./services/events";
 import "./App.css";
@@ -63,6 +64,7 @@ const BookPage = lazy(() => import("./pages/BookPage"));
 const AboutBookPage = lazy(() => import("./pages/AboutBookPage"));
 const VisitorSearchPage = lazy(() =>
   import("./pages/VisitorBooks").then((m) => ({ default: m.VisitorSearchPage })));
+const ReadingDNAPage = lazy(() => import("./pages/ReadingDNAPage"));
 const VisitorBookPage = lazy(() =>
   import("./pages/VisitorBooks").then((m) => ({ default: m.VisitorBookPage })));
 const ResonancePage = lazy(() => import("./pages/ResonancePage"));
@@ -1343,6 +1345,7 @@ function AuthedLayout() {
       <JournalKeyProvider>
         <PrivateJournalProvider>
           <RouteRibbon />
+          <GuestShelfMove />
           <Outlet />
         </PrivateJournalProvider>
       </JournalKeyProvider>
@@ -1377,7 +1380,8 @@ export default function App() {
     getEmotionVocab().then(hydrateEmotions).catch(() => {});
   }, []);
 
-  if (loading) return <RouteLoader />;
+  const [visitor] = useState(looksLikeVisitor);
+  if (loading && !visitor) return <RouteLoader />;
 
   return (
     <ThemeProvider>
@@ -1397,6 +1401,7 @@ export default function App() {
         <Route path="/archetypes" element={<ArchetypeIndexPage />} />
         <Route path="/archetypes/:slug" element={<ArchetypePage />} />
         <Route path="/vs/:slug" element={<ComparePage />} />
+        <Route path="/reading-dna" element={<ReadingDNAPage />} />
         {/* Books are open; signed in, these addresses are the member pages below. */}
         {!authed && <Route path="/books" element={<VisitorSearchPage />} />}
         {!authed && <Route path="/books/:bookId" element={<VisitorBookPage />} />}

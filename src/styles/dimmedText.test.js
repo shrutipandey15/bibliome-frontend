@@ -35,8 +35,6 @@ const NOT_TEXT = {
   "components/dna/DNAView.css .evo-spark-bar": "sparkline bar",
   "pages/DigestPage.css .dg-art-blur-glyph": "blurred cover art",
   "pages/ResonancePage.css .rm-emo-bar.theirs": "bar in a chart",
-  "pages/LandingPage.css .lrr-arch-glyph": "decorative glyph behind the card",
-  "pages/LandingPage.css .lrr-stickycta": "opacity 0 until the reader scrolls, then 1",
   "pages/DigestPage.css .dg-rise": "opacity 0 until the section scrolls into view (.is-in sets 1)",
   "components/dna/DNAView.css .evo-comp-leader": "dotted leader line",
   "pages/DigestPage.css .dg-cover::after": "paper grain",
@@ -67,7 +65,6 @@ const OPEN = new Set([
   "styles/global.css .book-spine .spine-author",
   "components/Cover.css .cover-author",          // moved from global .cf-author (shared Cover)
   "pages/ResonancePage.css .rm-plate-author",
-  "pages/LandingPage.css .lrr-arch-no",           // on the archetype's colour band
 ]);
 
 // Custom properties set from inkOf (services/contrast.js): readable by
@@ -176,7 +173,6 @@ describe("inline feeling colours as text go through inkOf", () => {
   // Exact attribute values, so an exemption can't cover anything else in the file.
   const NOT_FEELINGS = {
     "pages/AuthPage.jsx: color: strength.color": "password-strength accents, listed with the brass/oxblood findings",
-    'pages/LandingPage.jsx: color: it.x ? "var(--ink-faint)" : "var(--brass)"': "tokens, not a feeling",
     // OPEN, same decision as the spines: numerals on feeling-coloured heatmap cells.
     'components/Panels.jsx: color: v >= 6 ? "rgba(255': "OPEN: numerals on feeling-coloured cells",
   };

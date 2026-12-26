@@ -48,6 +48,7 @@ export const PRIVACY = {
         "Derived material: your Reading DNA snapshots and insights, computed from your entries.",
         "Your private journal, as ciphertext only — see the section below.",
         "Visits without an account, as daily totals: how many people opened a book page or the sign-up form, and what kind of page they came from. No IP address, name or identifier is kept with them. So that one visit isn't counted twice, your browser tab remembers what it was counted for until you close it.",
+        "Books you log without an account stay in your browser's storage on your device, up to ten. We don't receive them. If you make an account or sign in there, they can move to your shelf and are then removed from that storage. Removing a book from the page, or clearing this site's data, deletes them.",
         "Operational records: a password hash (never the password), session refresh tokens, rate-limiting counters, and server logs. Logs are for keeping the service up and safe, not for building a profile of you.",
       ],
     },

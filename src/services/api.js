@@ -137,7 +137,7 @@ export async function apiFetch(path, opts = {}) {
 // `via` is the page that led here: "card" (a shared card's "Find yours"), "book"… The
 // backend adds one to a daily total and keeps nothing else — not on the account,
 // and never tied to whoever shared the card.
-const VIA = ["card", "book", "search", "landing", "other"];
+const VIA = ["card", "book", "search", "landing", "dna", "other"];
 export async function register(email, password, { via } = {}) {
   const res = await fetch(`${API_BASE}/auth/register`, {
     method: "POST",

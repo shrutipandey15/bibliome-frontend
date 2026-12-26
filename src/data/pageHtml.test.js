@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { ARCHETYPES } from "./archetypes";
 import { COMPARISONS } from "./comparisons";
-import { CONTENT_ROUTES, EMO_COUNT, routeByPath } from "./pageHtml";
-import { ARCHETYPE_COUNT } from "../components/dna/constants";
+import { CONTENT_ROUTES, EMO_COUNT, FEELING_FAMILIES, routeByPath } from "./pageHtml";
+import { ARCHETYPE_COUNT, MIN_BOOKS } from "../components/dna/constants";
+import { FAQ_MIN_BOOKS } from "./faq";
 
 // These pages exist to be read by crawlers that run no JavaScript, so the thing
 // worth checking is that the prerendered string is actually a whole page — not
@@ -73,8 +74,10 @@ describe("archetype copy stays anchored to the engine", () => {
   });
 
   it("the page copy's feeling count matches the vocabulary", async () => {
-    const { EMO_LIST } = await import("../services/emotions");
+    const { EMO_LIST, getEmotionFamilies } = await import("../services/emotions");
     expect(EMO_COUNT).toBe(EMO_LIST.length);
+    expect(FAQ_MIN_BOOKS).toBe(MIN_BOOKS);
+    expect(FEELING_FAMILIES).toEqual(getEmotionFamilies().map(({ family, emotions }) => [family, ...emotions.map(([, e]) => e.label)]));
   });
 
   it.each(ARCHETYPES.filter((a) => !VERDICT_IDS.includes(a.id)).map((a) => [a.slug, a]))("%s names its emotions", (_s, a) => {

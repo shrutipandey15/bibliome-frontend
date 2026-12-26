@@ -1,9 +1,10 @@
 /// <reference types="vitest" />
-import { defineConfig } from "vite";
+import { createServer, defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { CONTENT_ROUTES, SITE, urlFor } from "./src/data/pageHtml.js";
+import { FAQ } from "./src/data/faq.js";
 
 // One id per build. The running app carries this baked in (see __BUILD_ID__
 // below); a slim /version.json carrying the same value is written into the
@@ -19,11 +20,12 @@ function versionManifest() {
     res.setHeader("Cache-Control", "no-store");
     res.end(body);
   };
-  let outDir = "dist";
+  let outDir = "dist", building = false;
   return {
     name: "bibliome-version-manifest",
     configResolved(cfg) {
       outDir = cfg.build.outDir;
+      building = cfg.command === "build";
     },
     configureServer(server) {
       // Without this the dev-mode watcher's fetch would 404 every poll.
@@ -33,7 +35,7 @@ function versionManifest() {
       server.middlewares.use(serveVersion);
     },
     closeBundle() {
-      writeFileSync(resolve(outDir, "version.json"), body);
+      if (building) writeFileSync(resolve(outDir, "version.json"), body);
     },
   };
 }
@@ -58,6 +60,21 @@ function versionManifest() {
 //
 // ponytail: static routes only. A /s/:token share card can't be baked at build
 // time — that one still needs the per-request OG middleware in the backend.
+// The landing page is the real component, rendered once at build time by a
+// throwaway Vite server, so the page is on screen as soon as the CSS is. The boot
+// script hides it, before the body exists, wherever index.html stands in for some other page, and for a
+// reader with a shelf saved here (SignedOutRoot's looksLikeVisitor, the same call).
+async function renderLanding() {
+  const server = await createServer({ configFile: false, plugins: [react()], appType: "custom", logLevel: "error",
+    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  try {
+    return (await server.ssrLoadModule("/src/prerenderLanding.jsx")).render();
+  } finally { await server.close(); }
+}
+const BOOT = `<style>[data-app] [data-static]{display:none}</style><script>(function(){var s;try{s=localStorage.getItem("bibliome_entries")}catch(e){}` +
+  `var deep=location.pathname!=="/"||Array.from(new URLSearchParams(location.search).keys()).some(function(k){return !/^(utm_|ref$|fbclid$|gclid$)/.test(k)});` +
+  `if(s||deep)document.documentElement.setAttribute("data-app","")})()</script>`;
+
 function prerenderContent() {
   let outDir = "dist";
 
@@ -78,10 +95,11 @@ function prerenderContent() {
 
   return {
     name: "bibliome-prerender-content",
+    apply: "build",          // or a test run would write over dist
     configResolved(cfg) {
       outDir = cfg.build.outDir;
     },
-    closeBundle() {
+    async closeBundle() {
       const shell = readFileSync(resolve(outDir, "index.html"), "utf8");
       for (const route of CONTENT_ROUTES) {
         let html = shell
@@ -92,11 +110,6 @@ function prerenderContent() {
           .replace(/\s*<link rel="canonical"[^>]*>/, "")
           .replace(/\s*<meta property="og:(url|title|description)"[^>]*>/g, "")
           .replace(/\s*<meta name="twitter:(title|description)"[^>]*>/g, "")
-          // The landing page's FAQPage JSON-LD does not belong on an
-          // archetype page; the route brings its own.
-          .replace(/\s*<script type="application\/ld\+json">\s*\{\s*"@context"[^]*?"@type": "FAQPage"[^]*?<\/script>/, "")
-          // ...nor does the landing-page <noscript> prose.
-          .replace(/\s*<noscript>\s*<h1>The emotional fingerprint[^]*?<\/noscript>/, "")
           .replace("__HEAD__", headFor(route))
           .replace('<div id="root"></div>', `<div id="root">${route.html()}</div>`);
 
@@ -105,26 +118,12 @@ function prerenderContent() {
         writeFileSync(file, html);
       }
 
-      // A crawl path from the homepage. The in-app link to /archetypes/ is
-      // rendered by React, so GPTBot, ClaudeBot and PerplexityBot — which run
-      // no JS and are the whole reason these pages exist — could reach them
-      // only via the sitemap. This puts real <a> tags in the landing page's
-      // <noscript>, generated from the same route list so it cannot go stale.
-      // Written after the loop so the content pages, which strip this
-      // <noscript> and carry their own footer nav, don't inherit it.
-      const crawlPath =
-        "<h2>Reading archetypes and comparisons</h2><ul>" +
-        CONTENT_ROUTES.map(
-          (r) => `<li><a href="${r.path}/">${r.title.split(" — ")[0]}</a></li>`,
-        ).join("") +
-        "</ul>";
-      // The LAST </noscript>: the first one closes the <noscript><style> block
-      // that styles this very fallback, and String.replace takes the first match.
-      const closeAt = shell.lastIndexOf("</noscript>");
-      writeFileSync(
-        resolve(outDir, "index.html"),
-        shell.slice(0, closeAt) + crawlPath + shell.slice(closeAt),
-      );
+      const faq = { "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: FAQ.map(({ q, d }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: d } })) };
+      const landing = await renderLanding();
+      writeFileSync(resolve(outDir, "index.html"), shell
+        .replace("</head>", () => `<script type="application/ld+json">${JSON.stringify(faq).replace(/</g, "\\u003c")}</script>${BOOT}</head>`)
+        .replace('<div id="root"></div>', () => `<div id="root"><div data-static>${landing}</div></div>`));
 
       // Sitemap, regenerated with the content routes and a real lastmod. The
       // hand-maintained public/sitemap.xml it overwrites said to do this "once
@@ -137,7 +136,7 @@ function prerenderContent() {
           // the one the page declares canonical.
           loc: `${r.path}/`,
           changefreq: "monthly",
-          priority: r.path === "/archetypes" ? "0.9" : "0.8",
+          priority: ["/archetypes", "/reading-dna"].includes(r.path) ? "0.9" : "0.8",
         })),
         { loc: "/login", changefreq: "monthly", priority: "0.6" },
         { loc: "/privacy", changefreq: "monthly", priority: "0.4" },

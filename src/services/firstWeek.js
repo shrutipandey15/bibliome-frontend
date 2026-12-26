@@ -15,6 +15,11 @@ export const EARLY_AT = 3;
 export function firstFeelings(entries, max = 3) {
   const tagged = taggedBooks(entries);
   if (tagged.length < EARLY_AT || tagged.length >= MIN_BOOKS) return [];
+  return topFeelings(tagged, max).map(({ id, label }) => ({ id, label }));
+}
+
+/** Feelings by how many of these books they came up in, then by strength. */
+export function topFeelings(tagged, max = 3) {
   const score = new Map();
   for (const e of tagged) {
     for (const em of e.emotions) {
@@ -26,7 +31,7 @@ export function firstFeelings(entries, max = 3) {
     .filter(([id]) => EMOTIONS[id])
     .sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1])
     .slice(0, max)
-    .map(([id]) => ({ id, label: EMOTIONS[id].name }));
+    .map(([id, [count]]) => ({ id, label: EMOTIONS[id].name, count }));
 }
 
 // "Don't remember" in Sort your shelf: never asked again on this device.

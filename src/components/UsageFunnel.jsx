@@ -10,13 +10,14 @@ const NAMES = {
 };
 // Visits without an account: each row against the one it should be judged by.
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
-const PAGES = { landing: "Landing page", book: "Book page", search: "Search", card: "Shared card", other: "Elsewhere" };
+const PAGES = { landing: "Landing page", book: "Book page", search: "Search", card: "Shared card", dna: "Reading DNA page", other: "Elsewhere" };
 function Visitors({ web, days }) {
   const n = (k) => sum(web[k]);
   const rows = [
     ["Visits", n("visit")],
     ["Searched, or opened a second book", n("explored"), n("visit")],
     ["Opened a book page", n("saw_book"), n("visit")],
+    ["Logged a book without an account", n("guest_log"), n("visit")],
     ["Saw the sign-up form", n("form_shown"), n("visit")],
     ["Started filling it in", n("form_started"), n("form_shown")],
     ["Signed up", n("signup"), n("form_started")],

@@ -17,7 +17,7 @@ export const COMPARISONS = [
     // [feature, bibliome, other]
     table: [
       ["Rating a book", "No stars. You record which of 21 feelings it pulled, how strongly, and how it landed.", "1–5 stars, plus a public average."],
-      ["What it produces", "A reading archetype — one of 8, assigned from your emotional patterns after 5 books.", "A shelf, a yearly count, and a rating history."],
+      ["What it produces", "A reading archetype — one of 12, assigned from your emotional patterns after 5 books.", "A shelf, a yearly count, and a rating history."],
       ["Social layer", "None. Nobody can follow you and there are no counts on anything.", "Friends, followers, feeds, likes, comments."],
       ["Reading goals", "None. No page counts, no streaks, no yearly challenge.", "Yearly Reading Challenge, page-count tracking."],
       ["Privacy of notes", "The private journal is end-to-end encrypted in your browser. Bibliome cannot read it.", "Reviews are public by default; private notes are readable by the service."],
@@ -63,7 +63,7 @@ export const COMPARISONS = [
     table: [
       ["Core question", "What did this book do to me?", "What should I read next?"],
       ["Emotional input", "21 feelings in six families, each logged with a strength, plus how the book landed.", "Mood tags and pace, plus a 5-star rating with half stars."],
-      ["What it produces", "A reading archetype — one of 8, assigned from your patterns after 5 books.", "Stats, charts, and mood-and-pace based recommendations."],
+      ["What it produces", "A reading archetype — one of 12, assigned from your patterns after 5 books.", "Stats, charts, and mood-and-pace based recommendations."],
       ["Recommendations", "None. Not a recommendation engine and not planned as one.", "Central to the product, and genuinely good."],
       ["Social layer", "None. No followers, no counts, one small public room that ends in “you're caught up.”", "Friends, buddy reads, readalongs."],
       ["Privacy of notes", "The private journal is end-to-end encrypted in your browser. Bibliome cannot read it.", "Reviews can be private; the service can read them."],

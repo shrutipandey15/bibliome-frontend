@@ -30,7 +30,7 @@ function ContentPage({ path }) {
       <div className="cp-shell">
         <div className="cp cp-missing">
           <h1>No such page</h1>
-          <p><Link to="/archetypes">The 8 reading archetypes</Link></p>
+          <p><Link to="/archetypes">The reading archetypes</Link></p>
         </div>
       </div>
     );

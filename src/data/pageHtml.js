@@ -21,6 +21,18 @@ import { COMPARISONS } from "./comparisons.js";
 // pins it to EMO_LIST.length so the two can't drift.
 export const EMO_COUNT = 21;
 
+// The feelings as a reader sees them, literal for the same reason and pinned the
+// same way. [family, ...phrases]
+export const FEELING_FAMILIES = [
+  ["it broke me", "it broke my heart", "I cried and felt lighter", "a scene keeps coming back to me"],
+  ["it hooked me", "I read it in one sitting", "it had me scared or on edge", "I did NOT see that coming", "what happened made me furious"],
+  ["it held me", "like a hug on a rainy day", "they felt like my friends", "it took me back to a younger me"],
+  ["it lit me up", "it made me so happy", "it made me laugh", "I closed it feeling inspired"],
+  ["it got my heart", "it gave me butterflies", "the chemistry nearly killed me", "a soft ache for what I can't have", "I shouldn't love this but I do"],
+  ["it opened my eyes", "so vast it made me go quiet", "it knew me", "it changed how I think", "the writing was so beautiful"],
+];
+
+export const DNA_PATH = "/reading-dna";
 export const SITE = "https://bibliome.app";
 
 // These pages are served as dist/<route>/index.html, i.e. as directories. nginx
@@ -45,6 +57,53 @@ const sections = (list) =>
     )
     .join("");
 
+// ── /reading-dna ── In two halves: the page puts its tool between them.
+export function renderDNAIntro() {
+  return (
+    `<nav class="cp-crumb"><a href="/">Bibliome</a> <span>/</span> Reading DNA</nav>` +
+    `<header class="cp-head"><h1>Start your Reading DNA</h1>` +
+    `<p class="cp-tagline">Log a few books you’ve read and what each one did to you. No account needed.</p></header>`
+  );
+}
+
+export function renderDNABody() {
+  return (
+    sections([
+      {
+        h: "What Reading DNA is",
+        p: [
+          "Reading DNA is a portrait of you as a reader, drawn from what your books did to you rather than from genres, page counts or star ratings. You log a book and tap the feelings it left. The pattern across your books is the portrait.",
+          "Two people can love the same novel for opposite reasons: one because it broke their heart, one because it made them laugh. A star rating records the same five for both. A feeling doesn’t.",
+        ],
+      },
+      {
+        h: "How it works",
+        p: [
+          "Look up a book you’ve finished and choose what it did to you. Tap a feeling once, or twice if it hit hard. That’s one book logged, and it takes a few seconds.",
+          "At three books, this page shows the feelings that have come up more than once. That is a count of what you tapped, nothing more. It will move as you add books, and it isn’t a verdict on you.",
+          `At five books, with a free account, Bibliome compares your shelf with ${ARCHETYPES.length} reading archetypes and names one if the pattern is clear. If it isn’t clear yet, it says so. It is never a quiz, and you can’t pick your own.`,
+        ],
+      },
+    ]) +
+    `<section><h2>The ${EMO_COUNT} feelings</h2>` +
+    `<p>They come in six families, written the way a reader would say them.</p><dl class="cp-dl">` +
+    FEELING_FAMILIES.map(([family, ...phrases]) => `<dt>${esc(family)}</dt><dd>${phrases.map(esc).join(" · ")}</dd>`).join("") +
+    `</dl></section>` +
+    sections([
+      {
+        h: "Where your books are kept",
+        p: [
+          "Without an account, the books you log here stay in your browser. They aren’t sent to us, and clearing your browser’s data deletes them. You can keep up to ten this way.",
+          "If you make an account, they move to your shelf, which is private unless you choose to share it. Bibliome is free, with no ads.",
+        ],
+      },
+    ]) +
+    `<nav class="cp-more"><h2>The ${ARCHETYPES.length} archetypes</h2><ul>` +
+    ARCHETYPES.map((a) => `<li><a href="${href(`/archetypes/${a.slug}`)}">${esc(a.name)}</a></li>`).join("") +
+    `</ul></nav>`
+  );
+}
+
 // ── /archetypes/:slug ──
 export function renderArchetype(a) {
   return (
@@ -64,7 +123,7 @@ export function renderArchetype(a) {
     `</dl></section>` +
     `<section class="cp-cta"><h2>Which one are you?</h2>` +
     `<p>Bibliome does not let you pick. Log 5 books against the ${EMO_COUNT} feelings and the engine assigns one of the ${ARCHETYPES.length} from what you actually recorded. Free, no ads, and the journal is end-to-end encrypted.</p>` +
-    `<p><a class="cp-btn" href="/">Start your Reading DNA</a></p></section>` +
+    `<p><a class="cp-btn" href="${href(DNA_PATH)}">Start your Reading DNA</a></p></section>` +
     `<nav class="cp-more"><h2>The other ${ARCHETYPES.length - 1}</h2><ul>` +
     ARCHETYPES.filter((o) => o.slug !== a.slug)
       .map((o) => `<li><a href="${href(`/archetypes/${o.slug}`)}">${esc(o.name)}</a></li>`)
@@ -108,7 +167,7 @@ export function renderArchetypeIndex() {
     ]) +
     `<section class="cp-cta"><h2>Get yours</h2>` +
     `<p>Free, no ads, no data selling, and the private journal is end-to-end encrypted in your browser.</p>` +
-    `<p><a class="cp-btn" href="/">Start your Reading DNA</a></p></section></article>`
+    `<p><a class="cp-btn" href="${href(DNA_PATH)}">Start your Reading DNA</a></p></section></article>`
   );
 }
 
@@ -131,12 +190,12 @@ export function renderCompare(c) {
     sections(c.sections) +
     `<section class="cp-cta"><h2>Try it</h2>` +
     `<p>Bibliome is free, has no ads and sells no data. Import your ${esc(c.other)} library as a CSV and start logging what the next book does to you.</p>` +
-    `<p><a class="cp-btn" href="/">Start your Reading DNA</a></p></section>` +
+    `<p><a class="cp-btn" href="${href(DNA_PATH)}">Start your Reading DNA</a></p></section>` +
     `<nav class="cp-more"><ul>` +
     COMPARISONS.filter((o) => o.slug !== c.slug)
       .map((o) => `<li><a href="${href(`/vs/${o.slug}`)}">${esc(o.title)}</a></li>`)
       .join("") +
-    `<li><a href="${href('/archetypes')}">The 8 reading archetypes</a></li>` +
+    `<li><a href="${href('/archetypes')}">The ${ARCHETYPES.length} reading archetypes</a></li>` +
     `</ul></nav></article>`
   );
 }
@@ -146,6 +205,24 @@ export function renderCompare(c) {
 // added in exactly one place.
 export const CONTENT_ROUTES = [
   {
+    path: DNA_PATH,
+    title: "Find Your Reading DNA, No Account Needed — Bibliome",
+    description:
+      "Log a few books you've read and what each one did to you, and see which feelings keep coming up. Free, no account needed, and kept in your browser.",
+    html: () => `<article class="cp">${renderDNAIntro()}${renderDNABody()}</article>`,
+    jsonLd: () => ({
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "Bibliome Reading DNA",
+      description: "Log the books you've read by what they did to you, and see which feelings keep coming up.",
+      url: urlFor(DNA_PATH),
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@type": "Organization", name: "Bibliome", url: SITE },
+    }),
+  },
+  {
     path: "/archetypes",
     title: `The ${ARCHETYPES.length} Reading Archetypes — Bibliome`,
     description:
@@ -154,7 +231,7 @@ export const CONTENT_ROUTES = [
     jsonLd: () => ({
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: "The 8 reading archetypes",
+      name: `The ${ARCHETYPES.length} reading archetypes`,
       url: urlFor("/archetypes"),
       hasPart: ARCHETYPES.map((a) => ({
         "@type": "DefinedTerm",

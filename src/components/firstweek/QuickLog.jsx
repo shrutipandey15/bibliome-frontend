@@ -6,6 +6,7 @@ import FeelingTaps from "./FeelingTaps";
  * you, Save. Everything else is "More details", the full form with the book
  * and the feelings carried over. A finished book; the form has every other
  * status. Want to read is not here: it stays one tap in the search.
+ * Without an account there is no full form, so no `onMore` and no button.
  */
 export default function QuickLog({ book, onSave, onMore, onClose }) {
   const [emotions, setEmotions] = useState([]);
@@ -48,7 +49,7 @@ export default function QuickLog({ book, onSave, onMore, onClose }) {
       <FeelingTaps value={emotions} onChange={setEmotions} />
       {error && <p className="fw-error" role="alert">{error}</p>}
       <div className="fw-actions">
-        <button type="button" className="btn quiet" onClick={() => onMore(emotions)}>More details</button>
+        {onMore && <button type="button" className="btn quiet" onClick={() => onMore(emotions)}>More details</button>}
         <button type="button" className="btn brass" onClick={save} disabled={saving}>
           {saving ? "Saving…" : "Save"}
         </button>

@@ -39,6 +39,7 @@ export function countBookPage(bookId) {
 export function signupPage(via) {
   if (via === "card") return "card";
   const from = peekReturn();
+  if (from === "/?view=dna") return "dna";
   if (peekThen() || /^\/books\/./.test(from || "")) return "book";
   if (/^\/books(\?|$)/.test(from || "")) return "search";
   return from ? "other" : "landing";

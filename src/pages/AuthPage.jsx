@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { ASK_READ_FOR } from "../services/firstWeek";
 import { emailTypo } from "../services/emailTypo";
 import { peekThen } from "../services/pendingInvite";
+import { readGuest } from "../services/guestShelf";
 import { countOnce, signupPage } from "../services/visitCounts";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -53,6 +54,7 @@ export default function AuthPage() {
   // What they tapped before being asked for an account: named, so the form is
   // plainly a step in it and not a wall.
   const [then] = useState(peekThen);
+  const [guest] = useState(() => readGuest().length);     // logged in this browser; they come along
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -159,11 +161,12 @@ export default function AuthPage() {
 
       <div className="auth-rr-right">
         <div className="auth-rr-form">
-          <div className="label auth-rr-eyebrow">{then ? (isLogin ? "sign in to save it" : "one step to save it") : isLogin ? "return to your shelf" : "begin your shelf"}</div>
-          <h2 className={`auth-rr-h2${then?.book?.title ? " auth-rr-h2--book" : ""}`}>
+          <div className="label auth-rr-eyebrow">{then ? (isLogin ? "sign in to save it" : "one step to save it") : !isLogin && guest ? "one step to keep them" : isLogin ? "return to your shelf" : "begin your shelf"}</div>
+          <h2 className={`auth-rr-h2${then?.book?.title || (guest && !isLogin) ? " auth-rr-h2--book" : ""}`}>
             {then?.book?.title
               ? (then.then === "log" ? <>Log <em>{then.book.title}</em>.</> : <>Save <em>{then.book.title}</em> to your shelf.</>)
-              : isLogin ? <>Sign <em>in</em>.</> : <>Create <em>account</em>.</>}
+              : isLogin ? <>Sign <em>in</em>.</>
+              : guest ? <>Keep your <em>{guest === 1 ? "book" : `${guest} books`}</em>.</> : <>Create <em>account</em>.</>}
           </h2>
 
           <form onSubmit={submit} onInput={() => { if (!isLogin) countOnce("form_started", from); }}>

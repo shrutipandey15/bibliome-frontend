@@ -1,10 +1,19 @@
 import { Navigate, useLocation } from "react-router-dom";
 import LandingPage from "../pages/LandingPage";
+import { getCachedEntries } from "../services/offline";
 import { stashReturn } from "../services/pendingInvite";
 
 // Query params that mean "a visitor arrived from a campaign", not "a page in the
 // app". Everything else on `/` (?view=, ?entry=, ?add=, ?letter=) is a deep link.
 const MARKETING_PARAMS = /^(utm_|ref$|fbclid$|gclid$)/;
+
+const isDeep = (pathname, search) =>
+  pathname !== "/" || [...new URLSearchParams(search).keys()].some((k) => !MARKETING_PARAMS.test(k));
+
+/** A first load of the landing page by someone with no shelf saved here: show it
+ *  at once instead of a blank page while we ask whether they are signed in.
+ *  The boot script vite.config.js writes into index.html makes the same call. */
+export const looksLikeVisitor = () => !isDeep(location.pathname, location.search) && !getCachedEntries();
 
 /**
  * Signed out, `/` is the landing page, and nothing else under it is: every other
@@ -14,9 +23,7 @@ const MARKETING_PARAMS = /^(utm_|ref$|fbclid$|gclid$)/;
  */
 export default function SignedOutRoot({ onGetStarted }) {
   const { pathname, search, hash } = useLocation();
-  const params = [...new URLSearchParams(search).keys()];
-  const deep = pathname !== "/" || params.some((k) => !MARKETING_PARAMS.test(k));
-  if (deep) {
+  if (isDeep(pathname, search)) {
     stashReturn(pathname + search + hash);
     return <Navigate to="/login" replace />;
   }

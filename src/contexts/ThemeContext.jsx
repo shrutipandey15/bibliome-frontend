@@ -20,7 +20,7 @@ const KEY = "bd-theme";
 const ThemeContext = createContext(null);
 
 const systemTheme = () =>
-  (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 /** What the reader explicitly chose, or null if they never have. */
 function storedChoice() {
@@ -36,7 +36,7 @@ export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     // Trust the boot script first: it already decided what is on screen, and
     // disagreeing with it here would repaint the page for no reason.
-    const onRoot = document.documentElement.getAttribute("data-theme");
+    const onRoot = globalThis.document?.documentElement.getAttribute("data-theme");
     if (onRoot === "light" || onRoot === "dark") return onRoot;
     return storedChoice() || systemTheme();
   });
