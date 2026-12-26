@@ -35,4 +35,12 @@ describe("UsageFunnel", () => {
     expect(screen.getByText("30%")).toBeInTheDocument();
     expect(screen.getByText("3 of 10")).toBeInTheDocument();
   });
+
+  it("shows visits without an account, each against the step it depends on", async () => {
+    getAdminEvents.mockResolvedValue({ days: 30, funnel: { month: null, steps: [] }, events: [],
+      web: { visit: { landing: 60, book: 40 }, explored: { search: 25 }, saw_book: { book: 50 }, signup: { book: 5, landing: 1 } } });
+    render(<UsageFunnel />);
+    expect(await screen.findByText("25% of 100")).toBeInTheDocument();
+    expect(screen.getByText("10% of 50")).toBeInTheDocument();
+  });
 });

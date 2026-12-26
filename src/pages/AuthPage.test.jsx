@@ -6,6 +6,9 @@ import { MemoryRouter } from "react-router-dom";
 const auth = { login: vi.fn(), register: vi.fn() };
 vi.mock("../contexts/AuthContext", () => ({ useAuth: () => auth }));
 
+vi.mock("../services/api", async (orig) => ({ ...(await orig()), apiFetch: vi.fn(async () => ({})) }));
+
+import { apiFetch } from "../services/api";
 import AuthPage from "./AuthPage";
 import { stashReturn } from "../services/pendingInvite";
 
@@ -23,7 +26,7 @@ describe("signing up", () => {
     expect(container.querySelectorAll("input")).toHaveLength(2);
     await fill("A@Example.com");
     await userEvent.click(screen.getByRole("button", { name: "Create account" }));
-    expect(auth.register).toHaveBeenCalledWith("a@example.com", "hunter2pass", { via: undefined });
+    expect(auth.register).toHaveBeenCalledWith("a@example.com", "hunter2pass", { via: "landing" });
   });
 
   it("names the book they were saving, and forgets it for the next destination", () => {
@@ -43,5 +46,15 @@ describe("signing up", () => {
     expect(screen.getByRole("button", { name: "a@gmail.com" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Create account" }));
     expect(auth.register).toHaveBeenCalledWith("a@gmial.com", "hunter2pass", expect.anything());
+  });
+
+  it("counts the form once per tab, by the kind of page that led to it", async () => {
+    stashReturn("/books/b1", { then: "want", book: { id: "b1", title: "Dracula" } });
+    const { unmount } = open();
+    await fill("a@example.com");
+    unmount();
+    open();
+    expect(apiFetch.mock.calls.map(([, o]) => JSON.parse(o.body))).toEqual([
+      { what: "form_shown", page: "book" }, { what: "form_started", page: "book" }]);
   });
 });

@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getPublicBook, searchPublicBooks } from "../services/api";
 import { stashReturn } from "../services/pendingInvite";
+import { count, countBookPage, countOnce } from "../services/visitCounts";
 import { useHead } from "../hooks/useHead";
 import Cover from "../components/Cover";
 import ThemeToggle from "../components/ThemeToggle";
-import { AboutBookView, useAbout } from "./AboutBookPage";
+import { AboutBookView, FeelingChips, useAbout } from "./AboutBookPage";
 import "./BookPage.css";
 
 /**
  * Books without an account: search, and a book's page. Books are open, people are
- * private, so nothing here comes from a reader. Signed in, the same addresses are
+ * private: all a page says about readers is which feelings several of them share,
+ * leaving out anyone who opted out. Signed in, the same addresses are
  * the member pages (App.jsx), so a link works for both.
  */
 
@@ -45,6 +47,8 @@ export function VisitorSearchPage() {
   const syncUrl = useRef();
   syncUrl.current = setParams;
 
+  useEffect(() => { countOnce("visit", "search"); }, []);
+
   const q = ask.text.trim();
   const enough = q.length >= 2;
   useEffect(() => {
@@ -56,7 +60,10 @@ export function VisitorSearchPage() {
       syncUrl.current({ q }, { replace: true });
       try {
         const res = await searchPublicBooks(q, ask.everywhere);
-        if (live) setFound(last = { ask, ...res });
+        if (!live) return;
+        setFound(last = { ask, ...res });
+        countOnce("explored", "search");
+        if (ask.everywhere) count("search", "search");
       } catch (error) { if (live) setFound({ ask, error, results: [] }); }
     }, ask.everywhere ? 0 : DEBOUNCE_MS);
     return () => { live = false; clearTimeout(timer); };
@@ -113,6 +120,7 @@ export function VisitorBookPage() {
   const navigate = useNavigate();
   const { about, error, load } = useAbout(bookId, getPublicBook);
   const book = about || state?.book;
+  useEffect(() => { countBookPage(bookId); }, [bookId]);
   const signUpTo = (then) => {
     const { id, title, author, cover_url } = book;
     stashReturn(`/books/${bookId}`, { then, book: { id, title, author, cover_url } });
@@ -128,6 +136,8 @@ export function VisitorBookPage() {
         <button type="button" className="btn secondary" onClick={() => signUpTo("log")}>I’ve read it</button>
         <p className="bk-muted bk-small">Saving it needs a free account: an email and a password.</p>
       </>}
-    />
+    >
+      <FeelingChips slugs={about?.feelings} note="Named by several readers here" />
+    </AboutBookView>
   );
 }

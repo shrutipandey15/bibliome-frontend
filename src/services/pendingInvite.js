@@ -29,6 +29,10 @@ export function stashReturn(path, then = null) {
   } catch { /* storage unavailable */ }
 }
 
+export function peekReturn() {
+  try { return sessionStorage.getItem(KEY); } catch { return null; }
+}
+
 export function peekThen() {
   try { return JSON.parse(sessionStorage.getItem(THEN)); } catch { return null; }
 }

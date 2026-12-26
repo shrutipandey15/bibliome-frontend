@@ -47,6 +47,7 @@ export const PRIVACY = {
         "What you log: books, the emotions and intensity you record against them, reading progress, check-ins, collections, and any Echoes you post.",
         "Derived material: your Reading DNA snapshots and insights, computed from your entries.",
         "Your private journal, as ciphertext only — see the section below.",
+        "Visits without an account, as daily totals: how many people opened a book page or the sign-up form, and what kind of page they came from. No IP address, name or identifier is kept with them. So that one visit isn't counted twice, your browser tab remembers what it was counted for until you close it.",
         "Operational records: a password hash (never the password), session refresh tokens, rate-limiting counters, and server logs. Logs are for keeping the service up and safe, not for building a profile of you.",
       ],
     },
@@ -63,6 +64,7 @@ export const PRIVACY = {
       heading: "What is public, and what never is",
       body: [
         "Echoes are public to the community and appear under your handle, not your email or username. Your profile is private by default; making it public is a choice you make in settings and can reverse.",
+        "A book's page is open to anyone, and can name the feelings its readers share. Yours count towards that unless you turn it off in Settings, under Visibility, which takes effect at once. A feeling is named only when at least five readers have logged the book and at least three felt the same, and the page never shows who, how many or how strongly.",
         "Reactions to Echoes are private — the author sees an aggregate, nobody sees a public count. There are no public like counts, follower counts, or leaderboards anywhere in Bibliome. That is a design decision, not an oversight.",
         "Resonance matches show no identity to either side until both people have agreed to connect. Private threads between connected readers are visible to the two of you.",
         "Your journal, your entries, your emotions, and your DNA are private unless you deliberately publish or share them.",

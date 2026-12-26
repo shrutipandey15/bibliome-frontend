@@ -24,7 +24,8 @@ const visit = (url) => render(
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
-  getPublicBook.mockResolvedValue({ ...BOOK, blurb: "A count.", blurb_source: "openlibrary", complete: true });
+  getPublicBook.mockResolvedValue({ ...BOOK, blurb: "A count.", blurb_source: "openlibrary", complete: true,
+    opening: "3 May. Bistritz.", feelings: ["dread", "not-a-feeling"] });
   searchPublicBooks.mockResolvedValue({ results: [BOOK], everywhere: false });
 });
 
@@ -52,6 +53,10 @@ describe("books without an account", () => {
     visit("/books/b1");
     expect(await screen.findByText("A count.")).toBeInTheDocument();
     expect(getBookProfile).not.toHaveBeenCalled();
+    // What it did to readers comes before the excerpt, which can run to a page.
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent))
+      .toEqual(["What it’s about", "How it left readers", "How it opens"]);
+    expect(screen.queryByText("not-a-feeling")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Want to read" }));
     expect(screen.getByText("sign-up form")).toBeInTheDocument();
     expect(takeReturn()).toBe("/books/b1");

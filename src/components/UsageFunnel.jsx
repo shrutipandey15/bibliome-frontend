@@ -8,6 +8,51 @@ const NAMES = {
   journal_unlocked: "Journal unlocked", digest_opened: "Digest opened", digest_section_tapped: "Digest section tapped",
   library_imported: "Library imported",
 };
+// Visits without an account: each row against the one it should be judged by.
+const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+const PAGES = { landing: "Landing page", book: "Book page", search: "Search", card: "Shared card", other: "Elsewhere" };
+function Visitors({ web, days }) {
+  const n = (k) => sum(web[k]);
+  const rows = [
+    ["Visits", n("visit")],
+    ["Searched, or opened a second book", n("explored"), n("visit")],
+    ["Opened a book page", n("saw_book"), n("visit")],
+    ["Saw the sign-up form", n("form_shown"), n("visit")],
+    ["Started filling it in", n("form_started"), n("form_shown")],
+    ["Signed up", n("signup"), n("form_started")],
+    ["Signed up from a book, of those who opened one", web.signup?.book || 0, n("saw_book")],
+  ];
+  return (
+    <>
+      <table className="dc-table">
+        <caption className="label-sm">without an account, last {days} days</caption>
+        <thead><tr><th scope="col">Step</th><th scope="col">Times</th></tr></thead>
+        <tbody>
+          {rows.map(([label, got, of]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td className="dc-val">{got}{of ? <small> {pct(got, of)}% of {of}</small> : null}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table className="dc-table">
+        <caption className="label-sm">by page</caption>
+        <thead><tr><th scope="col">Page</th><th scope="col">Visits began</th><th scope="col">Sign-ups</th></tr></thead>
+        <tbody>
+          {Object.entries(PAGES).map(([k, label]) => (
+            <tr key={k}><th scope="row">{label}</th><td className="dc-val">{web.visit?.[k] || 0}</td><td className="dc-val">{web.signup?.[k] || 0}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="dc-note">
+        A visit is one browser tab, so one person can be several. {n("book_page")} book pages opened and {n("search")} searches
+        everywhere, repeats included. Totals only: nobody is followed from one step to the next. Worth aiming for: 1 in 4
+        searching or opening a second book, 1 in 20 signing up from a book.
+      </p>
+    </>
+  );
+}
 const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
 
 /**
@@ -39,6 +84,7 @@ export default function UsageFunnel() {
       </div>
       {!data ? <p>Loading…</p> : (
         <>
+          {data.web && <Visitors web={data.web} days={data.days} />}
           <table className="dc-table">
             <caption className="label-sm">sign-up funnel</caption>
             <thead><tr><th scope="col">Step</th><th scope="col">Of signed up</th></tr></thead>

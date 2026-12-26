@@ -1,7 +1,8 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ASK_READ_FOR } from "../services/firstWeek";
 import { emailTypo } from "../services/emailTypo";
 import { peekThen } from "../services/pendingInvite";
+import { countOnce, signupPage } from "../services/visitCounts";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import PasswordField from "../components/PasswordField";
@@ -42,6 +43,9 @@ export default function AuthPage() {
     description:
       "Sign in to Bibliome, or make an account. Free, no ads, and the journal is encrypted so we can't read it.",
   });
+
+  const [from] = useState(() => signupPage(params.get("via")));
+  useEffect(() => { if (mode === "register") countOnce("form_shown", from); }, [mode, from]);
 
   const [email, setEmail] = useState("");
   const [typo, setTypo] = useState(null);       // the address we think they meant
@@ -89,9 +93,9 @@ export default function AuthPage() {
       // register auto-logs-in (returns tokens + user, sets the refresh cookie),
       // so we never need a second login round-trip. [authCookieContract.md]
       if (mode === "register") {
-        // Arrived from a shared card's "Find yours": counted, never linked to
-        // whoever shared it (the marker is only "card", never the link).
-        const via = params.get("via") === "card" ? "card" : undefined;
+        // The kind of page they came from, for a daily total: "book" or "card",
+        // never which book, or whose card.
+        const via = from;
         // The sign-up's last step, asked on the shelf it lands on (G). Set first:
         // signing up swaps this page for the shelf before `await` returns here.
         try { sessionStorage.setItem(ASK_READ_FOR, "1"); } catch { /* private mode: not asked */ }
@@ -162,7 +166,7 @@ export default function AuthPage() {
               : isLogin ? <>Sign <em>in</em>.</> : <>Create <em>account</em>.</>}
           </h2>
 
-          <form onSubmit={submit}>
+          <form onSubmit={submit} onInput={() => { if (!isLogin) countOnce("form_started", from); }}>
             <div className="auth-rr-field">
               <div className="label-sm auth-rr-fl">email</div>
               <input

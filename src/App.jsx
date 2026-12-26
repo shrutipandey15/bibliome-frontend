@@ -23,6 +23,7 @@ import EmptyShelf from "./components/EmptyShelf";
 import ShelfError from "./components/ShelfError";
 import EntryModal, { confirmDiscard } from "./components/EntryModal";
 import TbrQuickAdd from "./components/TbrQuickAdd";
+import FeelingsNotice from "./components/FeelingsNotice";
 import Modal from "./components/Modal";
 import FinishFlow from "./components/FinishFlow";
 import CheckinPanel from "./components/CheckinPanel";
@@ -956,6 +957,7 @@ function Dashboard() {
                     <Link to="/sort">Sort a few →</Link>
                   </p>
                 )}
+                {taggedCount > 0 && <FeelingsNotice />}
                 <ReadingRoomFilterBar
                   stack={stack}
                   onStack={setStack}

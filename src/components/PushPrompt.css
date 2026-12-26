@@ -18,6 +18,7 @@
   line-height: 1.55;
   color: var(--ink-faint);
 }
+.push-prompt-text a { color: inherit; }
 .push-prompt-actions { display: flex; align-items: center; gap: 12px; }
 .push-prompt-no {
   background: none;

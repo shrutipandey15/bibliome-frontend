@@ -4,6 +4,7 @@ import Shelf, { ShelfDecoration } from "../components/Shelf";
 import ThemeToggle from "../components/ThemeToggle";
 import { ARCHETYPE_COUNT, MIN_BOOKS } from "../components/dna/constants";
 import { EMO_LIST } from "../services/emotions";
+import { countOnce } from "../services/visitCounts";
 import "./LandingPage.css";
 
 // Three of the twelve, verbatim from the engine that actually assigns them
@@ -167,6 +168,7 @@ export default function LandingPage({ onGetStarted }) {
   // CSS-hidden above 640 — the observer costs nothing there, and gating it on a
   // width read in JS would need re-running on resize to stay honest.
   const [showCta, setShowCta] = useState(false);
+  useEffect(() => { countOnce("visit", "landing"); }, []);
   const heroCtaRef = useRef(null);
   const finalCtaRef = useRef(null);
 

@@ -134,9 +134,10 @@ export async function apiFetch(path, opts = {}) {
 // ── Auth ──
 // login/register return { access_token, expires_in, user } and set the refresh
 // cookie via Set-Cookie. No refresh token ever appears in the body.
-// `via: "card"` when the reader arrived from a shared card's "Find yours". The
+// `via` is the page that led here: "card" (a shared card's "Find yours"), "book"… The
 // backend adds one to a daily total and keeps nothing else — not on the account,
 // and never tied to whoever shared the card.
+const VIA = ["card", "book", "search", "landing", "other"];
 export async function register(email, password, { via } = {}) {
   const res = await fetch(`${API_BASE}/auth/register`, {
     method: "POST",
@@ -145,7 +146,7 @@ export async function register(email, password, { via } = {}) {
     body: JSON.stringify({
       email,
       password,
-      ...(via === "card" ? { via } : {}),
+      ...(VIA.includes(via) ? { via } : {}),
     }),
   });
   if (!res.ok) {

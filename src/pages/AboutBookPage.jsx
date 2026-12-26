@@ -145,7 +145,7 @@ export function AboutBookView({ book, about, error, onRetry, home, topbar, actio
         </div>
 
         <div className="bk-body" aria-busy={!about && !error}>
-          {about ? <About about={about} />
+          {about ? <About about={about}>{children}</About>
             : error ? (
               <div className="bk-section" role="alert">
                 <p className="bk-empty">Couldn’t fetch what this book is about.</p>
@@ -153,7 +153,7 @@ export function AboutBookView({ book, about, error, onRetry, home, topbar, actio
               </div>
             )
             : <p className="bk-muted bk-toread" role="status">Finding the blurb…</p>}
-          {children}
+          {!about && children}
           {/* Corrections, and anyone who holds the rights to a blurb. */}
           {about && SUPPORT_EMAIL && (
             <a className="bk-link ab-wrong"
@@ -167,7 +167,9 @@ export function AboutBookView({ book, about, error, onRetry, home, topbar, actio
   );
 }
 
-function About({ about }) {
+/** `children`, what it did to readers, goes straight after the blurb: an opening
+ *  can run to a page, and that part is why anyone would come here for a book. */
+function About({ about, children }) {
   const source = SOURCE[about.blurb_source];
   const google = about.blurb_source === "google" || about.preview_url;
   return (
@@ -190,6 +192,8 @@ function About({ about }) {
           </p>
         )}
       </section>
+
+      {children}
 
       {about.opening ? (
         <section className="bk-line" aria-labelledby="ab-open-h">
@@ -230,14 +234,19 @@ function Readers({ profile }) {
     .filter(([slug]) => EMOTIONS[slug])
     .sort(([, a], [, b]) => b.tagged_by_fraction - a.tagged_by_fraction || b.mean_strength - a.mean_strength)
     .slice(0, 5);
-  if (!top.length) return null;
+  return <FeelingChips slugs={top.map(([slug]) => slug)} note={profile?.confidence_label} />;
+}
+
+export function FeelingChips({ slugs, note }) {
+  const known = (slugs || []).filter((slug) => EMOTIONS[slug]);
+  if (!known.length) return null;
   return (
     <section className="bk-section" aria-labelledby="ab-readers-h">
       <h2 className="bk-label" id="ab-readers-h">How it left readers</h2>
       <div className="bk-chips">
-        {top.map(([slug]) => <span className="bk-tag" key={slug} style={chipStyle(EMOTIONS[slug].color)}>{EMOTIONS[slug].label}</span>)}
+        {known.map((slug) => <span className="bk-tag" key={slug} style={chipStyle(EMOTIONS[slug].color)}>{EMOTIONS[slug].label}</span>)}
       </div>
-      <p className="bk-muted bk-small">{profile.confidence_label}</p>
+      <p className="bk-muted bk-small">{note}</p>
     </section>
   );
 }

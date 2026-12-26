@@ -76,6 +76,7 @@ export default function SettingsPage() {
   const [visibility, setVisibility] = useState(null);
   const [savingVis, setSavingVis] = useState(false);
   const [handle, setHandle] = useState("");
+  const [feelingsPublic, setFeelingsPublic] = useState(null);     // null until loaded
   const [savedHandle, setSavedHandle] = useState("");
   const [savingHandle, setSavingHandle] = useState(false);
   const [shareLink, setShareLink] = useState(null);
@@ -103,6 +104,7 @@ export default function SettingsPage() {
         setVisibility(s.profile_visibility || "private");
         setHandle(s.handle || s.username || "");
         setSavedHandle(s.handle || s.username || "");
+        setFeelingsPublic(s.feelings_public !== false);
         setReadForState(s.reads_for || []); // stated preference lives on /user/settings [F7.7]
       }
     });
@@ -163,6 +165,17 @@ export default function SettingsPage() {
       showToast(err.message || "Couldn't update visibility");
     }
     setSavingVis(false);
+  };
+
+  const handleFeelingsPublic = async (next) => {
+    setFeelingsPublic(next);
+    try {
+      await updateSettings({ feelings_public: next });
+      refreshUser?.();
+    } catch {
+      setFeelingsPublic(!next);
+      showToast("Couldn’t save that. Try again.");
+    }
   };
 
   const handleCreateShareLink = async () => {
@@ -430,6 +443,16 @@ export default function SettingsPage() {
                   </label>
                 ))}
               </div>
+
+              <div className="rule" style={{ margin: "24px 0" }} />
+
+              <Toggle
+                label="Count my feelings on open book pages"
+                hint="A book’s page, which anyone can open, may name the feelings its readers share: at least five readers, and three who felt the same. Never who, how many or how strongly."
+                checked={feelingsPublic === true}
+                disabled={feelingsPublic === null}
+                onChange={handleFeelingsPublic}
+              />
 
               <div className="rule" style={{ margin: "24px 0" }} />
 
