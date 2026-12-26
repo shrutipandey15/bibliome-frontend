@@ -1,9 +1,9 @@
+/** The chat reactions, in the order offered. Drawn by components/chat/ReactionMark. */
 export const REACTION_KINDS = [
-  { kind: "resonated", mark: "✻", label: "resonated" },
-  { kind: "noted", mark: "☞", label: "noted" },
-  { kind: "reconsidered", mark: "↻", label: "stayed with me" },
-  { kind: "warm", mark: "♡", label: "grateful" },
-  { kind: "underlined", mark: "✒", label: "underlined this" },
-  { kind: "quotable", mark: "❝", label: "keeping this line" },
-  { kind: "chills", mark: "✦", label: "gave me chills" },
+  { kind: "love", label: "love" },
+  { kind: "funny", label: "funny" },
+  { kind: "crying", label: "crying" },
+  { kind: "whoa", label: "whoa" },
+  { kind: "yes", label: "yes" },
+  { kind: "exactly", label: "exactly" },
 ];

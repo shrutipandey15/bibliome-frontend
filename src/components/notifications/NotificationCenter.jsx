@@ -9,13 +9,12 @@ import "./NotificationCenter.css";
 import { feedDate, dateTimeTitle } from "../../services/dates";
 
 const CHAT_REACTION_VERB = {
-  resonated: "felt what you felt in",
-  noted: "marked",
-  reconsidered: "keeps coming back to",
-  warm: "felt grateful for",
-  underlined: "underlined",
-  quotable: "wants to keep a line from",
-  chills: "got chills from",
+  love: "loved",
+  funny: "laughed at",
+  crying: "cried at",
+  whoa: "was struck by",
+  yes: "said yes to",
+  exactly: "felt exactly the same about",
 };
 
 /**
@@ -82,10 +81,8 @@ function itemText(n) {
     const where = p.thread_id ? "your letter" : "your message";
     // Named only when it's unambiguous — one person, one reaction. A batch of
     // several people may have picked different kinds, so naming one there
-    // would just be wrong for the others. Phrased as its own verb, not the
-    // reaction chip's tooltip label (REACTION_KINDS' `label`), which reads as
-    // a first-person hover caption ("underlined this") and doesn't fit a
-    // third-person sentence the same way.
+    // would just be wrong for the others. Older notices carry a former kind
+    // and fall back to "reacted to".
     const verb = count === 1 ? CHAT_REACTION_VERB[p.kind] : null;
     return verb ? <>{who} {verb} {where}.</> : <>{who} reacted to {where}.</>;
   }

@@ -62,12 +62,12 @@ describe("NotificationCenter [F4.1 / F4.2 / F3.8]", () => {
       unread_count: 1,
       notifications: [
         { id: "n4", tier: 1, kind: "chat_reaction", read: false, created_at: new Date().toISOString(),
-          payload: { thread_id: "t1", message_id: "m1", kind: "underlined", actors: ["quiet_reader"], count: 1 } },
+          payload: { thread_id: "t1", message_id: "m1", kind: "love", actors: ["quiet_reader"], count: 1 } },
       ],
     });
     render(<NotificationCenter />);
     await userEvent.click(await screen.findByRole("button", { name: /notifications/i }));
-    expect(await screen.findByText(/@quiet_reader underlined your letter/i)).toBeInTheDocument();
+    expect(await screen.findByText(/@quiet_reader loved your letter/i)).toBeInTheDocument();
   });
 
   it("stays vague about which reaction once several people have picked different ones", async () => {
@@ -75,7 +75,7 @@ describe("NotificationCenter [F4.1 / F4.2 / F3.8]", () => {
       unread_count: 1,
       notifications: [
         { id: "n5", tier: 1, kind: "chat_reaction", read: false, created_at: new Date().toISOString(),
-          payload: { collection_id: "c1", message_id: "m1", kind: "chills", actors: ["a", "b"], count: 2 } },
+          payload: { collection_id: "c1", message_id: "m1", kind: "whoa", actors: ["a", "b"], count: 2 } },
       ],
     });
     render(<NotificationCenter />);

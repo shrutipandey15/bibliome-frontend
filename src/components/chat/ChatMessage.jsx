@@ -5,6 +5,7 @@ import { avatarColor } from "../../lib/avatar";
 import { clockTime, dateTimeTitle, fullDate, localDay } from "../../services/dates";
 import ChatImage from "../ChatImage";
 import PendingImage from "../PendingImage";
+import ReactionMark from "./ReactionMark";
 import "./chat.css";
 
 /**
@@ -15,12 +16,14 @@ import "./chat.css";
  *   also names and pictures the sender, once per run of messages.
  * - `first` / `last` place it in that run (see withDays); the time shows once,
  *   under the last.
- * - Reactions given always show, with counts. Adding one, Reply and the "…" menu
- *   appear on hover, keyboard focus, or a long press on touch.
+ * - Reactions given always show, on the bubble's corner, counted once more than
+ *   one reader gave the same. Adding one, Reply and the "…" menu appear on hover,
+ *   keyboard focus, or a long press on touch. A double tap gives love.
  * - `body` is what to draw for the text (rooms pass highlighted mentions);
  *   `menu` is the message's own "…" items ({ label, onSelect, danger }).
  */
 const LONG_PRESS_MS = 450;
+const DOUBLE_TAP_MS = 300;
 const NO_CAPTION = "(a photo)"; // what a photo sent without words is stored as
 
 export default function ChatMessage({
@@ -29,6 +32,7 @@ export default function ChatMessage({
   const [active, setActive] = useState(false);     // touch: actions shown
   const [palette, setPalette] = useState(false);
   const press = useRef(null);
+  const lastTap = useRef(0);
   const root = useRef(null);
 
   const done = () => { setPalette(false); setActive(false); };
@@ -41,6 +45,15 @@ export default function ChatMessage({
   };
   const endPress = () => clearTimeout(press.current);
   useEffect(() => endPress, []);
+
+  // Gives love, never takes it back: a stray third tap shouldn't undo it.
+  const tap = (e) => {
+    endPress();
+    if (e.pointerType !== "touch" || e.target.closest("button, a")) return;
+    const twice = e.timeStamp - lastTap.current < DOUBLE_TAP_MS;
+    lastTap.current = twice ? 0 : e.timeStamp;
+    if (twice && !m.pending && !(m.my_reactions || []).includes("love")) onReact?.("love");
+  };
 
   const mine = m.is_mine;
   const counts = m.reaction_counts || {};
@@ -57,7 +70,7 @@ export default function ChatMessage({
     <li
       ref={root}
       data-mid={m.id}
-      className={["chat-msg", `chat-msg--${variant}`, mine && "is-mine", first && "is-first", last && "is-last",
+      className={["chat-msg", `chat-msg--${variant}`, mine && "is-mine", first && "is-first", last && "is-last", given.length > 0 && "has-reactions",
         m.pending && "is-pending", (active || palette) && "is-active"].filter(Boolean).join(" ")}
     >
       {named && first && <span className="chat-msg-who" aria-hidden="true">{handle}</span>}
@@ -69,10 +82,10 @@ export default function ChatMessage({
           : <span className="chat-avatar-gap" />)}
 
         <div
-          className={["chat-bubble", ...given.map((r) => `chat-bubble--${r.kind}`)].join(" ")}
+          className="chat-bubble"
           title={dateTimeTitle(m.created_at)}
           onPointerDown={startPress}
-          onPointerUp={endPress}
+          onPointerUp={tap}
           onPointerCancel={endPress}
           onPointerLeave={endPress}
           onContextMenu={(e) => { if (active) e.preventDefault(); }}
@@ -86,7 +99,7 @@ export default function ChatMessage({
           )}
           {tag}
           {!(photo && m.body === NO_CAPTION) && (
-            <div className={["chat-msg-body", ...given.map((r) => `chat-msg-body--${r.kind}`)].join(" ")}>
+            <div className="chat-msg-body">
               {body ?? m.body}
             </div>
           )}
@@ -116,7 +129,7 @@ export default function ChatMessage({
                     <button key={r.kind} type="button" className={`chat-react ${on ? "on" : ""}`}
                       aria-pressed={on} aria-label={r.label} data-tip={r.label}
                       onClick={() => { done(); onReact(r.kind); }}>
-                      <span aria-hidden="true">{r.mark}</span>
+                      <ReactionMark kind={r.kind} />
                     </button>
                   );
                 })}
@@ -134,8 +147,8 @@ export default function ChatMessage({
               <button key={r.kind} type="button" className={`chat-react ${on ? "on" : ""}`}
                 aria-pressed={on} aria-label={`${r.label} (${counts[r.kind]})`} data-tip={r.label}
                 onClick={() => onReact?.(r.kind)}>
-                <span aria-hidden="true">{r.mark}</span>
-                <span className="chat-react-count">{counts[r.kind]}</span>
+                <ReactionMark kind={r.kind} />
+                {counts[r.kind] > 1 && <span className="chat-react-count">{counts[r.kind]}</span>}
               </button>
             );
           })}

@@ -228,15 +228,15 @@ export default function useConversation({ fetchPage, post, react, kind, scope, p
     return sent;
   };
 
-  // One reaction per person per message, like a tapback. The server has no
-  // "replace", so a switch is two calls: unset the old kind, then set the new.
+  // One reaction per person per message: giving another takes the first's place,
+  // here and on the server.
   const toggleReaction = async (m, k) => {
-    const prior = (m.my_reactions || [])[0];
-    const already = prior === k;
+    const mine = m.my_reactions || [];
+    const already = mine.includes(k);
     reacting.current.add(m.id);
     patch(m.id, (cur) => {
       const counts = { ...cur.reaction_counts };
-      if (prior) {
+      for (const prior of mine) {
         counts[prior] = (counts[prior] || 1) - 1;
         if (counts[prior] <= 0) delete counts[prior];
       }
@@ -244,7 +244,6 @@ export default function useConversation({ fetchPage, post, react, kind, scope, p
       return { ...cur, reaction_counts: counts, my_reactions: already ? [] : [k] };
     });
     try {
-      if (prior && !already) await react(m.id, prior, false);
       const r = await react(m.id, k, !already);
       patch(m.id, (cur) => ({ ...cur, reaction_counts: r.reaction_counts, my_reactions: r.my_reactions }));
     } catch {

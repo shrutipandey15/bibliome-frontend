@@ -137,8 +137,8 @@ describe("CollectionChat — one room per collection [#6]", () => {
     const event = (ev) => act(async () => {
       await Promise.all(rtHandlers.map((h) => h({ type: "notify", scope: "collection:c1", ...ev })));
     });
-    await event({ kind: "chat_reactions", message_id: "b", reaction_counts: { warm: 2 } });
-    expect(screen.getByRole("button", { name: "grateful (2)" })).toBeInTheDocument();
+    await event({ kind: "chat_reactions", message_id: "b", reaction_counts: { love: 2 } });
+    expect(screen.getByRole("button", { name: "love (2)" })).toBeInTheDocument();
     await event({ kind: "chat_message_deleted", message_id: "b", scope: "collection:other" });
     expect(screen.getByText("wait what")).toBeInTheDocument(); // another room's news
     await event({ kind: "chat_message_deleted", message_id: "a" });
@@ -248,34 +248,47 @@ describe("CollectionChat — one room per collection [#6]", () => {
 
   it("reacts optimistically and reconciles with the server's counts", async () => {
     reactToCollectionMessage.mockResolvedValue({
-      my_reactions: ["resonated"], reaction_counts: { resonated: 3 },
+      my_reactions: ["exactly"], reaction_counts: { exactly: 3 },
     });
     await mount();
 
     // The palette is hidden until asked for (UI brief): React, then the kind.
     await userEvent.click(screen.getByRole("button", { name: "React" }));
-    await userEvent.click(screen.getByRole("button", { name: /resonated/i }));
-    expect(reactToCollectionMessage).toHaveBeenCalledWith("c1", "m1", "resonated", true);
+    await userEvent.click(screen.getByRole("button", { name: /exactly/i }));
+    expect(reactToCollectionMessage).toHaveBeenCalledWith("c1", "m1", "exactly", true);
     // Reconciled count from the server response, not just the optimistic +1.
     expect(await screen.findByText("3")).toBeInTheDocument();
   });
 
-  it("switching to a different reaction unsets the old one first", async () => {
+  it("switching to a different reaction replaces the old one", async () => {
     getCollectionMessages.mockResolvedValue(page([
-      msg({ id: "m1", reaction_counts: { resonated: 1 }, my_reactions: ["resonated"] }),
+      msg({ id: "m1", reaction_counts: { exactly: 1 }, my_reactions: ["exactly"] }),
     ]));
     reactToCollectionMessage.mockResolvedValue({
-      my_reactions: ["underlined"], reaction_counts: { underlined: 1 },
+      my_reactions: ["love"], reaction_counts: { love: 1 },
     });
     await mount();
 
     await userEvent.click(screen.getByRole("button", { name: "React" }));
-    await userEvent.click(screen.getByRole("button", { name: /underlined this/i }));
-    expect(reactToCollectionMessage).toHaveBeenNthCalledWith(1, "c1", "m1", "resonated", false);
-    expect(reactToCollectionMessage).toHaveBeenNthCalledWith(2, "c1", "m1", "underlined", true);
-    // The message body itself carries the new reaction's treatment.
-    expect(screen.getByText("the statues").closest(".chat-msg-body")).toHaveClass("chat-msg-body--underlined");
-    expect(screen.getByText("the statues").closest(".chat-msg-body")).not.toHaveClass("chat-msg-body--resonated");
+    await userEvent.click(screen.getByRole("button", { name: /^love$/i }));
+    expect(reactToCollectionMessage.mock.calls).toEqual([["c1", "m1", "love", true]]);
+  });
+
+  it("gives love on a double tap, and never takes it back that way", async () => {
+    reactToCollectionMessage.mockResolvedValue({ my_reactions: ["love"], reaction_counts: { love: 1 } });
+    await mount();
+    const tap = () => {
+      const e = new MouseEvent("pointerup", { bubbles: true });
+      Object.defineProperty(e, "pointerType", { value: "touch" });
+      fireEvent(screen.getByText("the statues"), e);
+    };
+    tap();
+    expect(reactToCollectionMessage).not.toHaveBeenCalled();
+    tap();
+    expect(reactToCollectionMessage.mock.calls).toEqual([["c1", "m1", "love", true]]);
+    await screen.findByRole("button", { name: "love (1)" });
+    tap(); tap();
+    expect(reactToCollectionMessage).toHaveBeenCalledTimes(1);
   });
 
   it("rolls back a reaction if the server refuses it", async () => {
@@ -283,9 +296,9 @@ describe("CollectionChat — one room per collection [#6]", () => {
     await mount();
 
     await userEvent.click(screen.getByRole("button", { name: "React" }));
-    await userEvent.click(screen.getByRole("button", { name: /resonated/i }));
+    await userEvent.click(screen.getByRole("button", { name: /exactly/i }));
     // Rolled back: nothing shown as given.
-    await waitFor(() => expect(screen.queryByRole("button", { name: /^resonated \(/ })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^exactly \(/ })).toBeNull());
   });
 
   it("lets you reply to a message, shows the quote strip, and clears it on send", async () => {

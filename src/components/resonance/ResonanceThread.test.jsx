@@ -43,36 +43,33 @@ describe("ResonanceThread — reply and reactions", () => {
 
   it("reacts optimistically and reconciles with the server's counts", async () => {
     reactToThreadMessage.mockResolvedValue({
-      my_reactions: ["noted"], reaction_counts: { noted: 2 },
+      my_reactions: ["yes"], reaction_counts: { yes: 2 },
     });
     await mount();
     await screen.findByText("the ending wrecked me");
 
     // The palette is hidden until asked for (UI brief): React, then the kind.
     await userEvent.click(screen.getByRole("button", { name: "React" }));
-    await userEvent.click(screen.getByRole("button", { name: /^noted/i }));
-    expect(reactToThreadMessage).toHaveBeenCalledWith("t1", "m1", "noted", true);
+    await userEvent.click(screen.getByRole("button", { name: /^yes/i }));
+    expect(reactToThreadMessage).toHaveBeenCalledWith("t1", "m1", "yes", true);
     expect(await screen.findByText("2")).toBeInTheDocument();
   });
 
-  it("switching to a different reaction unsets the old one first", async () => {
+  it("switching to a different reaction replaces the old one", async () => {
     getThreadMessages.mockResolvedValue(page([
-      msg({ id: "m1", reaction_counts: { resonated: 1 }, my_reactions: ["resonated"] }),
+      msg({ id: "m1", reaction_counts: { exactly: 1 }, my_reactions: ["exactly"] }),
     ]));
     reactToThreadMessage.mockResolvedValue({
-      my_reactions: ["underlined"], reaction_counts: { underlined: 1 },
+      my_reactions: ["love"], reaction_counts: { love: 1 },
     });
     await mount();
     await screen.findByText("the ending wrecked me");
 
     // Given reactions show, named and counted, without opening anything.
-    expect(screen.getByRole("button", { name: "resonated (1)" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "exactly (1)" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "React" }));
-    await userEvent.click(screen.getByRole("button", { name: /underlined this/i }));
-    expect(reactToThreadMessage).toHaveBeenNthCalledWith(1, "t1", "m1", "resonated", false);
-    expect(reactToThreadMessage).toHaveBeenNthCalledWith(2, "t1", "m1", "underlined", true);
-    expect(screen.getByText("the ending wrecked me")).toHaveClass("chat-msg-body--underlined");
-    expect(screen.getByText("the ending wrecked me")).not.toHaveClass("chat-msg-body--resonated");
+    await userEvent.click(screen.getByRole("button", { name: /^love$/i }));
+    expect(reactToThreadMessage.mock.calls).toEqual([["t1", "m1", "love", true]]);
   });
 
   it("rolls back a reaction if the server refuses it", async () => {
@@ -81,9 +78,9 @@ describe("ResonanceThread — reply and reactions", () => {
     await screen.findByText("the ending wrecked me");
 
     await userEvent.click(screen.getByRole("button", { name: "React" }));
-    await userEvent.click(screen.getByRole("button", { name: /^resonated/i }));
-    // Rolled back: no "resonated" shown as given.
-    await waitFor(() => expect(screen.queryByRole("button", { name: /^resonated \(/ })).toBeNull());
+    await userEvent.click(screen.getByRole("button", { name: /^exactly/i }));
+    // Rolled back: no "exactly" shown as given.
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^exactly \(/ })).toBeNull());
   });
 
   it("lets you reply, shows the quote strip, and clears it on send", async () => {
