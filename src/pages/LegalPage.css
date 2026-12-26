@@ -22,7 +22,7 @@
   color: var(--ink);
   text-decoration: none;
 }
-.legal-brand em { font-style: italic; }
+.legal-brand em { color: var(--accent); font-style: italic; }
 
 .legal-nav { display: flex; gap: 18px; }
 .legal-nav a {

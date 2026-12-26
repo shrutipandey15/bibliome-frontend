@@ -221,7 +221,7 @@
     padding: calc(40px + env(safe-area-inset-top, 0px)) 22px 0;
   }
   .auth-rr-brand { font-size: 40px; color: var(--ink); }
-  .auth-rr-brand em { color: var(--ink); }
+  .auth-rr-brand em { color: var(--accent); }
   .auth-rr-tagline {
     display: block;
     margin-top: 8px;

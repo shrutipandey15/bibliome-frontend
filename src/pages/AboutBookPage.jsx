@@ -188,7 +188,7 @@ function About({ about, children }) {
           </>
         ) : (
           <p className="bk-empty">
-            {about.complete ? "Nobody has written a blurb for this one yet." : "Couldn’t reach the blurb just now. Try again later."}
+            {about.complete ? "No blurb in English for this one yet." : "Couldn’t reach the blurb just now. Try again later."}
           </p>
         )}
       </section>

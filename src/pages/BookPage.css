@@ -152,6 +152,7 @@
 /* ── Without an account (VisitorBooks) ── */
 .vb-bar { gap: 12px; }
 .vb-mark { font-family: var(--font-display); font-size: 22px; color: var(--ink); text-decoration: none; }
+.vb-mark em { color: var(--accent); }
 .vb-nav { display: flex; align-items: center; gap: 16px; }
 .vb-nav .bk-link { align-self: auto; white-space: nowrap; }
 .vb-nav .btn { white-space: nowrap; text-decoration: none; }
