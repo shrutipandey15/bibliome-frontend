@@ -148,7 +148,6 @@ function prerenderContent() {
           changefreq: "monthly",
           priority: ["/archetypes", "/reading-dna"].includes(r.path) ? "0.9" : "0.8",
         })),
-        { loc: "/login", changefreq: "monthly", priority: "0.6" },
         { loc: "/privacy", changefreq: "monthly", priority: "0.4" },
         { loc: "/terms", changefreq: "monthly", priority: "0.4" },
       ];

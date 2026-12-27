@@ -87,6 +87,10 @@ const ArchetypePage = lazy(() =>
   import("./pages/ContentPages").then((m) => ({ default: m.ArchetypePage })));
 const ComparePage = lazy(() =>
   import("./pages/ContentPages").then((m) => ({ default: m.ComparePage })));
+const StarFreePage = lazy(() =>
+  import("./pages/ContentPages").then((m) => ({ default: m.StarFreePage })));
+const AboutPage = lazy(() =>
+  import("./pages/ContentPages").then((m) => ({ default: m.AboutPage })));
 
 
 function buildDashboardStats(allEntries) {
@@ -1395,6 +1399,9 @@ export default function App() {
     <UpdateBanner show={updateReady} />
     <Suspense fallback={<RouteLoader />}>
       <Routes>
+        {/* A new address that isn't prerendered must also be added to the app's
+            list in the backend's deploy/bibliome.nginx.conf, or the server
+            answers it with a 404. */}
         <Route path="/s/:token" element={<SharedCardPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         {/* Top-level, not under the authed layout: someone deciding whether to
@@ -1408,6 +1415,8 @@ export default function App() {
         <Route path="/archetypes" element={<ArchetypeIndexPage />} />
         <Route path="/archetypes/:slug" element={<ArchetypePage />} />
         <Route path="/vs/:slug" element={<ComparePage />} />
+        <Route path="/book-tracker-without-star-ratings" element={<StarFreePage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/reading-dna" element={<ReadingDNAPage />} />
         {/* Books are open; signed in, these addresses are the member pages below. */}
         {!authed && <Route path="/books" element={<VisitorSearchPage />} />}

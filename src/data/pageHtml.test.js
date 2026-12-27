@@ -3,7 +3,8 @@ import { ARCHETYPES } from "./archetypes";
 import { COMPARISONS } from "./comparisons";
 import { CONTENT_ROUTES, EMO_COUNT, FEELING_FAMILIES, routeByPath } from "./pageHtml";
 import { ARCHETYPE_COUNT, MIN_BOOKS } from "../components/dna/constants";
-import { FAQ_MIN_BOOKS } from "./faq";
+import { FAQ, FAQ_MIN_BOOKS } from "./faq";
+import { APPS, APP_TABLE, MY_BOOKS } from "./starFree";
 
 // These pages exist to be read by crawlers that run no JavaScript, so the thing
 // worth checking is that the prerendered string is actually a whole page — not
@@ -47,6 +48,32 @@ describe("content routes", () => {
   it("matches a path with or without a trailing slash", () => {
     expect(routeByPath("/archetypes/")).toBe(routeByPath("/archetypes"));
     expect(routeByPath("/archetypes/nope")).toBeUndefined();
+  });
+});
+
+describe("the star-free page and the claims around it", () => {
+  const all = [...CONTENT_ROUTES.map((r) => r.html()), JSON.stringify(FAQ)].join(" ");
+
+  it("fills every cell of the app comparison", () => {
+    for (const row of APP_TABLE) {
+      expect(row).toHaveLength(APPS.length + 1);
+      for (const cell of row) expect(cell).not.toMatch(/^$|confirm/i);
+    }
+  });
+
+  it("names only feelings the app really offers", () => {
+    const phrases = FEELING_FAMILIES.flatMap(([, ...p]) => p);
+    for (const b of MY_BOOKS) for (const pick of b.picks) expect(phrases).toContain(pick);
+  });
+
+  it("never says recommendations are ruled out, or quotes the old feeling count", () => {
+    expect(all).not.toMatch(/never do this|not planned as one|recommendation engine and|design position/i);
+    expect(all).not.toMatch(/\b18 (emotions|feelings)|and 13 more/);
+  });
+
+  it("is linked from both comparisons", () => {
+    for (const c of COMPARISONS)
+      expect(routeByPath(`/vs/${c.slug}`).html()).toContain('href="/book-tracker-without-star-ratings/"');
   });
 });
 

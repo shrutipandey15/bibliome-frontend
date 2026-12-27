@@ -15,6 +15,7 @@
 
 import { ARCHETYPES } from "./archetypes.js";
 import { COMPARISONS } from "./comparisons.js";
+import { APPS, APP_TABLE, ELSEWHERE, MOVING, MY_BOOKS, STAR_FREE_FAQ, STAR_FREE_PATH, UPDATED, UPDATED_TEXT } from "./starFree.js";
 
 // Size of the feeling vocabulary. Kept as a literal because this module must
 // load in Node without the lucide-backed services/emotions.js; pageHtml.test.js
@@ -195,8 +196,92 @@ export function renderCompare(c) {
     COMPARISONS.filter((o) => o.slug !== c.slug)
       .map((o) => `<li><a href="${href(`/vs/${o.slug}`)}">${esc(o.title)}</a></li>`)
       .join("") +
+    `<li><a href="${href(STAR_FREE_PATH)}">A book tracker without star ratings</a></li>` +
     `<li><a href="${href('/archetypes')}">The ${ARCHETYPES.length} reading archetypes</a></li>` +
     `</ul></nav></article>`
+  );
+}
+
+// ── /book-tracker-without-star-ratings ──
+const table = (heads, rows) =>
+  `<div class="cp-tablewrap"><table><thead><tr><th scope="col"></th>` +
+  heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("") +
+  `</tr></thead><tbody>` +
+  rows.map(([k, ...cells]) => `<tr><th scope="row">${esc(k)}</th>${cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") +
+  `</tbody></table></div>`;
+
+const crumb = (name) => `<nav class="cp-crumb"><a href="/">Bibliome</a> <span>/</span> ${esc(name)}</nav>`;
+const logOne = `<p><a class="cp-btn" href="${href(DNA_PATH)}">Log one book</a></p>`;
+
+export function renderStarFree() {
+  return (
+    `<article class="cp cp-starfree">` + crumb("Book tracker without star ratings") +
+    `<header class="cp-head"><h1>A book tracker without star ratings</h1>` +
+    `<p class="cp-tagline">Bibliome is a free book tracker with no star ratings. For each book, you pick from ${EMO_COUNT} feelings and say how strongly each one hit. Log five books with a free account and it looks for a pattern in how you read. It runs in your browser, and you can try it without signing up.</p>` +
+    `<p class="cp-byline">By <a href="${href(ABOUT_PATH)}">Shruti Pandey</a>, who built Bibliome. Updated <time datetime="${UPDATED}">${UPDATED_TEXT}</time>.</p></header>` +
+    `<section><p>I’m Shruti, and I built Bibliome, so I’m biased. Where another app would suit you better, I say so.</p>${logOne}</section>` +
+    `<section><h2>Why I don’t use stars</h2><p>I can’t rate a book out of five. I can’t rate a Tuesday out of seven. Here are two books I’ve read, and what they did to me.</p>` +
+    MY_BOOKS.map((b) =>
+      `<h3>${esc(b.title)}, ${esc(b.author)}</h3>` +
+      (b.picks.length ? `<ul class="cp-list">${b.picks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+      `<p>${esc(b.p)}</p>`).join("") +
+    `<p>Give both the same number of stars and you lose everything that made them different.</p></section>` +
+    `<section><h2>The ${EMO_COUNT} feelings</h2><p>They come in six families, worded the way a reader would say them.</p><dl class="cp-dl">` +
+    FEELING_FAMILIES.map(([family, ...phrases]) => `<dt>${esc(family)}</dt><dd>${phrases.map(esc).join(" · ")}</dd>`).join("") +
+    `</dl></section>` +
+    sections([{ h: "Isn’t that just another rating?", p: [
+      "Not quite. The strength, from 1 to 10, says how hard a feeling hit. It doesn’t say the book was good. A book can make you furious and still be the best thing you read that month.",
+      "When you finish a book, Bibliome also asks how it landed: loved it, liked it, mixed, or not for me. That one is a verdict, in words, and you can skip it.",
+    ] }]) +
+    `<section><h2>How it compares</h2><p>Of these four apps, Bibliome is the only one without star ratings.</p>` +
+    table(APPS, APP_TABLE) + `<p class="cp-note">Prices in US dollars, checked December 2026.</p></section>` +
+    `<section><h2>When to choose something else</h2><ul class="cp-list">` +
+    ELSEWHERE.map(([b, t]) => `<li><strong>${esc(b)}</strong> ${esc(t)}</li>`).join("") + `</ul></section>` +
+    `<section><h2>Moving from Goodreads or StoryGraph</h2><ol class="cp-list">` +
+    MOVING.map((t) => `<li>${esc(t)}</li>`).join("") +
+    `</ol><p>Imported books arrive without feelings, because neither app recorded them this way. Only books you’ve added feelings to count towards your first five.</p></section>` +
+    `<section><h2>Questions</h2>` +
+    STAR_FREE_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("") + `</section>` +
+    `<section class="cp-cta"><h2>Think of the last book you couldn’t shake</h2><p>What did it do to you?</p>${logOne}</section>` +
+    `<nav class="cp-more"><ul>` +
+    COMPARISONS.map((o) => `<li><a href="${href(`/vs/${o.slug}`)}">${esc(o.title)}</a></li>`).join("") +
+    `<li><a href="${href("/archetypes")}">The ${ARCHETYPES.length} reading archetypes</a></li></ul></nav></article>`
+  );
+}
+
+// ── /about ── Who makes this, and which Bibliome it is: a Mac PDF app shares the name.
+export const ABOUT_PATH = "/about";
+export const AUTHOR = { "@type": "Person", name: "Shruti Pandey", url: urlFor(ABOUT_PATH),
+  sameAs: ["https://github.com/shrutipandey15", "https://shrutipandey15.github.io/blog/"] };
+
+export function renderAbout() {
+  return (
+    `<article class="cp cp-about">` + crumb("About") +
+    `<header class="cp-head"><h1>About Bibliome</h1>` +
+    `<p class="cp-tagline">Bibliome (bibliome.app) is an emotion-based reading journal. You record what a book did to you, from ${EMO_COUNT} feelings, instead of giving it stars.</p></header>` +
+    sections([
+      { h: "Why it exists", p: [
+        "Bibliome started as a question I couldn’t answer with any reading app I’d used: not what I read, but what reading did to me. A star rating is a review of a product. It says nothing about the book that made you cry on a train.",
+        "So the unit here isn’t a rating. It’s a feeling, plus how hard it hit.",
+      ] },
+      { h: "What it does", p: [
+        `You look up a book, choose from ${EMO_COUNT} feelings in six families, and give each one a strength. After five books, with a free account, Bibliome compares your shelf with ${ARCHETYPES.length} reading archetypes and names one if the pattern is clear.`,
+        "There is also a private journal. What you write in it is encrypted in your browser before it is sent, so I can’t read it. The feelings you tag on a page stay readable, because Reading DNA needs them.",
+        "The archetypes come from fixed rules, not from an AI model. I want to be able to answer “why did it say that about me” with an actual number.",
+      ] },
+      { h: "What it doesn’t do", p: [
+        "There are no star ratings, page counts, streaks, yearly goals or followers. There are no ads, and your data isn’t sold.",
+        "It doesn’t recommend books yet. That is being built. There is no app-store version: Bibliome is a web app you can install to your home screen.",
+      ] },
+    ]) +
+    `<section><h2>Who makes it</h2><p>I’m Shruti Pandey, a full-stack developer in India. I built Bibliome and I run it. I also write <a href="https://shrutipandey15.github.io/blog/">Aftertaste</a>, a book blog with no star ratings either.</p>` +
+    `<p>The code is on GitHub: <a href="https://github.com/shrutipandey15/bibliome">the server</a> and <a href="https://github.com/shrutipandey15/bibliome-frontend">the app</a>. The journal’s encryption is there to read too.</p></section>` +
+    sections([{ h: "Not the Mac app", p: [
+      "Another product called Bibliome organises PDF libraries on Mac, iPhone and iPad. It is made by someone else and has no connection to this one. If you want the reading journal, you’re in the right place: bibliome.app.",
+    ] }]) +
+    `<section class="cp-cta"><h2>Try it</h2><p>No account needed for your first ten books.</p>${logOne}</section>` +
+    `<nav class="cp-more"><ul><li><a href="${href(STAR_FREE_PATH)}">A book tracker without star ratings</a></li>` +
+    COMPARISONS.map((o) => `<li><a href="${href(`/vs/${o.slug}`)}">${esc(o.title)}</a></li>`).join("") + `</ul></nav></article>`
   );
 }
 
@@ -220,6 +305,48 @@ export const CONTENT_ROUTES = [
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       publisher: { "@type": "Organization", name: "Bibliome", url: SITE },
+    }),
+  },
+  {
+    path: STAR_FREE_PATH,
+    title: "Book Tracker Without Star Ratings | Bibliome",
+    description:
+      `Track books by how they made you feel, not by stars. Bibliome is free, uses ${EMO_COUNT} feelings instead of a score, and you can try it without an account.`,
+    html: renderStarFree,
+    jsonLd: () => ({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          headline: "A book tracker without star ratings",
+          url: urlFor(STAR_FREE_PATH),
+          datePublished: UPDATED,
+          dateModified: UPDATED,
+          author: AUTHOR,
+          isPartOf: { "@type": "WebSite", name: "Bibliome", url: SITE },
+          publisher: { "@type": "Organization", name: "Bibliome", url: SITE },
+        },
+        {
+          "@type": "FAQPage",
+          mainEntity: STAR_FREE_FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+        },
+      ],
+    }),
+  },
+  {
+    path: ABOUT_PATH,
+    title: "About Bibliome, the emotion-based reading journal",
+    description:
+      "Who makes Bibliome (bibliome.app), why it has no star ratings, what it does with your data, and how it differs from the Mac app with the same name.",
+    html: renderAbout,
+    jsonLd: () => ({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: "About Bibliome",
+      url: urlFor(ABOUT_PATH),
+      about: { "@type": "WebApplication", name: "Bibliome", url: SITE, applicationCategory: "LifestyleApplication",
+        operatingSystem: "Web", disambiguatingDescription: "An emotion-based reading journal on the web. Not the Bibliome PDF library app for Mac, iPhone and iPad.",
+        author: AUTHOR },
     }),
   },
   {

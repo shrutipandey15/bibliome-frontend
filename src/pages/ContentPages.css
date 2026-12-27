@@ -155,3 +155,12 @@
 @media (pointer: coarse) {
   .cp-crumb a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* The longer pages: byline, sub-heads, lists. */
+.cp h3 { font-size: 16px; font-weight: 600; margin: 1.5rem 0 0.4rem; }
+.cp-byline { margin-top: 1rem !important; }
+.cp-byline, .cp-note { font-size: 14px; color: var(--text-muted); }
+.cp-note { margin-top: 0.75rem !important; }
+.cp-list { margin: 0 0 1.1em; padding-left: 1.25rem; }
+.cp-list li { margin-bottom: 0.5rem; }
+.cp p a:not(.cp-btn) { color: inherit; text-underline-offset: 3px; }

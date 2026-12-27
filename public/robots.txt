@@ -2,8 +2,8 @@
 # crawler never merges the two. So every rule below has to be repeated in the
 # answer-engine group; when only `Allow: /` was listed there, GPTBot and the
 # rest were free to crawl /s/ share tokens and every authed duplicate of "/".
-# Consecutive User-agent lines share one group, so the four named agents are
-# listed together rather than as four identical copies.
+# Consecutive User-agent lines share one group, so the named agents are
+# listed together rather than as identical copies.
 
 User-agent: *
 Allow: /
@@ -26,8 +26,9 @@ Disallow: /s/
 Disallow: /u/
 
 # Answer engines are a growth channel, not a threat: the genuinely public
-# surface is the landing page and the legal pages, and they are welcome to it.
+# surface is the landing, content, book and legal pages, and they are welcome to it.
 # The disallows are the same list as above, not a laxer one.
+User-agent: OAI-SearchBot
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: PerplexityBot

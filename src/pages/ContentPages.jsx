@@ -5,7 +5,8 @@ import ThemeToggle from "../components/ThemeToggle";
 import "./ContentPages.css";
 
 /**
- * The prerendered marketing routes: /archetypes, /archetypes/:slug, /vs/:slug.
+ * The prerendered marketing routes: /archetypes, /archetypes/:slug, /vs/:slug,
+ * /book-tracker-without-star-ratings, /about.
  *
  * The body is the SAME html string vite.config.js bakes into
  * dist/<route>/index.html at build time (see data/pageHtml.js), so what a
@@ -48,6 +49,14 @@ function ContentPage({ path }) {
 
 export function ArchetypeIndexPage() {
   return <ContentPage path="/archetypes" />;
+}
+
+export function StarFreePage() {
+  return <ContentPage path="/book-tracker-without-star-ratings" />;
+}
+
+export function AboutPage() {
+  return <ContentPage path="/about" />;
 }
 
 export function ArchetypePage() {

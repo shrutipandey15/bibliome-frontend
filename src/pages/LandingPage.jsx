@@ -224,6 +224,8 @@ export default function LandingPage({ onGetStarted }) {
         <Link to="/reading-dna/">Reading DNA</Link>
         <Link to="/echoes">Echoes</Link>
         <Link to="/archetypes/">Archetypes</Link>
+        <Link to="/about/">About</Link>
+        <Link to="/book-tracker-without-star-ratings/">Without star ratings</Link>
         <Link to="/vs/goodreads/">vs Goodreads</Link>
         <Link to="/vs/storygraph/">vs StoryGraph</Link>
         <Link to="/privacy">Privacy</Link>

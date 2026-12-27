@@ -23,7 +23,7 @@ One deliberate leftover: `localStorage` keys are still a mix of `bibliome_*`, `b
 Everything else in this app is computed from this one object, so it's the part I spent the most on. Logging a book ([EntryModal.jsx](src/components/EntryModal.jsx)) captures:
 
 - **The book.** Title with live search autocomplete — debounced 600ms, keyboard-navigable, filling author, cover and ISBN from the backend's catalog search. Or type it yourself; the search never blocks the save.
-- **The emotions it pulled**, from a shared vocabulary of **18**, grouped into five families you open one at a time: *It hurt · It held me · It wanted something · It moved me · It lost me*. Recognition, not recall — you're picking from a wall of feelings, not inventing tags.
+- **The emotions it pulled**, from a shared vocabulary of **21**, grouped into six families you open one at a time: *it broke me · it hooked me · it held me · it lit me up · it got my heart · it opened my eyes*. Recognition, not recall — you're picking from a wall of feelings, not inventing tags.
 - **A strength per emotion, 1–10.** Tapping an emotion gives it a default of 6 immediately, so tagging stays fast; you adjust only the ones where the difference matters.
 - **An overall intensity**, labelled in words rather than numbers — *barely · lingered · felt it · obsessed · wrecked*.
 - **Status** (want to read / reading / finished), **start and finish dates**, **private notes**, and **the line you couldn't forget**.
@@ -203,7 +203,7 @@ src/
 ├── services/
 │   ├── api.js                  apiFetch, single-flight refresh, typed ApiError,
 │   │                           every endpoint annotated with its contract
-│   ├── emotions.js             The 18-emotion vocabulary (seed + hydrate)
+│   ├── emotions.js             The 21-feeling vocabulary (seed + hydrate)
 │   ├── journalCrypto.js        All of the crypto. No React, no network.
 │   └── offline.js              localStorage cache — book entries only
 ├── components/
